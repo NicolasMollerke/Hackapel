@@ -228,7 +228,7 @@ async function pedir<T>(caminho: string, init?: RequestInit): Promise<T> {
       headers: { 'Content-Type': 'application/json', ...init?.headers },
     });
   } catch {
-    throw new ErroApi(0, `Sem conexão com o servidor (${API_URL})`);
+    throw new ErroApi(0, 'Sem conexão com o servidor');
   }
   const corpo: unknown = await resposta.json().catch(() => null);
   if (!resposta.ok) throw new ErroApi(resposta.status, mensagemDoErro(corpo, resposta.status));

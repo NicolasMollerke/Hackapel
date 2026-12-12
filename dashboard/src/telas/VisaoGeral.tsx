@@ -76,7 +76,7 @@ export function VisaoGeral({ resumo, onRevisar }: Props) {
       </section>
 
       <section className="grid grid-cols-12 gap-gutter-lg items-start">
-        <TabelaBairros />
+        <TabelaBairros atualizacao={resumo.pendentes} />
         <div className="col-span-6 flex flex-col gap-gutter-lg">
           {tempo.erro ? (
             <Falha texto={`Não foi possível carregar o tempo severo: ${tempo.erro.message}`} />

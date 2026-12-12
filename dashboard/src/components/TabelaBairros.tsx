@@ -15,9 +15,10 @@ async function carregarBairros(cenario: Cenario) {
 }
 
 /** Bairros mais atingidos HOJE no cenário escolhido (impactos-bairro da previsão atual). */
-export function TabelaBairros() {
+/** `atualizacao` muda quando alguma previsão é revisada (recarrega o status de validação). */
+export function TabelaBairros({ atualizacao }: { atualizacao: number }) {
   const [cenario, setCenario] = useState<Cenario>('resiste');
-  const { dados, erro, carregando } = useCarregar(() => carregarBairros(cenario), [cenario]);
+  const { dados, erro, carregando } = useCarregar(() => carregarBairros(cenario), [cenario, atualizacao]);
 
   const botao = (valor: Cenario) => (
     <button
