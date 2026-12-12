@@ -1,0 +1,12 @@
+numpy
+pandas
+geopandas
+pyogrio
+shapely
+rasterio
+scipy
+scikit-learn==1.10.0  # mesma versão que gerou os .joblib
+joblib
+torch
+requests
+openpyxl

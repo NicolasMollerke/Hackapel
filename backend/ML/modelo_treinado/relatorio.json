@@ -1,0 +1,1404 @@
+{
+ "versao": "1.2",
+ "treinado_em": "2026-12-12T17:39-03:00",
+ "enchente": {
+  "resolucao_m": 10,
+  "deslocamento_regua_mdt_m": -0.17,
+  "calibracao_2024": {
+   "f1": 0.795,
+   "iou": 0.659,
+   "precisao": 0.699,
+   "recall": 0.921
+  },
+  "aviso_sem_dique": {
+   "acima_da_regua_m": 2.62,
+   "casas_que_entram_no_transbordo": 14463,
+   "pct_dessa_area_alagada_em_2024": 3.7,
+   "texto": "Com a régua acima de cerca de 2,6 m, o cenário sem dique é pessimista. O motor supõe água ilimitada: quando o pôlder transborda, 14463 casas entram de uma vez. Em 2024, só 3,7% dessa área alagou.",
+   "transbordo_no_terreno_5m_regua_m": [
+    2.8,
+    2.91
+   ]
+  }
+ },
+ "domicilios": {
+  "fonte": "residenciais_totais_Pelotas_IBGE_2022.xlsx (cidade inteira)",
+  "total": 158125
+ },
+ "correcao_sem_dique": [
+  {
+   "dique": "dique funcionando",
+   "nivel_regua_m": 2.0,
+   "domicilios_antes": 1725,
+   "domicilios_depois": 1725,
+   "F1_antes": 0.473,
+   "F1_depois": 0.473,
+   "IoU_antes": 0.31,
+   "IoU_depois": 0.31
+  },
+  {
+   "dique": "dique funcionando",
+   "nivel_regua_m": 2.5,
+   "domicilios_antes": 3590,
+   "domicilios_depois": 3590,
+   "F1_antes": 0.612,
+   "F1_depois": 0.612,
+   "IoU_antes": 0.441,
+   "IoU_depois": 0.441
+  },
+  {
+   "dique": "dique funcionando",
+   "nivel_regua_m": 2.95,
+   "domicilios_antes": 4598,
+   "domicilios_depois": 4598,
+   "F1_antes": 0.646,
+   "F1_depois": 0.646,
+   "IoU_antes": 0.477,
+   "IoU_depois": 0.477
+  },
+  {
+   "dique": "dique funcionando",
+   "nivel_regua_m": 3.12,
+   "domicilios_antes": 4937,
+   "domicilios_depois": 4937,
+   "F1_antes": 0.654,
+   "F1_depois": 0.654,
+   "IoU_antes": 0.486,
+   "IoU_depois": 0.486
+  },
+  {
+   "dique": "sem dique",
+   "nivel_regua_m": 2.0,
+   "domicilios_antes": 5028,
+   "domicilios_depois": 1725,
+   "F1_antes": 0.446,
+   "F1_depois": 0.47,
+   "IoU_antes": 0.287,
+   "IoU_depois": 0.307
+  },
+  {
+   "dique": "sem dique",
+   "nivel_regua_m": 2.5,
+   "domicilios_antes": 17121,
+   "domicilios_depois": 4126,
+   "F1_antes": 0.766,
+   "F1_depois": 0.83,
+   "IoU_antes": 0.621,
+   "IoU_depois": 0.709
+  },
+  {
+   "dique": "sem dique",
+   "nivel_regua_m": 2.95,
+   "domicilios_antes": 23986,
+   "domicilios_depois": 23986,
+   "F1_antes": 0.792,
+   "F1_depois": 0.792,
+   "IoU_antes": 0.656,
+   "IoU_depois": 0.656
+  },
+  {
+   "dique": "sem dique",
+   "nivel_regua_m": 3.12,
+   "domicilios_antes": 26068,
+   "domicilios_depois": 26068,
+   "F1_antes": 0.795,
+   "F1_depois": 0.795,
+   "IoU_antes": 0.659,
+   "IoU_depois": 0.659
+  }
+ ],
+ "suscetibilidade_blocos": [
+  {
+   "teste": "pico_2505",
+   "treino": "risco_0705",
+   "modelo_AP": 0.775,
+   "modelo_antigo_AP": 0.552,
+   "motor_AP": 0.568,
+   "relevo_AP": 0.381
+  },
+  {
+   "teste": "risco_0705",
+   "treino": "pico_2505",
+   "modelo_AP": 0.867,
+   "modelo_antigo_AP": 0.839,
+   "motor_AP": 0.845,
+   "relevo_AP": 0.727
+  },
+  {
+   "teste": "pico_2505 (blocos de validação)",
+   "treino": "pico_2505 (blocos de treino)",
+   "modelo_AP": 0.929,
+   "modelo_antigo_AP": 0.923,
+   "motor_AP": 0.885,
+   "relevo_AP": 0.741
+  },
+  {
+   "teste": "risco_0705 (blocos de validação)",
+   "treino": "risco_0705 (blocos de treino)",
+   "modelo_AP": 0.967,
+   "modelo_antigo_AP": 0.967,
+   "motor_AP": 0.944,
+   "relevo_AP": 0.807
+  }
+ ],
+ "comparacao_eventos_independentes": [
+  {
+   "teste": "risco_0705",
+   "relevo_AP": 0.727,
+   "chuva_amigo_AP": 0.683,
+   "motor_regua_AP": 0.845,
+   "modelo_antigo_AP": 0.839,
+   "modelo_AP": 0.867
+  },
+  {
+   "teste": "pico_2505",
+   "relevo_AP": 0.381,
+   "chuva_amigo_AP": 0.445,
+   "motor_regua_AP": 0.568,
+   "modelo_antigo_AP": 0.552,
+   "modelo_AP": 0.775
+  }
+ ],
+ "comparacao_modelos": {
+  "colega": "pelotas-resiliente: U-Net (PyTorch) entregue SEM pesos treinados; aqui ela foi treinada na nossa base com 7 dos 21 canais",
+  "unet_rodadas": "treinada em risco_0705: completa; treinada em pico_2505 e mancha por pixel: não avaliado por tempo",
+  "limiar_usado": "MDT condicionado do colega (pelotas-resiliente)",
+  "unet_avaliada": true,
+  "F1_por_bloco_10_sorteios": [
+   {
+    "teste": "pico_2505",
+    "modelo": "modelo_antigo",
+    "sorteios": 10,
+    "F1_medio": 0.604,
+    "F1_min": 0.583,
+    "F1_max": 0.628,
+    "IoU_medio": 0.433
+   },
+   {
+    "teste": "pico_2505",
+    "modelo": "modelo_novo",
+    "sorteios": 10,
+    "F1_medio": 0.605,
+    "F1_min": 0.603,
+    "F1_max": 0.611,
+    "IoU_medio": 0.434
+   },
+   {
+    "teste": "pico_2505",
+    "modelo": "motor_regua",
+    "sorteios": 10,
+    "F1_medio": 0.605,
+    "F1_min": 0.605,
+    "F1_max": 0.605,
+    "IoU_medio": 0.434
+   },
+   {
+    "teste": "risco_0705",
+    "modelo": "modelo_antigo",
+    "sorteios": 10,
+    "F1_medio": 0.48,
+    "F1_min": 0.439,
+    "F1_max": 0.585,
+    "IoU_medio": 0.317
+   },
+   {
+    "teste": "risco_0705",
+    "modelo": "modelo_novo",
+    "sorteios": 10,
+    "F1_medio": 0.544,
+    "F1_min": 0.53,
+    "F1_max": 0.55,
+    "IoU_medio": 0.374
+   },
+   {
+    "teste": "risco_0705",
+    "modelo": "motor_regua",
+    "sorteios": 10,
+    "F1_medio": 0.765,
+    "F1_min": 0.765,
+    "F1_max": 0.765,
+    "IoU_medio": 0.619
+   }
+  ],
+  "blocos_128m": [
+   {
+    "protocolo": "evento cruzado",
+    "teste": "pico_2505",
+    "modelo": "modelo_antigo",
+    "AP": 0.552,
+    "F1": 0.623,
+    "IoU": 0.452
+   },
+   {
+    "protocolo": "evento cruzado",
+    "teste": "pico_2505",
+    "modelo": "modelo_novo",
+    "AP": 0.775,
+    "F1": 0.606,
+    "IoU": 0.434,
+    "IC90_delta_AP_vs_antigo": [
+     0.084,
+     0.298
+    ]
+   },
+   {
+    "protocolo": "evento cruzado",
+    "teste": "pico_2505",
+    "modelo": "motor_regua",
+    "AP": 0.568,
+    "F1": 0.605,
+    "IoU": 0.434,
+    "IC90_delta_AP_vs_antigo": [
+     -0.033,
+     0.062
+    ]
+   },
+   {
+    "protocolo": "evento cruzado",
+    "teste": "pico_2505",
+    "modelo": "teste: limiar condicionado sozinho",
+    "AP": 0.831,
+    "F1": 0.601,
+    "IoU": 0.43,
+    "IC90_delta_AP_vs_antigo": [
+     0.097,
+     0.388
+    ]
+   },
+   {
+    "protocolo": "evento cruzado",
+    "teste": "pico_2505",
+    "modelo": "teste: antigo + sementes corrigidas",
+    "AP": 0.739,
+    "F1": 0.593,
+    "IoU": 0.421,
+    "IC90_delta_AP_vs_antigo": [
+     0.084,
+     0.248
+    ]
+   },
+   {
+    "protocolo": "evento cruzado",
+    "teste": "pico_2505",
+    "modelo": "teste: antigo + hidrografia do colega",
+    "AP": 0.507,
+    "F1": 0.607,
+    "IoU": 0.435,
+    "IC90_delta_AP_vs_antigo": [
+     -0.118,
+     0.039
+    ]
+   },
+   {
+    "protocolo": "evento cruzado",
+    "teste": "pico_2505",
+    "modelo": "colega_unet",
+    "AP": 0.544,
+    "F1": 0.603,
+    "IoU": 0.432,
+    "IC90_delta_AP_vs_antigo": [
+     -0.128,
+     0.095
+    ]
+   },
+   {
+    "protocolo": "evento cruzado + espacial",
+    "teste": "pico_2505",
+    "modelo": "modelo_antigo",
+    "AP": 0.491,
+    "F1": 0.611,
+    "IoU": 0.44
+   },
+   {
+    "protocolo": "evento cruzado + espacial",
+    "teste": "pico_2505",
+    "modelo": "modelo_novo",
+    "AP": 0.782,
+    "F1": 0.6,
+    "IoU": 0.428,
+    "IC90_delta_AP_vs_antigo": [
+     0.052,
+     0.377
+    ]
+   },
+   {
+    "protocolo": "evento cruzado + espacial",
+    "teste": "pico_2505",
+    "modelo": "motor_regua",
+    "AP": 0.568,
+    "F1": 0.605,
+    "IoU": 0.434,
+    "IC90_delta_AP_vs_antigo": [
+     -0.052,
+     0.163
+    ]
+   },
+   {
+    "protocolo": "evento cruzado + espacial",
+    "teste": "pico_2505",
+    "modelo": "teste: limiar condicionado sozinho",
+    "AP": 0.831,
+    "F1": 0.601,
+    "IoU": 0.43,
+    "IC90_delta_AP_vs_antigo": [
+     0.055,
+     0.449
+    ]
+   },
+   {
+    "protocolo": "evento cruzado + espacial",
+    "teste": "pico_2505",
+    "modelo": "teste: antigo + sementes corrigidas",
+    "AP": 0.694,
+    "F1": 0.591,
+    "IoU": 0.419,
+    "IC90_delta_AP_vs_antigo": [
+     0.054,
+     0.256
+    ]
+   },
+   {
+    "protocolo": "evento cruzado + espacial",
+    "teste": "pico_2505",
+    "modelo": "teste: antigo + hidrografia do colega",
+    "AP": 0.409,
+    "F1": 0.588,
+    "IoU": 0.416,
+    "IC90_delta_AP_vs_antigo": [
+     -0.24,
+     -0.0
+    ]
+   },
+   {
+    "protocolo": "evento cruzado + espacial",
+    "teste": "pico_2505",
+    "modelo": "colega_unet",
+    "AP": 0.393,
+    "F1": 0.532,
+    "IoU": 0.363,
+    "IC90_delta_AP_vs_antigo": [
+     -0.278,
+     -0.017
+    ]
+   },
+   {
+    "protocolo": "mesmo evento, blocos de validação",
+    "teste": "pico_2505",
+    "modelo": "modelo_antigo",
+    "AP": 0.923
+   },
+   {
+    "protocolo": "mesmo evento, blocos de validação",
+    "teste": "pico_2505",
+    "modelo": "modelo_novo",
+    "AP": 0.929,
+    "IC90_delta_AP_vs_antigo": [
+     -0.0,
+     0.058
+    ]
+   },
+   {
+    "protocolo": "mesmo evento, blocos de validação",
+    "teste": "pico_2505",
+    "modelo": "motor_regua",
+    "AP": 0.885,
+    "IC90_delta_AP_vs_antigo": [
+     -0.087,
+     0.022
+    ]
+   },
+   {
+    "protocolo": "mesmo evento, blocos de validação",
+    "teste": "pico_2505",
+    "modelo": "teste: limiar condicionado sozinho",
+    "AP": 0.888,
+    "IC90_delta_AP_vs_antigo": [
+     -0.084,
+     0.029
+    ]
+   },
+   {
+    "protocolo": "mesmo evento, blocos de validação",
+    "teste": "pico_2505",
+    "modelo": "teste: antigo + sementes corrigidas",
+    "AP": 0.928,
+    "IC90_delta_AP_vs_antigo": [
+     -0.0,
+     0.074
+    ]
+   },
+   {
+    "protocolo": "mesmo evento, blocos de validação",
+    "teste": "pico_2505",
+    "modelo": "teste: antigo + hidrografia do colega",
+    "AP": 0.953,
+    "IC90_delta_AP_vs_antigo": [
+     -0.017,
+     0.208
+    ]
+   },
+   {
+    "protocolo": "mesmo evento, blocos de validação",
+    "teste": "pico_2505",
+    "modelo": "colega_unet",
+    "AP": null,
+    "situacao": "não avaliado por tempo"
+   },
+   {
+    "protocolo": "evento cruzado",
+    "teste": "risco_0705",
+    "modelo": "modelo_antigo",
+    "AP": 0.839,
+    "F1": 0.606,
+    "IoU": 0.435
+   },
+   {
+    "protocolo": "evento cruzado",
+    "teste": "risco_0705",
+    "modelo": "modelo_novo",
+    "AP": 0.867,
+    "F1": 0.529,
+    "IoU": 0.36,
+    "IC90_delta_AP_vs_antigo": [
+     0.016,
+     0.049
+    ]
+   },
+   {
+    "protocolo": "evento cruzado",
+    "teste": "risco_0705",
+    "modelo": "motor_regua",
+    "AP": 0.845,
+    "F1": 0.765,
+    "IoU": 0.619,
+    "IC90_delta_AP_vs_antigo": [
+     -0.022,
+     0.041
+    ]
+   },
+   {
+    "protocolo": "evento cruzado",
+    "teste": "risco_0705",
+    "modelo": "teste: limiar condicionado sozinho",
+    "AP": 0.844,
+    "F1": 0.567,
+    "IoU": 0.395,
+    "IC90_delta_AP_vs_antigo": [
+     -0.029,
+     0.038
+    ]
+   },
+   {
+    "protocolo": "evento cruzado",
+    "teste": "risco_0705",
+    "modelo": "teste: antigo + sementes corrigidas",
+    "AP": 0.862,
+    "F1": 0.524,
+    "IoU": 0.355,
+    "IC90_delta_AP_vs_antigo": [
+     0.013,
+     0.039
+    ]
+   },
+   {
+    "protocolo": "evento cruzado",
+    "teste": "risco_0705",
+    "modelo": "teste: antigo + hidrografia do colega",
+    "AP": 0.814,
+    "F1": 0.618,
+    "IoU": 0.447,
+    "IC90_delta_AP_vs_antigo": [
+     -0.059,
+     0.005
+    ]
+   },
+   {
+    "protocolo": "evento cruzado",
+    "teste": "risco_0705",
+    "modelo": "colega_unet",
+    "AP": null,
+    "situacao": "não avaliado por tempo"
+   },
+   {
+    "protocolo": "evento cruzado + espacial",
+    "teste": "risco_0705",
+    "modelo": "modelo_antigo",
+    "AP": 0.818,
+    "F1": 0.627,
+    "IoU": 0.457
+   },
+   {
+    "protocolo": "evento cruzado + espacial",
+    "teste": "risco_0705",
+    "modelo": "modelo_novo",
+    "AP": 0.853,
+    "F1": 0.516,
+    "IoU": 0.347,
+    "IC90_delta_AP_vs_antigo": [
+     0.018,
+     0.057
+    ]
+   },
+   {
+    "protocolo": "evento cruzado + espacial",
+    "teste": "risco_0705",
+    "modelo": "motor_regua",
+    "AP": 0.845,
+    "F1": 0.765,
+    "IoU": 0.619,
+    "IC90_delta_AP_vs_antigo": [
+     -0.005,
+     0.067
+    ]
+   },
+   {
+    "protocolo": "evento cruzado + espacial",
+    "teste": "risco_0705",
+    "modelo": "teste: limiar condicionado sozinho",
+    "AP": 0.844,
+    "F1": 0.567,
+    "IoU": 0.395,
+    "IC90_delta_AP_vs_antigo": [
+     -0.021,
+     0.072
+    ]
+   },
+   {
+    "protocolo": "evento cruzado + espacial",
+    "teste": "risco_0705",
+    "modelo": "teste: antigo + sementes corrigidas",
+    "AP": 0.848,
+    "F1": 0.584,
+    "IoU": 0.412,
+    "IC90_delta_AP_vs_antigo": [
+     0.018,
+     0.048
+    ]
+   },
+   {
+    "protocolo": "evento cruzado + espacial",
+    "teste": "risco_0705",
+    "modelo": "teste: antigo + hidrografia do colega",
+    "AP": 0.817,
+    "F1": 0.588,
+    "IoU": 0.416,
+    "IC90_delta_AP_vs_antigo": [
+     -0.036,
+     0.028
+    ]
+   },
+   {
+    "protocolo": "evento cruzado + espacial",
+    "teste": "risco_0705",
+    "modelo": "colega_unet",
+    "AP": null,
+    "situacao": "não avaliado por tempo"
+   },
+   {
+    "protocolo": "mesmo evento, blocos de validação",
+    "teste": "risco_0705",
+    "modelo": "modelo_antigo",
+    "AP": 0.967
+   },
+   {
+    "protocolo": "mesmo evento, blocos de validação",
+    "teste": "risco_0705",
+    "modelo": "modelo_novo",
+    "AP": 0.967,
+    "IC90_delta_AP_vs_antigo": [
+     -0.006,
+     0.005
+    ]
+   },
+   {
+    "protocolo": "mesmo evento, blocos de validação",
+    "teste": "risco_0705",
+    "modelo": "motor_regua",
+    "AP": 0.944,
+    "IC90_delta_AP_vs_antigo": [
+     -0.076,
+     0.006
+    ]
+   },
+   {
+    "protocolo": "mesmo evento, blocos de validação",
+    "teste": "risco_0705",
+    "modelo": "teste: limiar condicionado sozinho",
+    "AP": 0.945,
+    "IC90_delta_AP_vs_antigo": [
+     -0.081,
+     0.005
+    ]
+   },
+   {
+    "protocolo": "mesmo evento, blocos de validação",
+    "teste": "risco_0705",
+    "modelo": "teste: antigo + sementes corrigidas",
+    "AP": 0.97,
+    "IC90_delta_AP_vs_antigo": [
+     -0.001,
+     0.014
+    ]
+   },
+   {
+    "protocolo": "mesmo evento, blocos de validação",
+    "teste": "risco_0705",
+    "modelo": "teste: antigo + hidrografia do colega",
+    "AP": 0.957,
+    "IC90_delta_AP_vs_antigo": [
+     -0.036,
+     0.046
+    ]
+   },
+   {
+    "protocolo": "mesmo evento, blocos de validação",
+    "teste": "risco_0705",
+    "modelo": "colega_unet",
+    "AP": 0.707,
+    "IC90_delta_AP_vs_antigo": [
+     -0.44,
+     -0.117
+    ]
+   }
+  ],
+  "mancha_2024_por_pixel": [
+   {
+    "modelo": "modelo_antigo",
+    "F1": 0.791,
+    "IoU": 0.654,
+    "nivel_calibrado_por_dobra_m": [
+     3.1,
+     3.1,
+     3.1,
+     3.1,
+     2.9
+    ]
+   },
+   {
+    "modelo": "modelo_novo",
+    "F1": 0.844,
+    "IoU": 0.73,
+    "nivel_calibrado_por_dobra_m": [
+     2.6,
+     2.6,
+     2.6,
+     2.6,
+     2.6
+    ]
+   },
+   {
+    "modelo": "teste: MDT condicionado do colega",
+    "F1": 0.818,
+    "IoU": 0.692,
+    "nivel_calibrado_por_dobra_m": [
+     3.3,
+     3.3,
+     3.3,
+     3.35,
+     3.1
+    ]
+   },
+   {
+    "modelo": "colega_unet",
+    "F1": null,
+    "IoU": null,
+    "situacao": "não avaliado por tempo"
+   }
+  ],
+  "mancha_nota": "Aqui o nível é recalibrado em cada dobra. No painel o deslocamento continua o de 2024; ver correcao_sem_dique.",
+  "nivel": {
+   "modelo_antigo_e_novo": [
+    {
+     "horizonte_dias": 1,
+     "dias": 120,
+     "MAE_m": 0.055,
+     "erro_max_m": 0.33
+    },
+    {
+     "horizonte_dias": 2,
+     "dias": 113,
+     "MAE_m": 0.083,
+     "erro_max_m": 0.53
+    },
+    {
+     "horizonte_dias": 3,
+     "dias": 112,
+     "MAE_m": 0.097,
+     "erro_max_m": 0.63
+    }
+   ],
+   "colega": null,
+   "nota": "Persistência, só dados de 2024. O colega não prevê nível."
+  },
+  "tempo_severo": {
+   "colega": null,
+   "nota": "Treino até 2021 e teste 2022-2025 só no modelo. O colega não tem modelo de tempo severo."
+  },
+  "limites": [
+   "Os dois eventos são da mesma cheia (7 e 25/05/2024) e dividem a maior parte dos blocos positivos.",
+   "risco_0705 é um mapa de risco, não água observada.",
+   "O corte treino até 2021 / teste 2022-2025 não existe para a mancha: só há rótulo de 2024.",
+   "O MDT condicionado foi escolhido entre variantes olhando estes mesmos eventos; confirmar numa próxima cheia."
+  ]
+ },
+ "analise_buracos_mdt": {
+  "real_2024": {
+   "pct_dique_alagado": 38.3,
+   "cadastro_domicilios": 10680
+  },
+  "deslocamento_calibrado_m": {
+   "motor atual": -0.17,
+   "buracos corrigidos": -0.72,
+   "MDT do colega": -0.02
+  },
+  "tabela": [
+   {
+    "dique": "dique funcionando",
+    "versao": "motor atual",
+    "deslocamento": "-0,17 m (atual)",
+    "nivel_regua_m": 2.0,
+    "cota_mdt_m": 1.83,
+    "domicilios": 1725,
+    "domicilios_do_cadastro_2024": 1723,
+    "F1": 0.473,
+    "IoU": 0.31,
+    "pct_dique_alagado": 0.0
+   },
+   {
+    "dique": "dique funcionando",
+    "versao": "motor atual",
+    "deslocamento": "-0,17 m (atual)",
+    "nivel_regua_m": 2.5,
+    "cota_mdt_m": 2.33,
+    "domicilios": 3590,
+    "domicilios_do_cadastro_2024": 3588,
+    "F1": 0.612,
+    "IoU": 0.441,
+    "pct_dique_alagado": 0.0
+   },
+   {
+    "dique": "dique funcionando",
+    "versao": "motor atual",
+    "deslocamento": "-0,17 m (atual)",
+    "nivel_regua_m": 2.95,
+    "cota_mdt_m": 2.78,
+    "domicilios": 4598,
+    "domicilios_do_cadastro_2024": 4591,
+    "F1": 0.646,
+    "IoU": 0.477,
+    "pct_dique_alagado": 0.0
+   },
+   {
+    "dique": "dique funcionando",
+    "versao": "motor atual",
+    "deslocamento": "-0,17 m (atual)",
+    "nivel_regua_m": 3.12,
+    "cota_mdt_m": 2.95,
+    "domicilios": 4932,
+    "domicilios_do_cadastro_2024": 4853,
+    "F1": 0.654,
+    "IoU": 0.485,
+    "pct_dique_alagado": 0.0
+   },
+   {
+    "dique": "sem dique",
+    "versao": "motor atual",
+    "deslocamento": "-0,17 m (atual)",
+    "nivel_regua_m": 2.0,
+    "cota_mdt_m": 1.83,
+    "domicilios": 5028,
+    "domicilios_do_cadastro_2024": 1836,
+    "F1": 0.446,
+    "IoU": 0.287,
+    "pct_dique_alagado": 11.1
+   },
+   {
+    "dique": "sem dique",
+    "versao": "motor atual",
+    "deslocamento": "-0,17 m (atual)",
+    "nivel_regua_m": 2.5,
+    "cota_mdt_m": 2.33,
+    "domicilios": 17121,
+    "domicilios_do_cadastro_2024": 4572,
+    "F1": 0.766,
+    "IoU": 0.621,
+    "pct_dique_alagado": 49.1
+   },
+   {
+    "dique": "sem dique",
+    "versao": "motor atual",
+    "deslocamento": "-0,17 m (atual)",
+    "nivel_regua_m": 2.95,
+    "cota_mdt_m": 2.78,
+    "domicilios": 23986,
+    "domicilios_do_cadastro_2024": 6344,
+    "F1": 0.792,
+    "IoU": 0.656,
+    "pct_dique_alagado": 59.8
+   },
+   {
+    "dique": "sem dique",
+    "versao": "motor atual",
+    "deslocamento": "-0,17 m (atual)",
+    "nivel_regua_m": 3.12,
+    "cota_mdt_m": 2.95,
+    "domicilios": 26036,
+    "domicilios_do_cadastro_2024": 6946,
+    "F1": 0.795,
+    "IoU": 0.659,
+    "pct_dique_alagado": 62.2
+   },
+   {
+    "dique": "dique funcionando",
+    "versao": "buracos corrigidos",
+    "deslocamento": "-0,17 m (atual)",
+    "nivel_regua_m": 2.0,
+    "cota_mdt_m": 1.83,
+    "domicilios": 1725,
+    "domicilios_do_cadastro_2024": 1723,
+    "F1": 0.473,
+    "IoU": 0.31,
+    "pct_dique_alagado": 0.0
+   },
+   {
+    "dique": "dique funcionando",
+    "versao": "buracos corrigidos",
+    "deslocamento": "-0,17 m (atual)",
+    "nivel_regua_m": 2.5,
+    "cota_mdt_m": 2.33,
+    "domicilios": 3590,
+    "domicilios_do_cadastro_2024": 3588,
+    "F1": 0.612,
+    "IoU": 0.441,
+    "pct_dique_alagado": 0.0
+   },
+   {
+    "dique": "dique funcionando",
+    "versao": "buracos corrigidos",
+    "deslocamento": "-0,17 m (atual)",
+    "nivel_regua_m": 2.95,
+    "cota_mdt_m": 2.78,
+    "domicilios": 4598,
+    "domicilios_do_cadastro_2024": 4591,
+    "F1": 0.646,
+    "IoU": 0.477,
+    "pct_dique_alagado": 0.0
+   },
+   {
+    "dique": "dique funcionando",
+    "versao": "buracos corrigidos",
+    "deslocamento": "-0,17 m (atual)",
+    "nivel_regua_m": 3.12,
+    "cota_mdt_m": 2.95,
+    "domicilios": 4932,
+    "domicilios_do_cadastro_2024": 4853,
+    "F1": 0.654,
+    "IoU": 0.485,
+    "pct_dique_alagado": 0.0
+   },
+   {
+    "dique": "dique funcionando",
+    "versao": "buracos corrigidos",
+    "deslocamento": "calibrado para a versão",
+    "nivel_regua_m": 2.0,
+    "cota_mdt_m": 1.28,
+    "domicilios": 1,
+    "domicilios_do_cadastro_2024": 1,
+    "F1": 0.002,
+    "IoU": 0.001,
+    "pct_dique_alagado": 0.0
+   },
+   {
+    "dique": "dique funcionando",
+    "versao": "buracos corrigidos",
+    "deslocamento": "calibrado para a versão",
+    "nivel_regua_m": 2.5,
+    "cota_mdt_m": 1.78,
+    "domicilios": 1376,
+    "domicilios_do_cadastro_2024": 1374,
+    "F1": 0.247,
+    "IoU": 0.141,
+    "pct_dique_alagado": 0.0
+   },
+   {
+    "dique": "dique funcionando",
+    "versao": "buracos corrigidos",
+    "deslocamento": "calibrado para a versão",
+    "nivel_regua_m": 2.95,
+    "cota_mdt_m": 2.23,
+    "domicilios": 3346,
+    "domicilios_do_cadastro_2024": 3344,
+    "F1": 0.601,
+    "IoU": 0.43,
+    "pct_dique_alagado": 0.0
+   },
+   {
+    "dique": "dique funcionando",
+    "versao": "buracos corrigidos",
+    "deslocamento": "calibrado para a versão",
+    "nivel_regua_m": 3.12,
+    "cota_mdt_m": 2.4,
+    "domicilios": 3749,
+    "domicilios_do_cadastro_2024": 3747,
+    "F1": 0.619,
+    "IoU": 0.448,
+    "pct_dique_alagado": 0.0
+   },
+   {
+    "dique": "sem dique",
+    "versao": "buracos corrigidos",
+    "deslocamento": "-0,17 m (atual)",
+    "nivel_regua_m": 2.0,
+    "cota_mdt_m": 1.83,
+    "domicilios": 1725,
+    "domicilios_do_cadastro_2024": 1723,
+    "F1": 0.47,
+    "IoU": 0.307,
+    "pct_dique_alagado": 4.2
+   },
+   {
+    "dique": "sem dique",
+    "versao": "buracos corrigidos",
+    "deslocamento": "-0,17 m (atual)",
+    "nivel_regua_m": 2.5,
+    "cota_mdt_m": 2.33,
+    "domicilios": 4126,
+    "domicilios_do_cadastro_2024": 4068,
+    "F1": 0.83,
+    "IoU": 0.709,
+    "pct_dique_alagado": 35.2
+   },
+   {
+    "dique": "sem dique",
+    "versao": "buracos corrigidos",
+    "deslocamento": "-0,17 m (atual)",
+    "nivel_regua_m": 2.95,
+    "cota_mdt_m": 2.78,
+    "domicilios": 23986,
+    "domicilios_do_cadastro_2024": 6344,
+    "F1": 0.792,
+    "IoU": 0.656,
+    "pct_dique_alagado": 59.8
+   },
+   {
+    "dique": "sem dique",
+    "versao": "buracos corrigidos",
+    "deslocamento": "-0,17 m (atual)",
+    "nivel_regua_m": 3.12,
+    "cota_mdt_m": 2.95,
+    "domicilios": 26036,
+    "domicilios_do_cadastro_2024": 6946,
+    "F1": 0.795,
+    "IoU": 0.659,
+    "pct_dique_alagado": 62.2
+   },
+   {
+    "dique": "sem dique",
+    "versao": "buracos corrigidos",
+    "deslocamento": "calibrado para a versão",
+    "nivel_regua_m": 2.0,
+    "cota_mdt_m": 1.28,
+    "domicilios": 1,
+    "domicilios_do_cadastro_2024": 1,
+    "F1": 0.002,
+    "IoU": 0.001,
+    "pct_dique_alagado": 0.0
+   },
+   {
+    "dique": "sem dique",
+    "versao": "buracos corrigidos",
+    "deslocamento": "calibrado para a versão",
+    "nivel_regua_m": 2.5,
+    "cota_mdt_m": 1.78,
+    "domicilios": 1376,
+    "domicilios_do_cadastro_2024": 1374,
+    "F1": 0.247,
+    "IoU": 0.141,
+    "pct_dique_alagado": 0.0
+   },
+   {
+    "dique": "sem dique",
+    "versao": "buracos corrigidos",
+    "deslocamento": "calibrado para a versão",
+    "nivel_regua_m": 2.95,
+    "cota_mdt_m": 2.23,
+    "domicilios": 3730,
+    "domicilios_do_cadastro_2024": 3699,
+    "F1": 0.784,
+    "IoU": 0.645,
+    "pct_dique_alagado": 29.5
+   },
+   {
+    "dique": "sem dique",
+    "versao": "buracos corrigidos",
+    "deslocamento": "calibrado para a versão",
+    "nivel_regua_m": 3.12,
+    "cota_mdt_m": 2.4,
+    "domicilios": 4369,
+    "domicilios_do_cadastro_2024": 4304,
+    "F1": 0.841,
+    "IoU": 0.726,
+    "pct_dique_alagado": 36.6
+   },
+   {
+    "dique": "dique funcionando",
+    "versao": "MDT do colega",
+    "deslocamento": "-0,17 m (atual)",
+    "nivel_regua_m": 2.0,
+    "cota_mdt_m": 1.83,
+    "domicilios": 317,
+    "domicilios_do_cadastro_2024": 315,
+    "F1": 0.111,
+    "IoU": 0.059,
+    "pct_dique_alagado": 0.0
+   },
+   {
+    "dique": "dique funcionando",
+    "versao": "MDT do colega",
+    "deslocamento": "-0,17 m (atual)",
+    "nivel_regua_m": 2.5,
+    "cota_mdt_m": 2.33,
+    "domicilios": 3499,
+    "domicilios_do_cadastro_2024": 3496,
+    "F1": 0.447,
+    "IoU": 0.288,
+    "pct_dique_alagado": 0.0
+   },
+   {
+    "dique": "dique funcionando",
+    "versao": "MDT do colega",
+    "deslocamento": "-0,17 m (atual)",
+    "nivel_regua_m": 2.95,
+    "cota_mdt_m": 2.78,
+    "domicilios": 4599,
+    "domicilios_do_cadastro_2024": 4593,
+    "F1": 0.609,
+    "IoU": 0.438,
+    "pct_dique_alagado": 0.0
+   },
+   {
+    "dique": "dique funcionando",
+    "versao": "MDT do colega",
+    "deslocamento": "-0,17 m (atual)",
+    "nivel_regua_m": 3.12,
+    "cota_mdt_m": 2.95,
+    "domicilios": 4949,
+    "domicilios_do_cadastro_2024": 4865,
+    "F1": 0.649,
+    "IoU": 0.48,
+    "pct_dique_alagado": 0.0
+   },
+   {
+    "dique": "dique funcionando",
+    "versao": "MDT do colega",
+    "deslocamento": "calibrado para a versão",
+    "nivel_regua_m": 2.0,
+    "cota_mdt_m": 1.98,
+    "domicilios": 1363,
+    "domicilios_do_cadastro_2024": 1361,
+    "F1": 0.225,
+    "IoU": 0.127,
+    "pct_dique_alagado": 0.0
+   },
+   {
+    "dique": "dique funcionando",
+    "versao": "MDT do colega",
+    "deslocamento": "calibrado para a versão",
+    "nivel_regua_m": 2.5,
+    "cota_mdt_m": 2.48,
+    "domicilios": 3934,
+    "domicilios_do_cadastro_2024": 3931,
+    "F1": 0.513,
+    "IoU": 0.345,
+    "pct_dique_alagado": 0.0
+   },
+   {
+    "dique": "dique funcionando",
+    "versao": "MDT do colega",
+    "deslocamento": "calibrado para a versão",
+    "nivel_regua_m": 2.95,
+    "cota_mdt_m": 2.93,
+    "domicilios": 4907,
+    "domicilios_do_cadastro_2024": 4847,
+    "F1": 0.646,
+    "IoU": 0.478,
+    "pct_dique_alagado": 0.0
+   },
+   {
+    "dique": "dique funcionando",
+    "versao": "MDT do colega",
+    "deslocamento": "calibrado para a versão",
+    "nivel_regua_m": 3.12,
+    "cota_mdt_m": 3.1,
+    "domicilios": 5147,
+    "domicilios_do_cadastro_2024": 4956,
+    "F1": 0.654,
+    "IoU": 0.486,
+    "pct_dique_alagado": 0.0
+   },
+   {
+    "dique": "sem dique",
+    "versao": "MDT do colega",
+    "deslocamento": "-0,17 m (atual)",
+    "nivel_regua_m": 2.0,
+    "cota_mdt_m": 1.83,
+    "domicilios": 317,
+    "domicilios_do_cadastro_2024": 315,
+    "F1": 0.113,
+    "IoU": 0.06,
+    "pct_dique_alagado": 0.8
+   },
+   {
+    "dique": "sem dique",
+    "versao": "MDT do colega",
+    "deslocamento": "-0,17 m (atual)",
+    "nivel_regua_m": 2.5,
+    "cota_mdt_m": 2.33,
+    "domicilios": 3646,
+    "domicilios_do_cadastro_2024": 3632,
+    "F1": 0.537,
+    "IoU": 0.367,
+    "pct_dique_alagado": 16.7
+   },
+   {
+    "dique": "sem dique",
+    "versao": "MDT do colega",
+    "deslocamento": "-0,17 m (atual)",
+    "nivel_regua_m": 2.95,
+    "cota_mdt_m": 2.78,
+    "domicilios": 5026,
+    "domicilios_do_cadastro_2024": 4934,
+    "F1": 0.769,
+    "IoU": 0.625,
+    "pct_dique_alagado": 30.3
+   },
+   {
+    "dique": "sem dique",
+    "versao": "MDT do colega",
+    "deslocamento": "-0,17 m (atual)",
+    "nivel_regua_m": 3.12,
+    "cota_mdt_m": 2.95,
+    "domicilios": 6570,
+    "domicilios_do_cadastro_2024": 6139,
+    "F1": 0.83,
+    "IoU": 0.709,
+    "pct_dique_alagado": 36.6
+   },
+   {
+    "dique": "sem dique",
+    "versao": "MDT do colega",
+    "deslocamento": "calibrado para a versão",
+    "nivel_regua_m": 2.0,
+    "cota_mdt_m": 1.98,
+    "domicilios": 1364,
+    "domicilios_do_cadastro_2024": 1362,
+    "F1": 0.244,
+    "IoU": 0.139,
+    "pct_dique_alagado": 4.5
+   },
+   {
+    "dique": "sem dique",
+    "versao": "MDT do colega",
+    "deslocamento": "calibrado para a versão",
+    "nivel_regua_m": 2.5,
+    "cota_mdt_m": 2.48,
+    "domicilios": 4136,
+    "domicilios_do_cadastro_2024": 4113,
+    "F1": 0.641,
+    "IoU": 0.472,
+    "pct_dique_alagado": 22.4
+   },
+   {
+    "dique": "sem dique",
+    "versao": "MDT do colega",
+    "deslocamento": "calibrado para a versão",
+    "nivel_regua_m": 2.95,
+    "cota_mdt_m": 2.93,
+    "domicilios": 6453,
+    "domicilios_do_cadastro_2024": 6095,
+    "F1": 0.827,
+    "IoU": 0.705,
+    "pct_dique_alagado": 36.1
+   },
+   {
+    "dique": "sem dique",
+    "versao": "MDT do colega",
+    "deslocamento": "calibrado para a versão",
+    "nivel_regua_m": 3.12,
+    "cota_mdt_m": 3.1,
+    "domicilios": 9117,
+    "domicilios_do_cadastro_2024": 6908,
+    "F1": 0.841,
+    "IoU": 0.725,
+    "pct_dique_alagado": 41.2
+   }
+  ],
+  "domicilios_sem_dique_por_cota": {
+   "motor atual": {
+    "2.00": 8831,
+    "2.05": 10057,
+    "2.10": 11317,
+    "2.15": 12660,
+    "2.20": 14199,
+    "2.25": 15080,
+    "2.30": 16671,
+    "2.35": 17418,
+    "2.40": 18148,
+    "2.45": 18975,
+    "2.50": 19771,
+    "2.55": 20943,
+    "2.60": 21533,
+    "2.65": 22322,
+    "2.70": 22866,
+    "2.75": 23501,
+    "2.80": 24200,
+    "2.85": 24909,
+    "2.90": 25625,
+    "2.95": 26036,
+    "3.00": 26434,
+    "3.05": 26889,
+    "3.10": 27286,
+    "3.15": 28310,
+    "3.20": 29185,
+    "3.25": 29687,
+    "3.30": 30027
+   },
+   "buracos corrigidos": {
+    "2.00": 2588,
+    "2.05": 2798,
+    "2.10": 2976,
+    "2.15": 3152,
+    "2.20": 3614,
+    "2.25": 3821,
+    "2.30": 4046,
+    "2.35": 4208,
+    "2.40": 4369,
+    "2.45": 18975,
+    "2.50": 19771,
+    "2.55": 20943,
+    "2.60": 21533,
+    "2.65": 22322,
+    "2.70": 22866,
+    "2.75": 23501,
+    "2.80": 24200,
+    "2.85": 24909,
+    "2.90": 25625,
+    "2.95": 26036,
+    "3.00": 26434,
+    "3.05": 26889,
+    "3.10": 27286,
+    "3.15": 28310,
+    "3.20": 29185,
+    "3.25": 29687,
+    "3.30": 30027
+   },
+   "MDT do colega": {
+    "2.00": 1595,
+    "2.05": 2115,
+    "2.10": 2472,
+    "2.15": 2756,
+    "2.20": 3110,
+    "2.25": 3365,
+    "2.30": 3546,
+    "2.35": 3714,
+    "2.40": 3895,
+    "2.45": 4061,
+    "2.50": 4197,
+    "2.55": 4326,
+    "2.60": 4460,
+    "2.65": 4639,
+    "2.70": 4764,
+    "2.75": 4929,
+    "2.80": 5152,
+    "2.85": 5554,
+    "2.90": 6227,
+    "2.95": 6570,
+    "3.00": 7039,
+    "3.05": 7961,
+    "3.10": 9117,
+    "3.15": 10170,
+    "3.20": 10880,
+    "3.25": 11366,
+    "3.30": 11852
+   }
+  },
+  "salto": {
+   "cota_10m": 2.45,
+   "casas_num_passo_de_1cm": 14473,
+   "area_km2": 5.4,
+   "pct_da_area_alagada_de_fato_em_2024": 3.7,
+   "casas_do_cadastro_2024_nela": 575,
+   "ponto_de_entrada_xy": [
+    375453,
+    6483383
+   ],
+   "crista_no_MDT_50cm_m": 3.18,
+   "transbordo_em_5m": {
+    "média": 2.63,
+    "máximo (crista preservada)": 2.74
+   }
+  },
+  "nascentes": {
+   "pixels": 394,
+   "dentro_do_dique": 34
+  },
+  "decisao": "correção dos buracos aplicada na mancha e na contagem de casas do cenário sem dique; dique funcionando não mudou",
+  "motivo": "F1 e IoU iguais ou melhores nos quatro níveis avaliados e fim das casas que só alagavam por causa dos buracos. O salto do transbordo do pôlder continua, com aviso no painel (enchente.aviso_sem_dique)."
+ },
+ "saturacao_chuva": {
+  "semanas_com_regua": 21,
+  "alarmes_falsos_sem_trava": 3,
+  "alarmes_falsos_com_trava": 0,
+  "cheias_detectadas": 8,
+  "semanas_regua_alta": 10,
+  "gatilho_regua_m": 2.0
+ },
+ "tempo_severo": [
+  {
+   "evento": "Trovoada observada",
+   "AP_rede": 0.6,
+   "AP_logistica": 0.604,
+   "AP_climatologia": 0.137,
+   "BSS_vs_clim": 0.343
+  },
+  {
+   "evento": "Rajada >= 50 km/h observada",
+   "AP_rede": 0.503,
+   "AP_logistica": 0.501,
+   "AP_climatologia": 0.09,
+   "BSS_vs_clim": 0.278
+  }
+ ],
+ "tempo_severo_colunas": [
+  "chuva_mm",
+  "rajada_kmh",
+  "max_c",
+  "min_c",
+  "chuva_h_mm",
+  "horas_chuva",
+  "amplitude_c",
+  "seno",
+  "cosseno"
+ ],
+ "faixa_nivel": {
+  "metodo": "régua de hoje + variação observada em h dias (ANA 2024, quantis 5-95%)",
+  "1": {
+   "p05": -0.126,
+   "p50": -0.01,
+   "p95": 0.111,
+   "dias": 130
+  },
+  "2": {
+   "p05": -0.176,
+   "p50": -0.03,
+   "p95": 0.21,
+   "dias": 129
+  },
+  "3": {
+   "p05": -0.22,
+   "p50": -0.02,
+   "p95": 0.227,
+   "dias": 128
+  }
+ }
+}

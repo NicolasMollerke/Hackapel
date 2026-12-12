@@ -1,0 +1,41 @@
+dique,versao,deslocamento,nivel_regua_m,cota_mdt_m,domicilios,domicilios_do_cadastro_2024,F1,IoU,pct_dique_alagado
+dique funcionando,motor atual,"-0,17 m (atual)",2.0,1.83,1725,1723,0.473,0.31,0.0
+dique funcionando,motor atual,"-0,17 m (atual)",2.5,2.33,3590,3588,0.612,0.441,0.0
+dique funcionando,motor atual,"-0,17 m (atual)",2.95,2.78,4598,4591,0.646,0.477,0.0
+dique funcionando,motor atual,"-0,17 m (atual)",3.12,2.95,4932,4853,0.654,0.485,0.0
+sem dique,motor atual,"-0,17 m (atual)",2.0,1.83,5028,1836,0.446,0.287,11.1
+sem dique,motor atual,"-0,17 m (atual)",2.5,2.33,17121,4572,0.766,0.621,49.1
+sem dique,motor atual,"-0,17 m (atual)",2.95,2.78,23986,6344,0.792,0.656,59.8
+sem dique,motor atual,"-0,17 m (atual)",3.12,2.95,26036,6946,0.795,0.659,62.2
+dique funcionando,buracos corrigidos,"-0,17 m (atual)",2.0,1.83,1725,1723,0.473,0.31,0.0
+dique funcionando,buracos corrigidos,"-0,17 m (atual)",2.5,2.33,3590,3588,0.612,0.441,0.0
+dique funcionando,buracos corrigidos,"-0,17 m (atual)",2.95,2.78,4598,4591,0.646,0.477,0.0
+dique funcionando,buracos corrigidos,"-0,17 m (atual)",3.12,2.95,4932,4853,0.654,0.485,0.0
+dique funcionando,buracos corrigidos,calibrado para a versão,2.0,1.28,1,1,0.002,0.001,0.0
+dique funcionando,buracos corrigidos,calibrado para a versão,2.5,1.78,1376,1374,0.247,0.141,0.0
+dique funcionando,buracos corrigidos,calibrado para a versão,2.95,2.23,3346,3344,0.601,0.43,0.0
+dique funcionando,buracos corrigidos,calibrado para a versão,3.12,2.4,3749,3747,0.619,0.448,0.0
+sem dique,buracos corrigidos,"-0,17 m (atual)",2.0,1.83,1725,1723,0.47,0.307,4.2
+sem dique,buracos corrigidos,"-0,17 m (atual)",2.5,2.33,4126,4068,0.83,0.709,35.2
+sem dique,buracos corrigidos,"-0,17 m (atual)",2.95,2.78,23986,6344,0.792,0.656,59.8
+sem dique,buracos corrigidos,"-0,17 m (atual)",3.12,2.95,26036,6946,0.795,0.659,62.2
+sem dique,buracos corrigidos,calibrado para a versão,2.0,1.28,1,1,0.002,0.001,0.0
+sem dique,buracos corrigidos,calibrado para a versão,2.5,1.78,1376,1374,0.247,0.141,0.0
+sem dique,buracos corrigidos,calibrado para a versão,2.95,2.23,3730,3699,0.784,0.645,29.5
+sem dique,buracos corrigidos,calibrado para a versão,3.12,2.4,4369,4304,0.841,0.726,36.6
+dique funcionando,MDT do colega,"-0,17 m (atual)",2.0,1.83,317,315,0.111,0.059,0.0
+dique funcionando,MDT do colega,"-0,17 m (atual)",2.5,2.33,3499,3496,0.447,0.288,0.0
+dique funcionando,MDT do colega,"-0,17 m (atual)",2.95,2.78,4599,4593,0.609,0.438,0.0
+dique funcionando,MDT do colega,"-0,17 m (atual)",3.12,2.95,4949,4865,0.649,0.48,0.0
+dique funcionando,MDT do colega,calibrado para a versão,2.0,1.98,1363,1361,0.225,0.127,0.0
+dique funcionando,MDT do colega,calibrado para a versão,2.5,2.48,3934,3931,0.513,0.345,0.0
+dique funcionando,MDT do colega,calibrado para a versão,2.95,2.93,4907,4847,0.646,0.478,0.0
+dique funcionando,MDT do colega,calibrado para a versão,3.12,3.1,5147,4956,0.654,0.486,0.0
+sem dique,MDT do colega,"-0,17 m (atual)",2.0,1.83,317,315,0.113,0.06,0.8
+sem dique,MDT do colega,"-0,17 m (atual)",2.5,2.33,3646,3632,0.537,0.367,16.7
+sem dique,MDT do colega,"-0,17 m (atual)",2.95,2.78,5026,4934,0.769,0.625,30.3
+sem dique,MDT do colega,"-0,17 m (atual)",3.12,2.95,6570,6139,0.83,0.709,36.6
+sem dique,MDT do colega,calibrado para a versão,2.0,1.98,1364,1362,0.244,0.139,4.5
+sem dique,MDT do colega,calibrado para a versão,2.5,2.48,4136,4113,0.641,0.472,22.4
+sem dique,MDT do colega,calibrado para a versão,2.95,2.93,6453,6095,0.827,0.705,36.1
+sem dique,MDT do colega,calibrado para a versão,3.12,3.1,9117,6908,0.841,0.725,41.2
