@@ -14,3 +14,4 @@ class LeituraSaida(BaseModel):
     nivel_m: Decimal
     medido_em: datetime
     fonte: str
+    observacao: str | None = None

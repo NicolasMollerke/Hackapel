@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException
+from datetime import datetime, timedelta, timezone
+
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.config.database import get_db
@@ -29,5 +31,13 @@ def informar_regua(entrada: ReguaEntrada, db: Session = Depends(get_db)):
     A próxima execução de scripts/rodar_mare.py (agendada ou manual) usa esta leitura.
     """
     return repo.criar(
-        db, EstacaoNivel.canal_sao_goncalo, entrada.nivel_m, entrada.fonte, entrada.medido_em
+        db, EstacaoNivel.canal_sao_goncalo, entrada.nivel_m, entrada.fonte, entrada.medido_em,
+        entrada.observacao,
     )
+
+
+@router.get("/regua/historico", response_model=list[LeituraSaida])
+def historico_da_regua(dias: int = Query(30, ge=1, le=365), db: Session = Depends(get_db)):
+    """Leituras da régua do Canal São Gonçalo nos últimos `dias` dias, da mais antiga para a mais recente."""
+    desde = datetime.now(timezone.utc) - timedelta(days=dias)
+    return repo.historico(db, EstacaoNivel.canal_sao_goncalo, desde)
