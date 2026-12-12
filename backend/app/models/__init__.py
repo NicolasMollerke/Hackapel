@@ -1,0 +1,1 @@
+from .previsao import Previsao, PrevisaoArea
