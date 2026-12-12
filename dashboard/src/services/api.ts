@@ -190,13 +190,40 @@ export type AlertaTempo = {
   detalhe: string | null;
 };
 
-// ---- Avisos publicados (app/schemas/alerta.py: AlertaSaida; só o que o painel usa)
+// ---- Avisos publicados (app/schemas/alerta.py: AlertaSaida, AlertaEntrada, AreaSugerida)
+export type TipoAlerta = 'evacuacao' | 'alerta_cheia' | 'interdicao_via' | 'abrigo_aberto' | 'informativo';
+export type OrigemAlerta = 'defesa_civil' | 'previsao_aprovada' | 'demonstracao';
+
+export type Microrregiao = { id: number; codigo: string; nome: string; macrorregiao: string };
+
 export type Aviso = {
   id: number;
+  previsao_id: number | null;
+  tipo: TipoAlerta;
   titulo: string;
+  mensagem: string;
+  orientacoes: string[];
+  abrigo_indicado: string | null;
+  origem: OrigemAlerta;
   publicado_em: string;
+  expira_em: string | null;
   encerrado: boolean;
+  microrregioes: (Microrregiao & { acao: Acao })[];
+  acao_mais_grave: Acao | null;
 };
+
+export type AvisoEntrada = {
+  titulo: string;
+  mensagem: string;
+  orientacoes: string[];
+  acao: Acao;
+  microrregiao_ids: number[];
+  /** null: fica em vigor até ser encerrado no painel. */
+  vigencia_horas: number | null;
+  previsao_id?: number;
+};
+
+export type AreaSugerida = Microrregiao & { acao: Acao; area_atingida_m2: number };
 
 // ---------------------------------------------------------------------------------
 
@@ -259,3 +286,13 @@ export const getPrevisaoTempo = (dias = 7) => pedir<DiaTempo[]>(`/tempo/previsao
 export const getAlertasTempo = (dias = 7) => pedir<AlertaTempo[]>(`/tempo/alertas?dias=${dias}`);
 
 export const getAvisos = () => pedir<Aviso[]>('/alertas');
+
+export const emitirAviso = (entrada: AvisoEntrada) =>
+  pedir<Aviso>('/alertas', { method: 'POST', body: JSON.stringify(entrada) });
+
+export const encerrarAviso = (id: number) => pedir<Aviso>(`/alertas/${id}/encerrar`, { method: 'POST' });
+
+export const getMicrorregioes = () => pedir<Microrregiao[]>('/microrregioes');
+
+export const getAreasSugeridas = (previsaoId: number) =>
+  pedir<AreaSugerida[]>(`/alertas/areas-sugeridas?previsao_id=${previsaoId}`);

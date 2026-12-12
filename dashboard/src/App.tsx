@@ -11,6 +11,7 @@ import { useTela } from './hooks/useTela';
 import { rodadaDoResumo } from './lib/resumo';
 import { ROTULO_TELA } from './lib/telas';
 import { getAvisos, getPainelResumo, type HorizonteResumo } from './services/api';
+import { AvisosPublicados } from './telas/AvisosPublicados';
 import { EmBreve } from './telas/EmBreve';
 import { ReguaCanal } from './telas/ReguaCanal';
 import { VisaoGeral } from './telas/VisaoGeral';
@@ -32,7 +33,8 @@ export default function App() {
   const horizonteEmRevisao = resumo.dados?.horizontes.find((h) => h.horizonte_dias === revisando) ?? null;
 
   const conteudo = () => {
-    if (tela === 'tempo-severo' || tela === 'avisos-publicados' || tela === 'historico') {
+    if (tela === 'avisos-publicados') return <AvisosPublicados resumo={resumo.dados} avisos={avisos} />;
+    if (tela === 'tempo-severo' || tela === 'historico') {
       return <EmBreve titulo={ROTULO_TELA[tela]} />;
     }
     if (tela === 'regua-canal') return <ReguaCanal onRegistrada={resumo.recarregar} />;
