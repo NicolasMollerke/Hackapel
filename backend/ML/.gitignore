@@ -1,0 +1,15 @@
+# dados brutos (grandes demais para o git; ver README)
+dados/
+ml_chuva/*.csv
+ml_chuva/*.CSV
+ml_chuva/*.geojson
+ml_chuva/cache_chuva/
+ml_chuva/saidas/
+ml_chuva/*.joblib
+modelo_colega/
+
+# saída gerada por modelo.prever()
+saida/
+
+__pycache__/
+*.pyc
