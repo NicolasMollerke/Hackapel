@@ -24,12 +24,12 @@ export default function AppTabs() {
       }}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Alertas</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="exclamationmark.triangle.fill" md="warning" />
+        <NativeTabs.Trigger.Icon sf="bell.badge.fill" md="notifications_active" />
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="abrigos">
-        <NativeTabs.Trigger.Label>Abrigos</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="house.fill" md="home" />
+      <NativeTabs.Trigger name="mapa">
+        <NativeTabs.Trigger.Label>Mapa</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="map.fill" md="map" />
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="socorro">
@@ -37,9 +37,9 @@ export default function AppTabs() {
         <NativeTabs.Trigger.Icon sf="sos" md="emergency" />
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="cadastros">
-        <NativeTabs.Trigger.Label>Cadastros</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="person.3.fill" md="group" />
+      <NativeTabs.Trigger name="relatos">
+        <NativeTabs.Trigger.Label>Relatos</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="megaphone.fill" md="campaign" />
       </NativeTabs.Trigger>
     </NativeTabs>
   );

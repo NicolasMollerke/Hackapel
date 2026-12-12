@@ -19,14 +19,14 @@ export default function AppTabs() {
           <TabTrigger name="index" href="/" asChild>
             <TabButton>Alertas</TabButton>
           </TabTrigger>
-          <TabTrigger name="abrigos" href="/abrigos" asChild>
-            <TabButton>Abrigos</TabButton>
+          <TabTrigger name="mapa" href="/mapa" asChild>
+            <TabButton>Mapa</TabButton>
           </TabTrigger>
           <TabTrigger name="socorro" href="/socorro" asChild>
             <TabButton>Socorro</TabButton>
           </TabTrigger>
-          <TabTrigger name="cadastros" href="/cadastros" asChild>
-            <TabButton>Cadastros</TabButton>
+          <TabTrigger name="relatos" href="/relatos" asChild>
+            <TabButton>Relatos</TabButton>
           </TabTrigger>
         </CustomTabList>
       </TabList>
