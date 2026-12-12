@@ -102,7 +102,7 @@ export function SituacaoCard({ situacao, permissao, temPosicao, demonstracao }: 
       </View>
 
       <Pressable
-        onPress={() => router.push('/mapa')}
+        onPress={() => router.push('/')}
         accessibilityRole="button"
         accessibilityLabel="Ver minha área no mapa"
         className="min-h-[52px] flex-row items-center justify-center gap-gutter-sm rounded bg-light-primary px-gutter-xl py-gutter-md active:bg-light-primary-container">

@@ -1,97 +1,116 @@
-import { RefreshControl, ScrollView, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { View } from 'react-native';
 
-import { AlertaCard } from '@/components/avisos/alerta-card';
-import { OrientacoesCard } from '@/components/avisos/orientacoes-card';
-import { SituacaoCard } from '@/components/avisos/situacao-card';
+import { LayersMenu } from '@/components/mapa/layers-menu';
+import { LocateButton } from '@/components/mapa/locate-button';
+import { MapCanvas } from '@/components/mapa/map-canvas';
+import { MapLegend } from '@/components/mapa/map-legend';
+import { RiskBanner } from '@/components/mapa/risk-banner';
+import { ShelterSheet } from '@/components/mapa/shelter-sheet';
+import type { MapCanvasHandle } from '@/components/mapa/types';
+import { ZoneDetailCard } from '@/components/mapa/zone-detail-card';
 import { OfflineBanner } from '@/components/offline-banner';
 import { LoadingCard, MessageCard } from '@/components/status-card';
 import { StatusHeader } from '@/components/status-header';
-import { ThemedText } from '@/components/themed-text';
-import { colors } from '@/constants/design-tokens';
-import { useAvisos } from '@/hooks/use-avisos';
 import { useBarraStatusClara } from '@/hooks/use-barra-status-clara';
 import { useLocalizacao } from '@/hooks/use-localizacao';
+import { usePrevisaoMapa } from '@/hooks/use-previsao-mapa';
+import type { Acao } from '@/services/api';
 
-/** Tela Avisos (aba Alertas): situação da região do usuário e alertas oficiais em vigor. */
-export default function AvisosScreen() {
-  const { permissao, posicao } = useLocalizacao();
-  const { estado, recarregar, atualizar, atualizando } = useAvisos(posicao);
+export default function MapaScreen() {
+  const { estado, recarregar } = usePrevisaoMapa();
+  const { permissao, posicao, atualizar } = useLocalizacao();
+  const mapa = useRef<MapCanvasHandle>(null);
+
+  const [camadasAbertas, setCamadasAbertas] = useState(false);
+  const [mostrarPrevisao, setMostrarPrevisao] = useState(true);
+  const [areaSelecionada, setAreaSelecionada] = useState<Acao | null>(null);
+
   useBarraStatusClara();
 
-  const pronto = estado.tipo === 'pronto' ? estado : null;
-  const online = estado.tipo === 'carregando' ? null : estado.tipo === 'erro' ? false : !pronto?.offline;
+  const localizar = async () => {
+    const atual = (await atualizar()) ?? posicao;
+    if (atual) mapa.current?.centralizar(atual);
+  };
 
-  // Orientações: do alerta que vale para a região do usuário; senão, do mais grave.
-  const alertaDaRegiao = pronto?.alertas.find((a) => a.id === pronto.situacao.alerta_id);
-  const alertaOrientacoes = alertaDaRegiao ?? pronto?.alertas.find((a) => a.orientacoes.length > 0);
+  const pronto = estado.tipo === 'pronto' ? estado : null;
+  const areas = pronto?.areas.features ?? [];
+  const online =
+    estado.tipo === 'carregando' ? null : estado.tipo === 'erro' ? false : !pronto?.offline;
+  const atualizadoEm = estado.tipo === 'pronto' || estado.tipo === 'sem-previsao' ? estado.atualizadoEm : null;
 
   return (
     <View className="flex-1 bg-light-surface">
-      <StatusHeader online={online} atualizadoEm={pronto?.atualizadoEm ?? null} />
+      <StatusHeader online={online} atualizadoEm={atualizadoEm} />
+
       {pronto?.offline ? (
-        <OfflineBanner descricao="avisos salvos" salvoEm={pronto.atualizadoEm} onAtualizar={atualizar} />
+        <OfflineBanner descricao="mapa salvo" salvoEm={pronto.atualizadoEm} onAtualizar={recarregar} />
       ) : null}
 
-      <ScrollView
-        className="flex-1"
-        contentContainerClassName="gap-gutter-lg px-page-margin pb-section pt-gutter-lg"
-        refreshControl={
-          // RefreshControl não aceita className: cores dos tokens em JS.
-          <RefreshControl
-            refreshing={atualizando}
-            onRefresh={atualizar}
-            colors={[colors['light-primary']]}
-            tintColor={colors['light-primary']}
-          />
-        }>
-        <ThemedText variant="headline" accessibilityRole="header">
-          Alertas oficiais
-        </ThemedText>
+      <View className="relative flex-1 overflow-hidden">
+        <MapCanvas
+          ref={mapa}
+          areas={areas}
+          mostrarPrevisao={mostrarPrevisao}
+          mostrarUsuario={permissao === 'concedida'}
+          onSelecionarArea={(acao) => {
+            setCamadasAbertas(false);
+            setAreaSelecionada(acao);
+          }}
+        />
 
-        {estado.tipo === 'carregando' ? <LoadingCard texto="Carregando os avisos..." /> : null}
-
-        {estado.tipo === 'erro' ? (
-          <MessageCard
-            icon="wifi-off"
-            titulo="Sem conexão com o servidor"
-            texto="Não foi possível baixar os avisos e não há avisos salvos neste aparelho."
-            onTentarDeNovo={recarregar}
-          />
-        ) : null}
-
-        {pronto ? (
-          <>
-            <SituacaoCard
-              situacao={pronto.situacao}
+        <View className="absolute left-gutter-md right-gutter-md top-gutter-md z-10">
+          {estado.tipo === 'pronto' ? (
+            <RiskBanner
+              previsao={estado.previsao}
+              areas={areas}
+              validada={estado.validada}
               permissao={permissao}
-              temPosicao={posicao !== null}
-              demonstracao={alertaDaRegiao?.origem === 'demonstracao'}
+              posicao={posicao}
             />
+          ) : estado.tipo === 'carregando' ? (
+            <LoadingCard texto="Carregando a previsão..." />
+          ) : estado.tipo === 'erro' ? (
+            <MessageCard
+              icon="wifi-off"
+              titulo="Sem conexão com o servidor"
+              texto="Não foi possível baixar a previsão e não há mapa salvo neste aparelho."
+              onTentarDeNovo={recarregar}
+            />
+          ) : (
+            <MessageCard
+              icon="event-busy"
+              titulo="Nenhuma previsão publicada"
+              texto="Quando a Defesa Civil publicar uma previsão, as áreas de risco aparecem aqui."
+              onTentarDeNovo={recarregar}
+            />
+          )}
+        </View>
 
-            <View className="gap-gutter-md" accessibilityLabel="Áreas sob aviso em Pelotas">
-              <ThemedText variant="title" accessibilityRole="header">
-                Áreas sob aviso em Pelotas
-              </ThemedText>
-              {pronto.alertas.length === 0 ? (
-                <MessageCard
-                  icon="notifications-off"
-                  titulo="Nenhum aviso em vigor"
-                  texto="Quando a Defesa Civil publicar um aviso para Pelotas, ele aparece aqui."
-                />
-              ) : (
-                pronto.alertas.map((alerta) => <AlertaCard key={alerta.id} alerta={alerta} />)
-              )}
-            </View>
-
-            {alertaOrientacoes && alertaOrientacoes.orientacoes.length > 0 ? (
-              <OrientacoesCard
-                orientacoes={alertaOrientacoes.orientacoes}
-                origem={alertaOrientacoes.titulo}
-              />
-            ) : null}
-          </>
+        {pronto && mostrarPrevisao ? (
+          <View className="absolute bottom-gutter-md left-gutter-md z-10">
+            <MapLegend />
+          </View>
         ) : null}
-      </ScrollView>
+
+        <View className="absolute bottom-gutter-md right-gutter-md z-20 items-end gap-gutter-sm">
+          <LayersMenu
+            aberto={camadasAbertas}
+            onAlternar={() => setCamadasAbertas((aberto) => !aberto)}
+            mostrarPrevisao={mostrarPrevisao}
+            onAlternarPrevisao={() => setMostrarPrevisao((visivel) => !visivel)}
+          />
+          <LocateButton onPress={localizar} disabled={permissao !== 'concedida'} />
+        </View>
+
+        {areaSelecionada ? (
+          <View className="absolute bottom-gutter-md left-gutter-md right-gutter-md z-30">
+            <ZoneDetailCard acao={areaSelecionada} onFechar={() => setAreaSelecionada(null)} />
+          </View>
+        ) : null}
+      </View>
+
+      <ShelterSheet />
     </View>
   );
 }
