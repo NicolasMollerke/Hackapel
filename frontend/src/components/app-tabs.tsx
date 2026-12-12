@@ -23,13 +23,13 @@ export default function AppTabs() {
         selected: { ...labelBase, color: colors['light-primary'] },
       }}>
       <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>Alertas</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="bell.badge.fill" md="notifications_active" />
-      </NativeTabs.Trigger>
-
-      <NativeTabs.Trigger name="mapa">
         <NativeTabs.Trigger.Label>Mapa</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="map.fill" md="map" />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="alertas">
+        <NativeTabs.Trigger.Label>Alertas</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="bell.badge.fill" md="notifications_active" />
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="socorro">

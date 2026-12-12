@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, computed_field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator, model_validator
 
 from app.models.alerta import AlertaMicrorregiao, OrigemAlerta, TipoAlerta
 from app.models.previsao import Acao
@@ -56,3 +56,49 @@ class AlertaSaida(BaseModel):
         """A ação mais grave entre as microrregiões do alerta (null se não houver)."""
         acoes = {m.acao for m in self.microrregioes}
         return next((a for a in ORDEM_GRAVIDADE if a in acoes), None)
+
+
+class AlertaEntrada(BaseModel):
+    """Alerta emitido pela Defesa Civil no painel (POST /alertas).
+
+    O nível vale para todas as microrregiões escolhidas. Sem vigência (null), o alerta fica
+    em vigor até ser encerrado no painel.
+    """
+
+    titulo: str = Field(min_length=1, max_length=200)
+    mensagem: str = Field(min_length=1, max_length=2000)
+    orientacoes: list[str] = Field(default_factory=list, max_length=10)
+    acao: Acao
+    microrregiao_ids: list[int] = Field(min_length=1, max_length=200)
+    vigencia_horas: int | None = Field(default=24, ge=1, le=168)
+    # Previsão que embasou o alerta: só previsões aprovadas ou ajustadas.
+    previsao_id: int | None = None
+
+    @field_validator("titulo", "mensagem")
+    @classmethod
+    def _nao_vazio(cls, valor: str) -> str:
+        valor = valor.strip()
+        if not valor:
+            raise ValueError("não pode ficar em branco")
+        return valor
+
+    @field_validator("orientacoes")
+    @classmethod
+    def _limpar_orientacoes(cls, valor: list[str]) -> list[str]:
+        return [o.strip() for o in valor if o.strip()]
+
+    @field_validator("microrregiao_ids")
+    @classmethod
+    def _sem_repetidos(cls, valor: list[int]) -> list[int]:
+        return list(dict.fromkeys(valor))
+
+
+class AreaSugerida(BaseModel):
+    """Microrregião atingida pela mancha de uma previsão (GET /alertas/areas-sugeridas)."""
+
+    id: int
+    codigo: str
+    nome: str
+    macrorregiao: str
+    acao: Acao  # a mais grave entre as manchas que tocam a microrregião
+    area_atingida_m2: int

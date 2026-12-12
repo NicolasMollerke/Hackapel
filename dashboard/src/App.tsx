@@ -9,10 +9,8 @@ import { TopBar } from './components/TopBar';
 import { useCarregar } from './hooks/useCarregar';
 import { useTela } from './hooks/useTela';
 import { rodadaDoResumo } from './lib/resumo';
-import { ROTULO_TELA } from './lib/telas';
 import { getAvisos, getPainelResumo, type HorizonteResumo } from './services/api';
-import { EmBreve } from './telas/EmBreve';
-import { ReguaCanal } from './telas/ReguaCanal';
+import { AvisosPublicados } from './telas/AvisosPublicados';
 import { VisaoGeral } from './telas/VisaoGeral';
 
 export default function App() {
@@ -32,10 +30,7 @@ export default function App() {
   const horizonteEmRevisao = resumo.dados?.horizontes.find((h) => h.horizonte_dias === revisando) ?? null;
 
   const conteudo = () => {
-    if (tela === 'tempo-severo' || tela === 'avisos-publicados' || tela === 'historico') {
-      return <EmBreve titulo={ROTULO_TELA[tela]} />;
-    }
-    if (tela === 'regua-canal') return <ReguaCanal onRegistrada={resumo.recarregar} />;
+    if (tela === 'avisos-publicados') return <AvisosPublicados resumo={resumo.dados} avisos={avisos} />;
     if (resumo.carregando && !resumo.dados) return <Esqueleto />;
     if (resumo.erro?.status === 404) return <SemExecucao onTentar={resumo.recarregar} />;
     if (resumo.erro) return <ErroConexao erro={resumo.erro} onTentar={resumo.recarregar} />;
