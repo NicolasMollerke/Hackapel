@@ -1,3 +1,5 @@
+import os
+
 from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
@@ -8,14 +10,20 @@ from app.routes.alertas import router as alertas_router
 from app.routes.leituras import router as leituras_router
 from app.routes.mare import router as mare_router
 from app.routes.microrregioes import router as microrregioes_router
+from app.routes.painel import router as painel_router
 from app.routes.previsoes import router as previsoes_router
 from app.routes.situacao import router as situacao_router
 
 app = FastAPI()
 
+# Origens locais (painel no Vite e app no Expo) + as de produção, separadas por vírgula em
+# CORS_ORIGINS (ex.: CORS_ORIGINS=https://painel.exemplo.org).
+ORIGENS_LOCAIS = ["http://localhost:5173", "http://localhost:8081"]
+ORIGENS_PRODUCAO = [o.strip().rstrip("/") for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:8081"],
+    allow_origins=ORIGENS_LOCAIS + [o for o in ORIGENS_PRODUCAO if o not in ORIGENS_LOCAIS],
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -36,3 +44,4 @@ app.include_router(alertas_router)
 app.include_router(leituras_router)
 app.include_router(situacao_router)
 app.include_router(mare_router)
+app.include_router(painel_router)

@@ -47,3 +47,4 @@ class ReguaEntrada(BaseModel):
     nivel_m: Decimal = Field(gt=0, lt=10, max_digits=4, decimal_places=2)
     fonte: str = Field(min_length=1, max_length=120)
     medido_em: datetime | None = None  # padrão: agora
+    observacao: str | None = Field(None, max_length=500)

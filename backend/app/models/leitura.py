@@ -2,7 +2,7 @@ import enum
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import DateTime, Enum, Index, Numeric, String
+from sqlalchemy import DateTime, Enum, Index, Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.config.database import Base
@@ -25,3 +25,4 @@ class LeituraNivel(Base):
     nivel_m: Mapped[Decimal] = mapped_column(Numeric(4, 2))
     medido_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     fonte: Mapped[str] = mapped_column(String(120))
+    observacao: Mapped[str | None] = mapped_column(Text)

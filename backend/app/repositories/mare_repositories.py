@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session, undefer
 
 from app.models.execucao import ExecucaoModelo, StatusExecucao
 from app.models.mare import AlertaTempo, BlocoSuscetibilidade, ImpactoBairro
+from app.models.previsao import OrigemPrevisao, Previsao, StatusPrevisao
 
 
 def ultima_execucao(db: Session, so_sucesso: bool = False) -> ExecucaoModelo | None:
@@ -69,3 +70,29 @@ def suscetibilidade_geojson(db: Session, versao_modelo: str) -> dict:
             for bloco_id, susc, imoveis, geom in linhas
         ],
     }
+
+
+def previsoes_da_execucao(db: Session, execucao_id: int) -> list[Previsao]:
+    return list(
+        db.scalars(
+            select(Previsao)
+            .where(Previsao.execucao_id == execucao_id)
+            .order_by(Previsao.horizonte_dias, Previsao.cenario_dique, Previsao.id)
+        )
+    )
+
+
+def execucao_atual_mare(db: Session) -> int | None:
+    """Execução que o painel e o app mostram: a mais recente do MARÉ com alguma previsão
+    aprovada ou ajustada; se não houver, a mais recente do MARÉ (com previsões)."""
+    base = (
+        select(Previsao.execucao_id)
+        .join(ExecucaoModelo, ExecucaoModelo.id == Previsao.execucao_id)
+        .where(Previsao.origem == OrigemPrevisao.modelo_mare)
+        .order_by(ExecucaoModelo.iniciada_em.desc(), ExecucaoModelo.id.desc())
+        .limit(1)
+    )
+    validada = db.scalars(
+        base.where(Previsao.status.in_([StatusPrevisao.aprovada, StatusPrevisao.ajustada]))
+    ).first()
+    return validada if validada is not None else db.scalars(base).first()

@@ -7,6 +7,8 @@ from sqlalchemy.orm import Session
 from app.config.database import get_db
 from app.repositories import mare_repositories as repo
 from app.schemas.mare import AlertaTempoSaida, ExecucaoSaida
+from app.schemas.painel import DiaTempo
+from app.services.painel import dias_de_tempo
 
 # Estas rotas só LEEM o que scripts/rodar_mare.py gravou: nenhuma importa o modelo.
 router = APIRouter(tags=["modelo MARÉ"])
@@ -54,3 +56,18 @@ def suscetibilidade(db: Session = Depends(get_db)):
     if execucao is None or execucao.versao_modelo is None:
         raise HTTPException(status_code=404, detail="O modelo ainda não rodou com sucesso")
     return repo.suscetibilidade_geojson(db, execucao.versao_modelo)
+
+
+@router.get("/tempo/previsao", response_model=list[DiaTempo])
+def previsao_do_tempo(dias: int = Query(7, ge=1, le=7), db: Session = Depends(get_db)):
+    """Valores por dia (chuva, rajada, máxima, mínima, chance de trovoada e pior nível), lidos do
+    painel.json da execução mais recente com sucesso, de hoje (Brasília) a hoje + dias - 1.
+    chuva_max_1h_mm vem null: o modelo não guarda esse número (só no texto do alerta).
+
+    Dados meteorológicos: Open-Meteo.com (CC BY 4.0).
+    """
+    execucao = repo.ultima_execucao(db, so_sucesso=True)
+    painel = repo.painel(db, execucao.id) if execucao is not None else None
+    if not painel:
+        raise HTTPException(status_code=404, detail="O modelo ainda não rodou com sucesso")
+    return dias_de_tempo(painel, datetime.now(FUSO).date(), dias)

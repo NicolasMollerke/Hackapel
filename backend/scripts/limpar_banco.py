@@ -5,8 +5,8 @@ Uso (na pasta backend, com o .venv ativo):
     python -m scripts.limpar_banco --dias 60 --dry-run
     python -m scripts.limpar_banco --tamanhos      # só mostra o tamanho das tabelas
 
-Para cada execução com mais de --dias dias, ainda não limpa, cujas previsões NÃO foram
-aprovadas (nem ajustadas) e não são usadas por nenhum alerta:
+Para cada execução com mais de --dias dias, ainda não limpa, em que nenhuma previsão foi
+revisada (aprovada, ajustada ou rejeitada) nem é usada por algum alerta:
   1. guarda em execucoes_modelo.resumo os números principais (se ainda não estiverem lá);
   2. apaga as previsões da execução (os impactos_bairro, previsoes_manchas e
      previsoes_areas saem por ON DELETE CASCADE) e os alertas_tempo;
@@ -29,7 +29,8 @@ from app.models.execucao import ExecucaoModelo
 from app.models.mare import AlertaTempo, ImpactoBairro
 from app.models.previsao import Previsao, StatusPrevisao
 
-STATUS_VALIDADOS = (StatusPrevisao.aprovada, StatusPrevisao.ajustada)
+# Execuções com alguma previsão revisada (aprovada, ajustada ou rejeitada) ficam inteiras:
+# a revisão (tabela revisoes) é o registro da decisão da Defesa Civil.
 
 # Tamanho de cada tabela do app, com índices e TOAST (o mesmo SQL do --tamanhos).
 SQL_TAMANHOS = """
@@ -76,13 +77,13 @@ def resumo_do_banco(db, execucao_id: int) -> dict:
 
 def candidatas(db, dias: int) -> list[ExecucaoModelo]:
     limite = datetime.now(timezone.utc) - timedelta(days=dias)
-    validada = exists().where(Previsao.execucao_id == ExecucaoModelo.id, Previsao.status.in_(STATUS_VALIDADOS))
+    revisada = exists().where(Previsao.execucao_id == ExecucaoModelo.id, Previsao.status != StatusPrevisao.pendente)
     usada_em_alerta = exists().where(Previsao.execucao_id == ExecucaoModelo.id, Alerta.previsao_id == Previsao.id)
     return list(
         db.scalars(
             select(ExecucaoModelo)
             .where(ExecucaoModelo.iniciada_em < limite, ExecucaoModelo.limpa_em.is_(None))
-            .where(~validada, ~usada_em_alerta)
+            .where(~revisada, ~usada_em_alerta)
             .order_by(ExecucaoModelo.iniciada_em)
         )
     )
