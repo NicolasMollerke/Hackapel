@@ -1,3 +1,17 @@
+/* Variáveis da tela antiga (saem junto com este arquivo na Visão geral nova). */
+:root {
+  --azul: #0d2c54;
+  --azul-claro: #1f6fd1;
+  --fundo: #f4f6f9;
+  --superficie: #ffffff;
+  --borda: #dde3eb;
+  --texto: #1b2430;
+  --texto-suave: #5b6675;
+  --verde: #1a7f4b;
+  --amarelo: #b7791f;
+  --vermelho: #c0262d;
+}
+
 .layout {
   display: grid;
   grid-template-columns: 280px 1fr 360px;
