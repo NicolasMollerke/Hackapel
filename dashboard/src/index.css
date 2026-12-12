@@ -1,0 +1,36 @@
+:root {
+  --azul: #0d2c54;
+  --azul-claro: #1f6fd1;
+  --fundo: #f4f6f9;
+  --superficie: #ffffff;
+  --borda: #dde3eb;
+  --texto: #1b2430;
+  --texto-suave: #5b6675;
+  --verde: #1a7f4b;
+  --amarelo: #b7791f;
+  --vermelho: #c0262d;
+
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  color: var(--texto);
+  background: var(--fundo);
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2 {
+  margin: 0;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
