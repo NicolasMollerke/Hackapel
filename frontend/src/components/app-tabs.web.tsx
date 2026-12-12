@@ -1,38 +1,32 @@
-import {
-  Tabs,
-  TabList,
-  TabTrigger,
-  TabSlot,
-  TabTriggerSlotProps,
-  TabListProps,
-} from 'expo-router/ui';
-import { SymbolView } from 'expo-symbols';
+import { Tabs, TabList, TabTrigger, TabSlot, TabTriggerSlotProps, TabListProps } from 'expo-router/ui';
+import { cssInterop } from 'nativewind';
 import type { ComponentProps } from 'react';
-import { Pressable, useColorScheme, View, StyleSheet } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
-
-import { ExternalLink } from './external-link';
 import { ThemedText } from './themed-text';
-import { ThemedView } from './themed-view';
 
+// Tabs e TabSlot não são componentes do React Native: registra className -> style.
+cssInterop(Tabs, { className: 'style' });
+cssInterop(TabSlot, { className: 'style' });
+
+// Na web, a barra de abas segue o protótipo: barra inferior com 4 abas em grade.
 export default function AppTabs() {
   return (
-    <Tabs>
-      <TabSlot style={{ height: '100%' }} />
+    <Tabs className="flex-1 bg-light-surface">
+      <TabSlot className="flex-1" />
       <TabList asChild>
         <CustomTabList>
           <TabTrigger name="index" href="/" asChild>
             <TabButton>Alertas</TabButton>
           </TabTrigger>
-          <TabTrigger name="abrigos" href="/abrigos" asChild>
-            <TabButton>Abrigos</TabButton>
+          <TabTrigger name="mapa" href="/mapa" asChild>
+            <TabButton>Mapa</TabButton>
           </TabTrigger>
           <TabTrigger name="socorro" href="/socorro" asChild>
             <TabButton>Socorro</TabButton>
           </TabTrigger>
-          <TabTrigger name="cadastros" href="/cadastros" asChild>
-            <TabButton>Cadastros</TabButton>
+          <TabTrigger name="relatos" href="/relatos" asChild>
+            <TabButton>Relatos</TabButton>
           </TabTrigger>
         </CustomTabList>
       </TabList>
@@ -44,81 +38,28 @@ type TabButtonProps = Omit<TabTriggerSlotProps, 'ref'> & Pick<ComponentProps<typ
 
 export function TabButton({ children, isFocused, ...props }: TabButtonProps) {
   return (
-    <Pressable {...props} style={({ pressed }) => pressed && styles.pressed}>
-      <ThemedView
-        type={isFocused ? 'backgroundSelected' : 'backgroundElement'}
-        style={styles.tabButtonView}>
-        <ThemedText type="small" themeColor={isFocused ? 'text' : 'textSecondary'}>
-          {children}
-        </ThemedText>
-      </ThemedView>
+    <Pressable
+      {...props}
+      accessibilityRole="tab"
+      accessibilityState={{ selected: isFocused }}
+      className={`min-h-[60px] flex-1 items-center justify-center rounded-md px-gutter-xs py-gutter-xs ${
+        isFocused ? 'bg-light-primary' : 'active:bg-light-surface-container-low'
+      }`}>
+      <ThemedText variant="label" tone={isFocused ? 'onPrimary' : 'muted'}>
+        {children}
+      </ThemedText>
     </Pressable>
   );
 }
 
-export function CustomTabList(props: TabListProps) {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
-
+export function CustomTabList({ children, ...props }: TabListProps) {
   return (
-    <View {...props} style={styles.tabListContainer}>
-      <ThemedView type="backgroundElement" style={styles.innerContainer}>
-        <ThemedText type="smallBold" style={styles.brandText}>
-          Hackapel
-        </ThemedText>
-
-        {props.children}
-
-        <ExternalLink href="https://docs.expo.dev" asChild>
-          <Pressable style={styles.externalPressable}>
-            <ThemedText type="link">Docs</ThemedText>
-            <SymbolView
-              tintColor={colors.text}
-              name={{ ios: 'arrow.up.right.square', web: 'link' }}
-              size={12}
-            />
-          </Pressable>
-        </ExternalLink>
-      </ThemedView>
+    <View
+      {...props}
+      className="w-full items-center bg-light-surface-container-lowest px-gutter-md pb-gutter-md pt-gutter-sm">
+      <View className="w-full max-w-3xl flex-row gap-gutter-xs rounded-lg border-2 border-light-outline bg-light-surface-container-lowest p-gutter-xs">
+        {children}
+      </View>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  tabListContainer: {
-    position: 'absolute',
-    width: '100%',
-    padding: Spacing.three,
-    justifyContent: 'center',
-    alignItems: 'center',
-    flexDirection: 'row',
-  },
-  innerContainer: {
-    paddingVertical: Spacing.two,
-    paddingHorizontal: Spacing.five,
-    borderRadius: Spacing.five,
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexGrow: 1,
-    gap: Spacing.two,
-    maxWidth: MaxContentWidth,
-  },
-  brandText: {
-    marginRight: 'auto',
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  tabButtonView: {
-    paddingVertical: Spacing.one,
-    paddingHorizontal: Spacing.three,
-    borderRadius: Spacing.three,
-  },
-  externalPressable: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: Spacing.one,
-    marginLeft: Spacing.three,
-  },
-});

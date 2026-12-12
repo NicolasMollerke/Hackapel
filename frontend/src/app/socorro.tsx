@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable } from 'react-native';
 
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
 
 export default function SocorroScreen() {
   const [pressionado, setPressionado] = useState(false);
@@ -17,13 +16,15 @@ export default function SocorroScreen() {
         accessibilityRole="button"
         accessibilityLabel="Pedir socorro"
         onPress={() => setPressionado(true)}
-        style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
-        <ThemedText style={styles.buttonText}>PEDIR SOCORRO</ThemedText>
+        className="my-gutter-xl h-56 w-56 items-center justify-center self-center rounded-full border-2 border-light-outline bg-risk-evacuate active:scale-95 active:opacity-80">
+        <ThemedText variant="headline" tone="none" className="text-center text-on-risk-evacuate">
+          PEDIR SOCORRO
+        </ThemedText>
       </Pressable>
 
       {pressionado ? (
-        <ThemedView type="backgroundElement" style={styles.card}>
-          <ThemedText type="small" themeColor="textSecondary">
+        <ThemedView surface="card" className="p-gutter-lg">
+          <ThemedText tone="muted">
             Botão de teste: o envio da localização (POST /help-requests) e a fila offline serão
             implementados na próxima etapa.
           </ThemedText>
@@ -32,30 +33,3 @@ export default function SocorroScreen() {
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  button: {
-    alignSelf: 'center',
-    width: 220,
-    height: 220,
-    borderRadius: 110,
-    backgroundColor: '#D7263D',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginVertical: Spacing.four,
-  },
-  pressed: {
-    opacity: 0.8,
-    transform: [{ scale: 0.97 }],
-  },
-  buttonText: {
-    color: '#ffffff',
-    fontSize: 22,
-    fontWeight: 800,
-    textAlign: 'center',
-  },
-  card: {
-    padding: Spacing.four,
-    borderRadius: Spacing.four,
-  },
-});
