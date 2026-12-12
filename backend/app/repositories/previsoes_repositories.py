@@ -53,3 +53,11 @@ def buscar_area_geojson(db: Session, area_id: int) -> dict | None:
         ).where(PrevisaoArea.id == area_id)
     ).first()
     return _feature(*linha) if linha else None
+
+
+def ultima(db: Session, status: StatusPrevisao | None = None) -> Previsao | None:
+    """A previsão mais recente (opcionalmente só de um status)."""
+    consulta = select(Previsao).order_by(Previsao.criada_em.desc()).limit(1)
+    if status is not None:
+        consulta = consulta.where(Previsao.status == status)
+    return db.scalars(consulta).first()

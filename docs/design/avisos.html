@@ -1,0 +1,274 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alertas — Defesa Civil Pelotas</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="e8c118ed72efb764===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'risk-normal': '#006D30',
+        'on-risk-normal': '#FFFFFF',
+        'risk-normal-container': '#95F8A7',
+        'on-risk-normal-container': '#00210A',
+        'risk-attention': '#805600',
+        'on-risk-attention': '#FFFFFF',
+        'risk-attention-container': '#FFDDB0',
+        'on-risk-attention-container': '#281800',
+        'risk-prepare': '#AC3400',
+        'on-risk-prepare': '#FFFFFF',
+        'risk-prepare-container': '#FFDBD0',
+        'on-risk-prepare-container': '#390C00',
+        'risk-evacuate': '#B91C1C',
+        'on-risk-evacuate': '#FFFFFF',
+        'risk-evacuate-container': '#FFDAD6',
+        'on-risk-evacuate-container': '#410002',
+        'light-primary': '#001835',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F2D52',
+        'light-on-primary-container': '#A1BBE8',
+        'light-secondary': '#2D3746',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#646D7F',
+        'light-on-secondary-container': '#FFFFFF',
+        'light-error': '#740006',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#CF2D29',
+        'light-on-error-container': '#FFFFFF',
+        'light-background': '#F8F9FF',
+        'light-on-background': '#0D1C2E',
+        'light-surface': '#F8F9FF',
+        'light-surface-dim': '#B9C7DF',
+        'light-surface-bright': '#F8F9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFF4FF',
+        'light-surface-container': '#DCE9FF',
+        'light-surface-container-high': '#CFDEF6',
+        'light-surface-container-highest': '#C4D3EB',
+        'light-on-surface': '#031223',
+        'light-surface-variant': '#E0E2EB',
+        'light-on-surface-variant': '#33363D',
+        'light-outline': '#4F525A',
+        'light-outline-variant': '#6A6D75',
+        'light-inverse-surface': '#233144',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#ADC8F5',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Red Hat Text"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;family=Red+Hat+Mono:wght@600&amp;family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-light-surface flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Topo institucional com status Online/Offline e horário da última atualização -->
+    <header class="sticky top-0 z-30 bg-light-primary text-light-on-primary px-gutter-lg py-gutter-md border-b-2 border-light-outline">
+      <div class="flex items-center justify-between gap-gutter-sm mb-gutter-xs">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">shield</span>
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-primary">Defesa Civil Pelotas</span>
+        </div>
+        <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-primary-container tabular-nums">14:32</span>
+      </div>
+
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-primary-container text-light-on-primary border border-light-on-primary-container">
+          <span class="material-symbols-outlined text-label-md" aria-hidden="true">cloud_done</span>
+          <span data-design-text-token="label-md" class="font-headline text-label-md">Online</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-headline text-label-sm text-light-on-primary-container tabular-nums">Atualizado às 14h30</span>
+      </div>
+    </header>
+
+    <!-- Conteúdo principal: Alertas oficiais de Pelotas -->
+    <main class="flex-1 flex flex-col gap-gutter-lg p-gutter-lg pb-gutter-xl">
+
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <h1 data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-light-on-surface">Alertas oficiais</h1>
+      </div>
+
+      <!-- Cartão principal de risco da região atual + cota do Canal São Gonçalo -->
+      <section aria-label="Situação da sua área" class="w-full rounded-md bg-risk-prepare text-on-risk-prepare border-2 border-light-outline p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-headline-lg shrink-0" aria-hidden="true">directions_run</span>
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-headline text-label-md text-on-risk-prepare">Sua região: Porto / Passo dos Negros</span>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-risk-prepare">Preparar saída imediata</h2>
+          </div>
+        </div>
+
+        <div class="bg-light-surface-container-lowest text-light-on-surface rounded p-gutter-md flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-headline text-label-md text-light-primary">Canal São Gonçalo</span>
+          <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface tabular-nums">2,60 m agora • 2,85 m em 48h</span>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant tabular-nums">Cota de atenção: 2,50 m</span>
+        </div>
+
+        <a href="../mapa/Mapa.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full min-h-[52px] px-gutter-xl py-gutter-md bg-light-primary text-light-on-primary rounded font-headline font-bold inline-flex items-center justify-center gap-gutter-sm hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-on-primary">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">map</span>
+          <span data-design-text-token="label-lg" class="font-headline text-label-lg">Ver minha área no mapa</span>
+        </a>
+      </section>
+
+      <!-- Lista de alertas por região -->
+      <section aria-label="Alertas ativos por região" class="flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Áreas sob aviso em Pelotas</h2>
+
+        <div class="flex flex-col gap-gutter-md">
+          <!-- Alerta 1: Laranjal (Vermelho - Evacuar) -->
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="w-full bg-light-surface-container-lowest border-2 border-light-outline rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <span data-component-id="badge-risk-evacuate" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-risk-evacuate text-on-risk-evacuate">
+                <span class="material-symbols-outlined text-label-md" aria-hidden="true">emergency_home</span>
+                <span data-design-text-token="label-md" class="font-headline text-label-md">Evacuar</span>
+              </span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">14:15</span>
+            </header>
+            <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Laranjal e Valverde</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">Saída imediata recomendada. Água avançando pela orla da Lagoa dos Patos. Abrigo indicado: Ginásio do SESC.</p>
+          </article>
+
+          <!-- Alerta 2: Porto / Passo dos Negros (Laranja - Preparar saída) -->
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="w-full bg-light-surface-container-lowest border-2 border-light-outline rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <span data-component-id="badge-risk-prepare" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-risk-prepare text-on-risk-prepare">
+                <span class="material-symbols-outlined text-label-md" aria-hidden="true">directions_run</span>
+                <span data-design-text-token="label-md" class="font-headline text-label-md">Preparar saída</span>
+              </span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">14:00</span>
+            </header>
+            <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Porto e Passo dos Negros</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">Separe documentos, remédios e água potável. Desloque-se para o Ginásio Municipal Karosso se a rua alagar.</p>
+          </article>
+
+          <!-- Alerta 3: Areal (Amarelo - Atenção) -->
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="w-full bg-light-surface-container-lowest border-2 border-light-outline rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <span data-component-id="badge-risk-attention" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-risk-attention text-on-risk-attention">
+                <span class="material-symbols-outlined text-label-md" aria-hidden="true">warning</span>
+                <span data-design-text-token="label-md" class="font-headline text-label-md">Atenção</span>
+              </span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">13:40</span>
+            </header>
+            <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Areal (partes baixas)</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">Eleve móveis e eletrodomésticos. Acompanhe novas medições do Arroio Pelotas a cada hora.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Orientações rápidas antes de sair -->
+      <section aria-label="O que fazer antes de sair de casa" class="w-full bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Antes de sair de casa</h2>
+        <ul class="flex flex-col gap-gutter-sm">
+          <li class="flex items-start gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-lg text-light-primary shrink-0" aria-hidden="true">bolt</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Desligue o disjuntor de energia e feche o registro de gás.</span>
+          </li>
+          <li class="flex items-start gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-lg text-light-primary shrink-0" aria-hidden="true">badge</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Leve documentos pessoais e medicamentos de uso contínuo.</span>
+          </li>
+        </ul>
+      </section>
+
+    </main>
+
+    <!-- Barra inferior flutuante e arredondada com as 4 abas solicitadas -->
+    <div class="sticky bottom-0 z-30 w-full px-gutter-md pb-gutter-md pt-gutter-sm bg-light-surface-container-lowest">
+      <nav data-component-id="tabs-bottom-nav" data-component-type="tabs" data-component-variant="with-icon" aria-label="Navegação principal" class="w-full bg-light-surface-container-lowest border-2 border-light-outline rounded-lg p-gutter-xs grid grid-cols-4 gap-gutter-xs">
+        <a href="#alertas" aria-current="page" class="min-h-[60px] py-gutter-xs px-gutter-xs rounded-md flex flex-col items-center justify-center gap-gutter-xs bg-light-primary text-light-on-primary">
+          <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">notifications_active</span>
+          <span data-design-text-token="label-md" class="font-headline text-label-md">Alertas</span>
+        </a>
+        <a href="../mapa/Mapa.html" aria-current="false" class="min-h-[60px] py-gutter-xs px-gutter-xs rounded-md flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">map</span>
+          <span data-design-text-token="label-md" class="font-headline text-label-md">Mapa</span>
+        </a>
+        <a href="../socorro/Socorro.html" aria-current="false" class="min-h-[60px] py-gutter-xs px-gutter-xs rounded-md flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">sos</span>
+          <span data-design-text-token="label-md" class="font-headline text-label-md">Socorro</span>
+        </a>
+        <a href="../relatos/Relatos.html" aria-current="false" class="min-h-[60px] py-gutter-xs px-gutter-xs rounded-md flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">campaign</span>
+          <span data-design-text-token="label-md" class="font-headline text-label-md">Relatos</span>
+        </a>
+      </nav>
+    </div>
+
+  </div>
+
+
+</body></html>
