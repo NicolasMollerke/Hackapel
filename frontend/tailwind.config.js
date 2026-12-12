@@ -15,6 +15,9 @@ const fontSize = Object.fromEntries(
 module.exports = {
   content: ['./src/**/*.{js,jsx,ts,tsx}'],
   presets: [require('nativewind/preset')],
+  // O app só tem tema claro. 'class' (e não o padrão 'media') evita o erro do NativeWind
+  // na web: "Cannot manually set color scheme, as dark mode is type 'media'".
+  darkMode: 'class',
   theme: {
     extend: {
       colors: tokens.colors,
