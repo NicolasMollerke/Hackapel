@@ -25,10 +25,6 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
 }
 
-export function getHealth() {
-  return request<{ status: string }>('/health');
-}
-
 // ---- Previsões (backend/app/routes/previsoes.py) ----
 
 export type Acao = 'evacuar' | 'preparar_saida' | 'atencao';
@@ -64,6 +60,70 @@ export function listarPrevisoes(status?: StatusPrevisao) {
 /** GET /previsoes/{id}/areas — áreas da previsão em GeoJSON. */
 export function buscarAreasDaPrevisao(previsaoId: number) {
   return request<AreasGeoJSON>(`/previsoes/${previsaoId}/areas`);
+}
+
+// ---- Alertas e situação (backend/app/routes/alertas.py e situacao.py) ----
+
+export type TipoAlerta =
+  | 'evacuacao'
+  | 'alerta_cheia'
+  | 'interdicao_via'
+  | 'abrigo_aberto'
+  | 'informativo';
+export type OrigemAlerta = 'defesa_civil' | 'previsao_aprovada' | 'demonstracao';
+
+export type AlertaMicrorregiao = {
+  id: number;
+  codigo: string;
+  nome: string;
+  macrorregiao: string;
+  acao: Acao;
+};
+
+export type Alerta = {
+  id: number;
+  previsao_id: number | null;
+  tipo: TipoAlerta;
+  titulo: string;
+  mensagem: string;
+  /** Lista "o que fazer". */
+  orientacoes: string[];
+  abrigo_indicado: string | null;
+  origem: OrigemAlerta;
+  publicado_em: string;
+  expira_em: string | null;
+  encerrado: boolean;
+  microrregioes: AlertaMicrorregiao[];
+  acao_mais_grave: Acao | null;
+};
+
+export type Situacao = {
+  microrregiao: { id: number; nome: string; macrorregiao: string } | null;
+  acao: Acao | null;
+  alerta_id: number | null;
+  canal: {
+    nivel_atual_m: Decimal | null;
+    medido_em: string | null;
+    nivel_previsto_m: Decimal | null;
+    horizonte_horas: number | null;
+    /** null quando a cota não está configurada no backend: o app esconde a linha. */
+    cota_atencao_m: Decimal | null;
+  };
+};
+
+/** GET /alertas — do mais grave para o menos grave, depois do mais recente. */
+export function listarAlertas(filtro: { emVigor?: boolean; microrregiaoId?: number } = {}) {
+  const params = new URLSearchParams();
+  if (filtro.emVigor !== undefined) params.set('em_vigor', String(filtro.emVigor));
+  if (filtro.microrregiaoId !== undefined) params.set('microrregiao_id', String(filtro.microrregiaoId));
+  const query = params.toString();
+  return request<Alerta[]>(`/alertas${query ? `?${query}` : ''}`);
+}
+
+/** GET /situacao — sem posição, devolve só o nível do canal. */
+export function buscarSituacao(posicao?: { latitude: number; longitude: number } | null) {
+  const query = posicao ? `?lat=${posicao.latitude}&lon=${posicao.longitude}` : '';
+  return request<Situacao>(`/situacao${query}`);
 }
 
 export { API_URL };
