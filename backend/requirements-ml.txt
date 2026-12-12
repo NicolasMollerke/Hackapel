@@ -1,0 +1,19 @@
+# Dependências do modelo MARÉ (backend/ML), para scripts/rodar_mare.py.
+# Separadas do requirements.txt: a API e o CI não instalam isto.
+# Instalar junto com a API:  pip install -r requirements.txt -r requirements-ml.txt
+#
+# torch de CPU (bem menor que o padrão com CUDA no Linux): vem do índice do PyTorch.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu
+
+numpy
+pandas
+geopandas
+pyogrio
+shapely
+rasterio
+scipy
+scikit-learn==1.10.0  # mesma versão que gerou os .joblib
+joblib
+requests
+openpyxl

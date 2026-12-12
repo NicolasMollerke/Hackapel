@@ -50,3 +50,11 @@ Opcional: `modelo_colega/pelotas-resiliente/`. Sem ela, o treino usa o cache em 
 AP em evento não visto: pico 25/05 0,552 → 0,775 e mapa de risco 07/05 0,839 → 0,867 (modelo antigo → atual).
 Mancha da cheia de 2024: F1 0,79 / IoU 0,66. Tempo severo 2022–2025: AP trovoada 0,60 e rajada 0,50.
 O MDT do colega foi escolhido olhando os mesmos dois eventos, então o ganho precisa ser confirmado numa próxima cheia.
+
+## Para quem mantém o modelo
+
+- `baixar_previsao()` em `pelotas_motor.py` grava `dados/real/previsao.json` sem criar a pasta antes.
+  Como `dados/` fica fora do git, numa cópia nova do repositório (ou no GitHub Actions) a gravação falha,
+  `prever()` registra "Previsão não atualizada" e quebra logo depois em `ler_previsao()` (FileNotFoundError).
+  Sugestão: acrescentar `pasta.mkdir(parents=True, exist_ok=True)` no início de `baixar_previsao()`.
+  Enquanto isso, `backend/scripts/rodar_mare.py` cria `dados/real/` e `ml_chuva/cache_chuva/` antes de chamar `prever()`.

@@ -4,7 +4,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.models.previsao import Acao, CenarioDique, StatusPrevisao
+from app.models.previsao import Acao, CenarioDique, OrigemPrevisao, StatusPrevisao
 
 
 class AreaEntrada(BaseModel):
@@ -36,7 +36,7 @@ class PrevisaoSaida(BaseModel):
     id: int
     criada_em: datetime
     horizonte_horas: int
-    nivel_canal_m: Decimal
+    nivel_canal_m: Decimal | None
     nivel_min_m: Decimal | None
     nivel_max_m: Decimal | None
     cenario_dique: CenarioDique
@@ -44,4 +44,9 @@ class PrevisaoSaida(BaseModel):
     entradas: dict[str, Any]
     status: StatusPrevisao
     previsao_origem_id: int | None
-    areas: list[AreaResumo]
+    origem: OrigemPrevisao
+    execucao_id: int | None
+    horizonte_dias: int | None
+    simulacao: bool
+    # No MARÉ as áreas vêm das manchas reaproveitáveis; a resposta tem o mesmo formato.
+    areas: list[AreaResumo] = Field(validation_alias="areas_resumidas")

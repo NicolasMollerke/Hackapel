@@ -13,3 +13,19 @@ def ultima(db: Session, estacao: EstacaoNivel) -> LeituraNivel | None:
         .limit(1)
     )
     return db.scalars(consulta).first()
+
+
+def criar(db: Session, estacao: EstacaoNivel, nivel_m, fonte: str, medido_em=None) -> LeituraNivel:
+    """Grava uma leitura (medido_em padrão: agora)."""
+    from datetime import datetime, timezone
+
+    leitura = LeituraNivel(
+        estacao=estacao,
+        nivel_m=nivel_m,
+        fonte=fonte,
+        medido_em=medido_em or datetime.now(timezone.utc),
+    )
+    db.add(leitura)
+    db.commit()
+    db.refresh(leitura)
+    return leitura
