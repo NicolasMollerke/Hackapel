@@ -5,3 +5,6 @@ __pycache__/
 
 # variáveis de ambiente (senha do Neon)
 .env
+
+# saída do seed (gerada a partir do banco)
+seed/previsao_demo_do_banco.geojson
