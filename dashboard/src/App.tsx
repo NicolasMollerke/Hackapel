@@ -9,11 +9,8 @@ import { TopBar } from './components/TopBar';
 import { useCarregar } from './hooks/useCarregar';
 import { useTela } from './hooks/useTela';
 import { rodadaDoResumo } from './lib/resumo';
-import { ROTULO_TELA } from './lib/telas';
 import { getAvisos, getPainelResumo, type HorizonteResumo } from './services/api';
 import { AvisosPublicados } from './telas/AvisosPublicados';
-import { EmBreve } from './telas/EmBreve';
-import { ReguaCanal } from './telas/ReguaCanal';
 import { VisaoGeral } from './telas/VisaoGeral';
 
 export default function App() {
@@ -34,10 +31,6 @@ export default function App() {
 
   const conteudo = () => {
     if (tela === 'avisos-publicados') return <AvisosPublicados resumo={resumo.dados} avisos={avisos} />;
-    if (tela === 'tempo-severo' || tela === 'historico') {
-      return <EmBreve titulo={ROTULO_TELA[tela]} />;
-    }
-    if (tela === 'regua-canal') return <ReguaCanal onRegistrada={resumo.recarregar} />;
     if (resumo.carregando && !resumo.dados) return <Esqueleto />;
     if (resumo.erro?.status === 404) return <SemExecucao onTentar={resumo.recarregar} />;
     if (resumo.erro) return <ErroConexao erro={resumo.erro} onTentar={resumo.recarregar} />;
