@@ -1,0 +1,47 @@
+from datetime import datetime
+from decimal import Decimal
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.models.previsao import Acao, CenarioDique, StatusPrevisao
+
+
+class AreaEntrada(BaseModel):
+    acao: Acao
+    geometria: dict[str, Any]  # GeoJSON do tipo Polygon ou MultiPolygon
+
+
+class PrevisaoEntrada(BaseModel):
+    horizonte_horas: int = Field(gt=0, le=240)
+    nivel_canal_m: Decimal = Field(gt=0, lt=10)
+    nivel_min_m: Decimal | None = None
+    nivel_max_m: Decimal | None = None
+    cenario_dique: CenarioDique
+    domicilios_atingidos: int | None = None
+    entradas: dict[str, Any] = {}
+    areas: list[AreaEntrada] = []
+
+
+class AreaResumo(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    acao: Acao
+
+
+class PrevisaoSaida(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    criada_em: datetime
+    horizonte_horas: int
+    nivel_canal_m: Decimal
+    nivel_min_m: Decimal | None
+    nivel_max_m: Decimal | None
+    cenario_dique: CenarioDique
+    domicilios_atingidos: int | None
+    entradas: dict[str, Any]
+    status: StatusPrevisao
+    previsao_origem_id: int | None
+    areas: list[AreaResumo]
