@@ -1,23 +1,20 @@
-import { useFocusEffect } from 'expo-router';
-import { setStatusBarStyle } from 'expo-status-bar';
-import { useCallback, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { View } from 'react-native';
 
-import { Icon } from '@/components/icon';
 import { LayersMenu } from '@/components/mapa/layers-menu';
 import { LocateButton } from '@/components/mapa/locate-button';
 import { MapCanvas } from '@/components/mapa/map-canvas';
 import { MapLegend } from '@/components/mapa/map-legend';
-import { MapStatus } from '@/components/mapa/map-status';
 import { RiskBanner } from '@/components/mapa/risk-banner';
 import { ShelterSheet } from '@/components/mapa/shelter-sheet';
-import { StatusHeader } from '@/components/mapa/status-header';
 import type { MapCanvasHandle } from '@/components/mapa/types';
 import { ZoneDetailCard } from '@/components/mapa/zone-detail-card';
-import { ThemedText } from '@/components/themed-text';
+import { OfflineBanner } from '@/components/offline-banner';
+import { LoadingCard, MessageCard } from '@/components/status-card';
+import { StatusHeader } from '@/components/status-header';
+import { useBarraStatusClara } from '@/hooks/use-barra-status-clara';
 import { useLocalizacao } from '@/hooks/use-localizacao';
 import { usePrevisaoMapa } from '@/hooks/use-previsao-mapa';
-import { horaMinuto } from '@/lib/formato';
 import type { Acao } from '@/services/api';
 
 export default function MapaScreen() {
@@ -29,13 +26,7 @@ export default function MapaScreen() {
   const [mostrarPrevisao, setMostrarPrevisao] = useState(true);
   const [areaSelecionada, setAreaSelecionada] = useState<Acao | null>(null);
 
-  // O cabeçalho é escuro: texto claro na barra de status só enquanto esta aba está aberta.
-  useFocusEffect(
-    useCallback(() => {
-      setStatusBarStyle('light');
-      return () => setStatusBarStyle('dark');
-    }, []),
-  );
+  useBarraStatusClara();
 
   const localizar = async () => {
     const atual = (await atualizar()) ?? posicao;
@@ -53,23 +44,7 @@ export default function MapaScreen() {
       <StatusHeader online={online} atualizadoEm={atualizadoEm} />
 
       {pronto?.offline ? (
-        <View className="flex-row items-center justify-between gap-gutter-sm bg-light-inverse-surface px-gutter-lg py-gutter-xs">
-          <View className="flex-1 flex-row items-center gap-gutter-xs">
-            <Icon name="cloud-off" className="text-title-lg text-light-inverse-on-surface" />
-            <ThemedText variant="label" tone="none" className="text-light-inverse-on-surface">
-              Offline – mapa salvo às {horaMinuto(pronto.atualizadoEm)}
-            </ThemedText>
-          </View>
-          <Pressable
-            onPress={recarregar}
-            accessibilityRole="button"
-            accessibilityLabel="Tentar atualizar o mapa"
-            className="min-h-12 justify-center rounded px-gutter-sm active:bg-light-secondary">
-            <ThemedText variant="label" tone="none" className="text-light-inverse-primary">
-              Atualizar
-            </ThemedText>
-          </Pressable>
-        </View>
+        <OfflineBanner descricao="mapa salvo" salvoEm={pronto.atualizadoEm} onAtualizar={recarregar} />
       ) : null}
 
       <View className="relative flex-1 overflow-hidden">
@@ -94,9 +69,21 @@ export default function MapaScreen() {
               posicao={posicao}
             />
           ) : estado.tipo === 'carregando' ? (
-            <MapStatus tipo="carregando" />
+            <LoadingCard texto="Carregando a previsão..." />
+          ) : estado.tipo === 'erro' ? (
+            <MessageCard
+              icon="wifi-off"
+              titulo="Sem conexão com o servidor"
+              texto="Não foi possível baixar a previsão e não há mapa salvo neste aparelho."
+              onTentarDeNovo={recarregar}
+            />
           ) : (
-            <MapStatus tipo={estado.tipo} onTentarDeNovo={recarregar} />
+            <MessageCard
+              icon="event-busy"
+              titulo="Nenhuma previsão publicada"
+              texto="Quando a Defesa Civil publicar uma previsão, as áreas de risco aparecem aqui."
+              onTentarDeNovo={recarregar}
+            />
           )}
         </View>
 
