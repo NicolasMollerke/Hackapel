@@ -1,11 +1,11 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy.orm import Session
 
 from app.config.database import get_db
 from app.models.agente import Agente
 from app.repositories.mare_repositories import VERSAO_EXIBIDA
 from app.schemas.central import AgenteSaida, LoginEntrada, SessaoSaida
-from app.services import acesso
+from app.services import acesso, limite
 
 router = APIRouter(tags=["acesso"])
 
@@ -19,8 +19,8 @@ def sistema():
 
 
 @router.post("/sessao", response_model=SessaoSaida, status_code=201)
-def entrar(entrada: LoginEntrada, db: Session = Depends(get_db)):
-    token, agente, expira = acesso.entrar(db, entrada.usuario.strip().lower(), entrada.senha)
+def entrar(entrada: LoginEntrada, request: Request, db: Session = Depends(get_db)):
+    token, agente, expira = acesso.entrar(db, entrada.usuario.strip().lower(), entrada.senha, limite.ip(request))
     return {"token": token, "expira_em": expira, "agente": agente}
 
 

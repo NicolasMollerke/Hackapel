@@ -1,5 +1,7 @@
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 
+import { unicoEmCurso } from '@/lib/atualizacao';
+
 // URL do backend, definida em frontend/.env (EXPO_PUBLIC_API_URL).
 // No celular, use o IP do computador, nunca "localhost".
 const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000';
@@ -23,7 +25,14 @@ export class ErroHttp extends Error {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+const unico = unicoEmCurso();
+
+/** Consultas (GET) iguais em curso viram uma só; envios seguem um por um, pela fila. */
+function request<T>(path: string, init?: RequestInit): Promise<T> {
+  return init?.method && init.method !== 'GET' ? pedir<T>(path, init) : unico(path, () => pedir<T>(path, init));
+}
+
+async function pedir<T>(path: string, init?: RequestInit): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
 

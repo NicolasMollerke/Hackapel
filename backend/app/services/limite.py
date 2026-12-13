@@ -49,9 +49,24 @@ class Contador:
                 return None
             return max(1, math.ceil(regra.janela_s - (agora - vezes[-regra.maximo - 1])))
 
+    def ver(self, chave: str, regra: Regra, agora: float | None = None) -> int | None:
+        """Sem contar: se já está no limite, em quantos segundos libera."""
+        agora = time.monotonic() if agora is None else agora
+        with self._trava:
+            vezes = [t for t in self._vezes.get(chave, ()) if agora - t < regra.janela_s]
+        if len(vezes) < regra.maximo:
+            return None
+        return max(1, math.ceil(regra.janela_s - (agora - vezes[-regra.maximo])))
+
+    def esquecer(self, chave: str) -> None:
+        with self._trava:
+            self._vezes.pop(chave, None)
+
     def zerar(self) -> None:
         with self._trava:
             self._vezes.clear()
+
+    clear = zerar
 
 
 _contador = Contador()

@@ -1,7 +1,7 @@
 from datetime import datetime
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, computed_field, field_validator, model_validator
 
 from app.models.alerta import AlertaMicrorregiao, OrigemAlerta, TipoAlerta
 from app.models.previsao import Acao
@@ -82,7 +82,7 @@ class AlertaEntrada(BaseModel):
 
     titulo: str = Field(min_length=1, max_length=200)
     mensagem: str = Field(min_length=1, max_length=2000)
-    orientacoes: list[str] = Field(default_factory=list, max_length=10)
+    orientacoes: list[Annotated[str, StringConstraints(max_length=300)]] = Field(default_factory=list, max_length=10)
     acao: Acao
     microrregiao_ids: list[int] = Field(min_length=1, max_length=200)
     vigencia_horas: int | None = Field(default=24, ge=1, le=168)

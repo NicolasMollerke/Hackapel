@@ -159,3 +159,9 @@ def test_habilidades_tem_limite(api, como):
 
 def test_abrigo_fora_da_regiao_e_recusado(api, como):
     assert api.post("/abrigos", json={**ABRIGO, "lat": -23.55, "lon": -46.63}, headers=como("revisao")).status_code == 422
+
+
+def test_orientacao_do_aviso_tem_limite(api, como):
+    aviso = {"titulo": "Atenção", "mensagem": "Acompanhe.", "acao": "atencao", "microrregiao_ids": [1],
+             "justificativa": "Vistoria", "orientacoes": ["x" * 5000]}
+    assert api.post("/alertas", json=aviso, headers=como("revisao")).status_code == 422

@@ -4,7 +4,6 @@ import hashlib
 import hmac
 import os
 import secrets
-import time
 from datetime import datetime, timedelta, timezone
 
 from fastapi import Depends, Header, HTTPException
@@ -13,11 +12,13 @@ from sqlalchemy.orm import Session
 
 from app.config.database import get_db
 from app.models.agente import Agente, EventoAuditoria, Perfil, SessaoAgente
+from app.services import limite
 
 DURACAO_SESSAO = timedelta(hours=12)
 ORDEM = list(Perfil)  # consulta < revisao < publicacao < administracao
-MAX_FALHAS, JANELA_S = 5, 60
-_falhas: dict[str, list[float]] = {}
+MAX_FALHAS, JANELA_S = 5, 60  # por usuário
+FALHAS_IP = limite.Regra(30, 600)  # por IP, para quem troca de usuário a cada tentativa
+_falhas = limite.Contador()  # memória limitada: nomes inventados não enchem o servidor
 
 
 def modo_demo() -> bool:
@@ -55,17 +56,19 @@ def _resumo(token: str) -> str:
 _HASH_FALSO = gerar_hash(secrets.token_hex(8))
 
 
-def entrar(db: Session, usuario: str, senha: str) -> tuple[str, Agente, datetime]:
-    agora = time.monotonic()
-    recentes = [t for t in _falhas.get(usuario, []) if agora - t < JANELA_S]
-    if len(recentes) >= MAX_FALHAS:
-        raise HTTPException(429, "Muitas tentativas. Espere um minuto e tente de novo")
+def entrar(db: Session, usuario: str, senha: str, ip: str = "desconhecido") -> tuple[str, Agente, datetime]:
+    regras = ((f"usuario:{usuario}", limite.Regra(MAX_FALHAS, JANELA_S)), (f"ip:{ip}", FALHAS_IP))
+    for chave, regra in regras:
+        if espera := _falhas.ver(chave, regra):
+            raise HTTPException(429, "Muitas tentativas. Espere um pouco e tente de novo",
+                                headers={"Retry-After": str(espera)})
     agente = db.scalars(select(Agente).where(Agente.usuario == usuario, Agente.ativo)).first()
     # Confere sempre, para o tempo de resposta não dizer se o usuário existe.
     if not conferir(senha, agente.senha_hash if agente else _HASH_FALSO) or agente is None:
-        _falhas[usuario] = [*recentes, agora]
+        for chave, regra in regras:
+            _falhas.registrar(chave, regra)
         raise HTTPException(401, "Usuário ou senha incorretos")
-    _falhas.pop(usuario, None)
+    _falhas.esquecer(regras[0][0])
     token, expira = secrets.token_urlsafe(32), datetime.now(timezone.utc) + DURACAO_SESSAO
     db.execute(delete(SessaoAgente).where(SessaoAgente.expira_em < datetime.now(timezone.utc)))
     db.add(SessaoAgente(token_hash=_resumo(token), agente_id=agente.id, expira_em=expira))
