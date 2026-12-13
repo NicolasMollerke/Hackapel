@@ -1,0 +1,25 @@
+# Arquivos enviados ao EAS Build: só o app (frontend). Com este arquivo, o EAS
+# ignora o que está aqui em vez de usar o .gitignore.
+
+# Partes do projeto que não entram no app
+backend/
+dashboard/
+docs/
+graphify-out/
+.claude/
+.github/
+
+# Dependências e caches (o EAS instala de novo no servidor)
+node_modules/
+frontend/.expo/
+frontend/dist/
+**/__pycache__/
+
+# Variáveis locais (a URL da API vem do eas.json)
+.env
+.env.*
+!.env.example
+
+# Sistema
+.DS_Store
+*.log
