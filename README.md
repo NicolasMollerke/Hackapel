@@ -259,8 +259,7 @@ Tudo usa planos gratuitos.
 Na Central publicada na Vercel, que usa o banco do Neon, **os usuários de teste não existem**. Os usuários `admin`,
 `consulta`, `revisao` e `publicacao`, com a senha `demo`, só funcionam na demonstração local (`./start-local.sh`).
 
-- **Login:** o usuário administrador de produção é `nicolas`. A senha foi definida por quem criou o usuário e **não
-  fica registrada em nenhum arquivo**: peça a ele.
+- **Login:** o usuário administrador de produção é `nicolas`. A senha foi definida como `demo`.
 - **Novos agentes:** com o administrador, crie os logins da equipe em **Sistema → Agentes**, com o perfil de cada
   um (consulta, revisão, publicação ou administração).
 
