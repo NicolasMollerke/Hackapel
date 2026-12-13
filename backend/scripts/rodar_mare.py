@@ -212,7 +212,8 @@ def comandos_v2(leitura: Leitura | None, python: str) -> list[list[str]]:
 
 
 # O que prever.py e exportar_app.py importam de fora (requirements-ml.txt ou ML/v2/requirements.txt).
-PACOTES_V2 = ("numpy", "pandas", "requests", "joblib", "sklearn", "torch", "scipy", "geopandas", "rasterio", "shapely")
+PACOTES_V2 = ("numpy", "pandas", "requests", "joblib", "sklearn", "torch", "scipy", "geopandas", "rasterio", "shapely",
+             "pyarrow")
 
 
 def conferir_ambiente_v2(python: str) -> None:
