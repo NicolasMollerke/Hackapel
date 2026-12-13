@@ -3,6 +3,7 @@
 #
 #   ./start-local.sh           prepara o banco, sobe os dois e abre a dashboard
 #   ./start-local.sh --parar   encerra só o que este script iniciou
+#   API_HOST=0.0.0.0 ./start-local.sh   deixa a API visível na rede local (app em um celular)
 #
 # Usa SEMPRE um SQLite local (backend/dados_locais/demo.sqlite3), mesmo que exista um
 # backend/.env apontando para outro banco. Nada é enviado para fora: avisos são simulados.
@@ -53,7 +54,7 @@ export MARE_VERSAO_EXIBIDA="${MARE_VERSAO_LOCAL:-MARÉ v2}"
 
 (cd backend && "$PY" -m scripts.preparar_demo)
 
-(cd backend && exec nohup "$PY" -m uvicorn app.main:app --host 127.0.0.1 --port 8000) >"$DADOS/api.log" 2>&1 &
+(cd backend && exec nohup "$PY" -m uvicorn app.main:app --host "${API_HOST:-127.0.0.1}" --port 8000) >"$DADOS/api.log" 2>&1 &
 echo $! >"$DADOS/api.pid"
 (cd dashboard && VITE_API_URL=http://localhost:8000 exec nohup node_modules/.bin/vite --port 5173 --strictPort) >"$DADOS/painel.log" 2>&1 &
 echo $! >"$DADOS/painel.pid"
