@@ -99,7 +99,7 @@ def test_tempo_previsao(client, banco):
     assert r.status_code == 200
     dias = r.json()
     assert dias[0]["dia"] == hoje.isoformat() and len(dias) == 6
-    assert dias[0] == {"dia": hoje.isoformat(), "chuva_mm": 2.0, "chuva_max_1h_mm": None, "rajada_kmh": 42.0,
+    assert dias[0] == {"dia": hoje.isoformat(), "chuva_mm": 2.0, "chuva_max_1h_mm": 1.0, "rajada_kmh": 42.0,
                        "temp_max_c": 25.4, "temp_min_c": 19.6, "prob_trovoada": 0.07, "pior_nivel": "verde"}
     assert (dias[1]["prob_trovoada"], dias[1]["pior_nivel"]) == (0.8, "laranja")
     assert len(client.get("/tempo/previsao?dias=2").json()) == 2

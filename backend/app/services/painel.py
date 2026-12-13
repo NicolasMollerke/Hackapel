@@ -3,6 +3,7 @@
 Funções puras (sem sessão): as rotas buscam os dados e estas funções só os combinam.
 """
 
+import re
 from datetime import date, datetime, timedelta
 
 from app.models.execucao import ExecucaoModelo
@@ -25,8 +26,8 @@ AMEACA_PARA_CAMPO = {
     "Frio": "temp_min_c",  # valor = mínima (°C)
     "Tempestade / raios": "prob_trovoada",  # valor = escore de trovoada (0 a 1)
 }
-# chuva_max_1h_mm: o modelo não guarda esse valor como número (só no texto de "detalhe" da
-# Chuva forte, arredondado); por isso a API devolve null.
+# chuva_max_1h_mm: o modelo só escreve esse valor no texto de "detalhe" da Chuva forte, em mm inteiros.
+PICO_1H = re.compile(r"pico de (\d+(?:[.,]\d+)?) mm/h")
 CAMPOS_TEMPO = ["chuva_mm", "chuva_max_1h_mm", "rajada_kmh", "temp_max_c", "temp_min_c", "prob_trovoada"]
 
 
@@ -160,6 +161,8 @@ def dias_de_tempo(painel: dict, hoje: date, dias: int) -> list[dict]:
         dia = por_dia.setdefault(alerta.get("dia"), dict.fromkeys(CAMPOS_TEMPO))
         if campo:
             dia[campo] = _numero(alerta.get("valor"))
+        if campo == "chuva_mm" and (pico := PICO_1H.search(alerta.get("detalhe") or "")):
+            dia["chuva_max_1h_mm"] = _numero(pico[1].replace(",", "."))
     pior = painel.get("pior_nivel_por_dia") or {}
     fim = hoje + timedelta(days=dias)
     saida = []

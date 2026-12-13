@@ -66,6 +66,7 @@ def completar(plano: dict, v2: dict, manchas: dict, entradas_base: dict) -> None
                     "regua_m": leitura["nivel_m"],
                     "regua_medida_em": leitura["hora"],
                     "cenario_modelo": c["nome"],
+                    "bombas": (v2.get("estado_protecao") or {}).get("bombas_fracao_disponivel"),
                     "nivel_mancha_m": nivel["p50"],
                     "domicilios_faixa": {"min": dom["p05"], "max": dom["p95"]},
                 },

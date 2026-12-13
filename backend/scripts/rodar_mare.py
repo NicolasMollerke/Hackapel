@@ -41,6 +41,7 @@ v1 (--modelo v1):
 """
 
 import argparse
+import json
 import os
 import subprocess
 import sys
@@ -187,6 +188,20 @@ def comandos_v2(leitura: Leitura | None, python: str) -> list[list[str]]:
     return [prever, [python, "src/exportar_app.py"]]
 
 
+def estado_protecao_do_banco() -> dict | None:
+    """Diques e bombas informados na central; None (vale config/estado_protecao.json) se não há registro ou banco."""
+    try:
+        from app.config.database import SessionLocal
+        from app.services.protecao import para_modelo, ultimo_real
+
+        with SessionLocal() as db:
+            registro = ultimo_real(db)
+            return para_modelo(registro) if registro else None
+    except Exception as erro:
+        print(f"Estado dos diques não lido do banco ({type(erro).__name__}); uso o arquivo do modelo.", file=sys.stderr)
+        return None
+
+
 def rodar_modelo_v2(leitura: Leitura | None) -> None:
     """Roda prever e exportar. Erro: ErroEtapa, com a etapa que falhou e o motivo."""
     for pasta in PASTAS_CACHE:  # o exportar_app usa o v1 para tempo severo e bairros
@@ -195,6 +210,10 @@ def rodar_modelo_v2(leitura: Leitura | None) -> None:
     with tempfile.TemporaryDirectory() as tmp:
         aviso = Path(tmp) / "erro.txt"
         os.environ["MARE_ERRO"] = str(aviso)
+        if (estado := estado_protecao_do_banco()) is not None:
+            arquivo = Path(tmp) / "estado_protecao.json"
+            arquivo.write_text(json.dumps(estado, ensure_ascii=False), encoding="utf-8")
+            os.environ["MARE_ESTADO_PROTECAO"] = str(arquivo)
         try:
             for cmd, padrao in zip(comandos_v2(leitura, python), ("inferencia", "exportacao")):
                 r = subprocess.run(cmd, cwd=PASTA_V2)
@@ -203,6 +222,7 @@ def rodar_modelo_v2(leitura: Leitura | None) -> None:
                     raise ErroEtapa(ETAPA_POR_CODIGO.get(r.returncode, padrao), f"{cmd[1]}: {motivo}")
         finally:
             os.environ.pop("MARE_ERRO", None)
+            os.environ.pop("MARE_ESTADO_PROTECAO", None)
 
 
 def parse_args(argv=None):

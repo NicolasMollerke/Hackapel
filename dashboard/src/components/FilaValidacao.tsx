@@ -12,7 +12,7 @@ type Props = {
 const CENARIOS: Cenario[] = ['resiste', 'falha'];
 
 /** Um item por horizonte (Hoje, +1, +2, +3): nível central e FAIXA de domicílios nos dois cenários. */
-export function FilaValidacao({ horizontes, rodadaEm, className = 'col-span-5' }: Props) {
+export function FilaValidacao({ horizontes, rodadaEm, className = 'lg:col-span-5' }: Props) {
   return (
     <Cartao className={`${className} flex flex-col justify-between gap-gutter-md`}>
       <header className="flex flex-col gap-gutter-xs">

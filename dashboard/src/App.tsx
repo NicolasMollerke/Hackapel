@@ -10,8 +10,13 @@ import { ContextoAgente, guardarToken, lerToken, type Agente } from './lib/sessa
 import { EVENTO_SESSAO, getAvisos, getPainelResumo } from './services/api';
 import { quemSou, sair } from './services/central';
 import { AvisosPublicados } from './telas/AvisosPublicados';
+import { Diques } from './telas/Diques';
 import { Entrar } from './telas/Entrar';
 import { MapaPublico } from './telas/MapaPublico';
+import { MapaRisco } from './telas/MapaRisco';
+import { Regua } from './telas/Regua';
+import { Simulacoes } from './telas/Simulacoes';
+import { TempoSevero } from './telas/TempoSevero';
 import { ValidarPrevisoes } from './telas/ValidarPrevisoes';
 import { VisaoGeral } from './telas/VisaoGeral';
 
@@ -73,11 +78,21 @@ function Central({ onSair }: { onSair: () => void }) {
         return <ValidarPrevisoes onRevisada={resumo.recarregar} />;
       case 'mapa-publico':
         return <MapaPublico />;
+      case 'mapa-de-risco':
+        return <MapaRisco />;
+      case 'regua-do-canal':
+        return <Regua />;
+      case 'diques':
+        return <Diques />;
+      case 'tempo-severo':
+        return <TempoSevero />;
+      case 'simulacoes':
+        return <Simulacoes />;
       default:
         if (resumo.carregando && !resumo.dados) return <Esqueleto />;
         if (resumo.erro?.status === 404) return <SemExecucao onTentar={resumo.recarregar} />;
         if (resumo.erro) return <ErroConexao erro={resumo.erro} onTentar={resumo.recarregar} />;
-        return resumo.dados ? <VisaoGeral resumo={resumo.dados} /> : <Esqueleto />;
+        return resumo.dados ? <VisaoGeral resumo={resumo.dados} avisos={avisos.dados} /> : <Esqueleto />;
     }
   };
 

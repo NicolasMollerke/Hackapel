@@ -63,7 +63,7 @@ def suscetibilidade(db: Session = Depends(get_db)):
 def previsao_do_tempo(dias: int = Query(7, ge=1, le=7), db: Session = Depends(get_db)):
     """Valores por dia (chuva, rajada, máxima, mínima, chance de trovoada e pior nível), lidos do
     painel.json da execução mais recente com sucesso, de hoje (Brasília) a hoje + dias - 1.
-    chuva_max_1h_mm vem null: o modelo não guarda esse número (só no texto do alerta).
+    chuva_max_1h_mm sai do texto do alerta de chuva, em mm inteiros; null quando o texto não traz.
 
     Dados meteorológicos: Open-Meteo.com (CC BY 4.0).
     """

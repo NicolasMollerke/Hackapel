@@ -1,12 +1,11 @@
 import { fmtHora, fmtMetros, fmtNivel } from '../lib/formato';
-import { GATILHO_SATURACAO_M } from '../lib/risco';
 import { NOME_REFERENCIA } from '../lib/cenarios';
 import type { PainelResumo } from '../services/api';
 import { Cartao } from './Cartao';
 
-type Props = { regua: PainelResumo['regua']; referencia: PainelResumo['referencia_2024'] };
+type Props = { regua: PainelResumo['regua']; variacao24h: number | null; referencia: PainelResumo['referencia_2024'] };
 
-export function CartaoRegua({ regua, referencia }: Props) {
+export function CartaoRegua({ regua, variacao24h, referencia }: Props) {
   return (
     <Cartao className="flex flex-col justify-between gap-gutter-xs">
       <div className="flex items-center justify-between gap-gutter-sm">
@@ -24,10 +23,10 @@ export function CartaoRegua({ regua, referencia }: Props) {
       </span>
       <div className="pt-gutter-xs border-t border-light-surface-variant flex flex-col gap-gutter-xs">
         <span className="font-mono text-label-sm text-light-on-surface tabular-nums whitespace-nowrap tracking-tight">
-          Gatilho de saturação: {fmtNivel(GATILHO_SATURACAO_M).replace(/0$/, '')} m
+          {variacao24h === null ? 'Sem medição há 24 h' : `${variacao24h > 0 ? '+' : variacao24h < 0 ? '−' : ''}${fmtNivel(Math.abs(variacao24h))} m em 24 h`}
         </span>
         <span className="font-mono text-label-sm text-light-on-surface-variant tabular-nums whitespace-nowrap tracking-tight">
-          Pico de maio/2024: {fmtMetros(referencia.regua_m)}
+          Maio/2024: {fmtMetros(referencia.regua_m)} na régua Porto
         </span>
       </div>
     </Cartao>

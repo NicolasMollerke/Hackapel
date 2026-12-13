@@ -1,8 +1,5 @@
 import type { Acao, Cenario, NivelTempo, StatusPrevisao } from '../services/api';
 
-/** Gatilho de saturação do modelo (GATILHO_SATURACAO_M em backend/ML/modelo.py). */
-export const GATILHO_SATURACAO_M = 2.0;
-
 export const NOME_CENARIO: Record<Cenario, string> = {
   resiste: 'Dique funcionando',
   falha: 'Sem dique',

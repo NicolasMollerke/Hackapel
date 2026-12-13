@@ -7,3 +7,4 @@ from .microrregiao import Microrregiao
 from .previsao import OrigemPrevisao, Previsao, PrevisaoArea
 from .revisao import DecisaoRevisao, Revisao
 from .publicacao import CalculoMotor, Publicacao
+from .protecao import EstadoProtecao

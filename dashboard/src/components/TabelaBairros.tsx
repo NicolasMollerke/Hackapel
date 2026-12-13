@@ -34,7 +34,7 @@ export function TabelaBairros({ horizontes, rodadaEm }: { horizontes: HorizonteR
   );
 
   return (
-    <Cartao className="col-span-6 flex flex-col gap-gutter-md">
+    <Cartao className="lg:col-span-6 flex flex-col gap-gutter-md">
       <header className="flex items-center justify-between gap-gutter-sm">
         <h2 className="font-headline text-title-lg text-light-on-surface">Bairros mais atingidos</h2>
         <span className="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-primary font-headline text-label-sm">
@@ -110,7 +110,7 @@ export function TabelaBairros({ horizontes, rodadaEm }: { horizontes: HorizonteR
         </span>
       )}
 
-      <div className="pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between gap-gutter-md">
+      <div className="pt-gutter-sm border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
         <span className="font-headline text-label-md text-light-on-surface-variant">Cenário exibido:</span>
         <div
           role="group"

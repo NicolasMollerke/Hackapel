@@ -12,6 +12,7 @@ from app.routes.alertas import router as alertas_router
 from app.routes.leituras import router as leituras_router
 from app.routes.mare import router as mare_router
 from app.routes.microrregioes import router as microrregioes_router
+from app.routes.monitoramento import router as monitoramento_router
 from app.routes.painel import router as painel_router
 from app.routes.previsoes import router as previsoes_router
 from app.routes.publico import router as publico_router
@@ -53,6 +54,7 @@ app.include_router(painel_router)
 app.include_router(sessao_router)
 app.include_router(central_router)
 app.include_router(publico_router)
+app.include_router(monitoramento_router)
 
 
 @app.exception_handler(motor.MotorIndisponivel)
