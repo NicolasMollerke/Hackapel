@@ -15,5 +15,6 @@ rasterio
 scipy
 scikit-learn==1.10.0  # mesma versão que gerou os .joblib
 joblib
+pyarrow  # o modelo salvo guarda tabelas do pandas com texto em pyarrow: sem ele, não abre
 requests
 openpyxl
