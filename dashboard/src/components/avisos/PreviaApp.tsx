@@ -2,6 +2,8 @@ import { ESTILO_NIVEL, NIVEIS, listaDeNomes } from '../../lib/avisos';
 import { fmtHora, fmtNivel } from '../../lib/formato';
 import { useAgora } from '../../hooks/useAgora';
 import type { Acao } from '../../services/api';
+import { BOTAO } from '../../lib/estilos';
+import { tocarSomDeTeste } from '../../lib/som';
 import { CLASSE_CARTAO } from '../Cartao';
 
 type Props = {
@@ -57,6 +59,10 @@ export function PreviaApp({ acao, titulo, mensagem, orientacoes, areas, regua }:
           </div>
         </div>
       </div>
+      <button type="button" className={`${BOTAO.secundario} self-start`} onClick={() => void tocarSomDeTeste()}>
+        <span className="material-symbols-outlined text-title-lg" aria-hidden="true">volume_up</span>
+        Ouvir o som neste computador
+      </button>
     </article>
   );
 }

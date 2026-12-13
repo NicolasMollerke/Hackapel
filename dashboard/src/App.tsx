@@ -9,13 +9,18 @@ import { useTela } from './hooks/useTela';
 import { ContextoAgente, guardarToken, lerToken, type Agente } from './lib/sessao';
 import { EVENTO_SESSAO, getAvisos, getPainelResumo } from './services/api';
 import { quemSou, sair } from './services/central';
+import { getConfiguracoes, getResumoOperacoes } from './services/operacoes';
+import { Abrigos } from './telas/Abrigos';
 import { AvisosPublicados } from './telas/AvisosPublicados';
 import { Diques } from './telas/Diques';
 import { Entrar } from './telas/Entrar';
+import { HistoricoGeral } from './telas/HistoricoGeral';
 import { MapaPublico } from './telas/MapaPublico';
 import { MapaRisco } from './telas/MapaRisco';
+import { Ocorrencias } from './telas/Ocorrencias';
 import { Regua } from './telas/Regua';
 import { Simulacoes } from './telas/Simulacoes';
+import { Agentes, Configuracoes } from './telas/Sistema';
 import { TempoSevero } from './telas/TempoSevero';
 import { ValidarPrevisoes } from './telas/ValidarPrevisoes';
 import { VisaoGeral } from './telas/VisaoGeral';
@@ -62,6 +67,9 @@ function Central({ onSair }: { onSair: () => void }) {
   const tela = useTela();
   const resumo = useCarregar(getPainelResumo, []);
   const avisos = useCarregar(getAvisos, []);
+  const operacoes = useCarregar(getResumoOperacoes, []);
+  const config = useCarregar(getConfiguracoes, []);
+  const rodadaAntigaH = config.dados?.find((c) => c.chave === 'rodada_antiga_h')?.valor ?? 24;
   const [menuAberto, setMenuAberto] = useState(false);
   const fecharMenu = useCallback(() => setMenuAberto(false), []);
 
@@ -88,11 +96,21 @@ function Central({ onSair }: { onSair: () => void }) {
         return <TempoSevero />;
       case 'simulacoes':
         return <Simulacoes />;
+      case 'ocorrencias':
+        return <Ocorrencias onMudou={operacoes.recarregar} />;
+      case 'abrigos':
+        return <Abrigos onMudou={operacoes.recarregar} />;
+      case 'historico':
+        return <HistoricoGeral />;
+      case 'agentes':
+        return <Agentes />;
+      case 'configuracoes':
+        return <Configuracoes onMudou={config.recarregar} />;
       default:
         if (resumo.carregando && !resumo.dados) return <Esqueleto />;
         if (resumo.erro?.status === 404) return <SemExecucao onTentar={resumo.recarregar} />;
         if (resumo.erro) return <ErroConexao erro={resumo.erro} onTentar={resumo.recarregar} />;
-        return resumo.dados ? <VisaoGeral resumo={resumo.dados} avisos={avisos.dados} /> : <Esqueleto />;
+        return resumo.dados ? <VisaoGeral resumo={resumo.dados} avisos={avisos.dados} operacoes={operacoes.dados} rodadaAntigaH={rodadaAntigaH} /> : <Esqueleto />;
     }
   };
 
@@ -100,7 +118,7 @@ function Central({ onSair }: { onSair: () => void }) {
     <div className="min-h-screen w-full bg-light-surface flex">
       <Sidebar
         atual={tela}
-        pendentes={resumo.dados?.pendentes ?? null}
+        contagens={{ 'validar-previsoes': resumo.dados?.pendentes, ocorrencias: operacoes.dados?.sos_abertos }}
         ultimoAviso={ultimoAviso}
         aberto={menuAberto}
         onFechar={fecharMenu}

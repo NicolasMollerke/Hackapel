@@ -2,10 +2,11 @@ import { useMemo, useState, type ReactNode } from 'react';
 
 import { fmtHectares } from '../../lib/avisos';
 import { rotuloCenario, rotuloHoras } from '../../lib/cenarios';
-import { CAMPO } from '../../lib/estilos';
+import { BOTAO, CAMPO } from '../../lib/estilos';
 import { CLASSE_ACAO, NOME_ACAO } from '../../lib/risco';
 import type { AreaSugerida, Microrregiao, Previsao } from '../../services/api';
 import { CLASSE_CARTAO } from '../Cartao';
+import { MapaAreas } from './MapaAreas';
 
 type Props = {
   previsoes: Previsao[] | null; // aprovadas
@@ -47,6 +48,7 @@ function Item({ nome, detalhe, marcado, onAlternar, extra }: {
 export function AreasDestino(props: Props) {
   const { sugeridas, microrregioes, selecionadas, onAlternar } = props;
   const [busca, setBusca] = useState('');
+  const [noMapa, setNoMapa] = useState(false);
 
   const idsSugeridos = useMemo(() => new Set((sugeridas ?? []).map((s) => s.id)), [sugeridas]);
   const outras = useMemo(() => {
@@ -86,6 +88,11 @@ export function AreasDestino(props: Props) {
           )}
         </label>
       </header>
+
+      <button type="button" aria-expanded={noMapa} onClick={() => setNoMapa((m) => !m)} className={`${BOTAO.secundario} self-start`}>
+        {noMapa ? 'Fechar o mapa' : 'Escolher no mapa'}
+      </button>
+      {noMapa && <MapaAreas selecionadas={selecionadas} onAlternar={onAlternar} />}
 
       <div className="flex items-center justify-between gap-gutter-sm">
         <span className="font-headline text-label-md text-light-on-surface">

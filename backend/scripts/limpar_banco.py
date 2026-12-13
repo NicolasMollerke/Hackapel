@@ -15,6 +15,8 @@ A linha da execução fica (é pequena e guarda o histórico), com os níveis pr
 aprendizado compara com a medição posterior (resumo.nivel_previsto). Leituras, revisões,
 publicações, avisos e eventos de auditoria nunca são apagados aqui. As manchas ficam: são
 reaproveitadas por outras previsões com o mesmo cenário e nível.
+
+Nas ocorrências encerradas há mais de --dias, apaga só o contato de quem pediu ajuda; o resto fica.
 Tudo numa transação.
 """
 
@@ -23,12 +25,13 @@ import sys
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import delete, exists, func, select, text
+from sqlalchemy import delete, exists, func, select, text, update
 
 from app.config.database import SessionLocal
 from app.models.alerta import Alerta
 from app.models.execucao import ExecucaoModelo
 from app.models.mare import AlertaTempo, ImpactoBairro
+from app.models.operacoes import Ocorrencia
 from app.models.previsao import Previsao, StatusPrevisao
 
 # Execuções com alguma previsão revisada (aprovada, ajustada ou rejeitada) ficam inteiras:
@@ -111,14 +114,18 @@ def limpar(dias: int, dry_run: bool) -> int:
             db.execute(delete(AlertaTempo).where(AlertaTempo.execucao_id == ex.id))
             ex.painel = None
             ex.limpa_em = datetime.now(timezone.utc)
+        antigas = (Ocorrencia.encerrada_em < datetime.now(timezone.utc) - timedelta(days=dias), Ocorrencia.contato.is_not(None))
+        contatos = db.scalar(select(func.count()).select_from(Ocorrencia).where(*antigas))
+        db.execute(update(Ocorrencia).where(*antigas).values(contato=None).execution_options(synchronize_session=False))
         if dry_run:
             db.rollback()
+            print(f"--dry-run: seriam apagados {contatos} contatos de ocorrências encerradas.")
             print(f"--dry-run: seriam apagadas {totais['previsoes']} previsões e "
                   f"{totais['alertas_tempo']} alertas de tempo. Nada foi gravado.")
         else:
             db.commit()
             print(f"Apagadas {totais['previsoes']} previsões e {totais['alertas_tempo']} alertas de tempo; "
-                  f"resumos guardados em execucoes_modelo.")
+                  f"resumos guardados em execucoes_modelo; {contatos} contatos de ocorrências encerradas apagados.")
     return 0
 
 

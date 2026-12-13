@@ -16,10 +16,12 @@ import { caixaDe, pontos, semAcento, type Caixa } from '../lib/geo';
 import { COR_ACAO } from '../lib/risco';
 import { getAreasPrevisao } from '../services/api';
 import { getDetalhes } from '../services/central';
+import { COR_PRIORIDADE, NOME_PRIORIDADE, NOME_SITUACAO, NOME_TIPO, aberta } from '../lib/operacoes';
 import { getCamadas, getFaixas, getMicrorregioesGeo, getSuscetibilidade } from '../services/monitoramento';
+import { getAbrigos, getOcorrencias } from '../services/operacoes';
 
 type Modo = 'profundidade' | 'faixa' | 'domicilios';
-type Ligavel = 'microrregioes' | 'infraestrutura' | 'suscetibilidade' | 'prefeitura' | 'ufpel' | 'satelite';
+type Ligavel = 'abrigos' | 'ocorrencias' | 'microrregioes' | 'infraestrutura' | 'suscetibilidade' | 'prefeitura' | 'ufpel' | 'satelite';
 type Selecionado = { titulo: string; linhas: [string, string][]; geometria: Geometry };
 
 const ROTULO_MODO: Record<Modo, string> = { profundidade: 'Profundidade', faixa: 'Chance na faixa prevista', domicilios: 'Domicílios por região' };
@@ -37,6 +39,8 @@ const LEGENDA_FAIXA = [
   ['p05', '#0F2D52', 'Já no P05: alaga em quase toda a faixa'],
 ] as const;
 const FAIXAS_DOMICILIOS = [[1, '#CFE0FA'], [10, '#9DB9E8'], [50, '#4A74B4'], [200, '#0F2D52']] as const;
+const COR_ABRIGO = '#006B2C';
+const circulo = (lon: number, lat: number): Geometry => ({ type: 'LineString', coordinates: Array.from({ length: 25 }, (_, k) => [lon + 0.0016 * Math.cos((k * Math.PI) / 12), lat + 0.00136 * Math.sin((k * Math.PI) / 12)]) });
 const VAZIA: FeatureCollection = { type: 'FeatureCollection', features: [] };
 
 const colecao = (...features: Feature[]): FeatureCollection => ({ type: 'FeatureCollection', features });
@@ -50,7 +54,7 @@ export function MapaRisco() {
   const id = cenario === 'G' ? null : (resumo?.previsao_id ?? null);
 
   const [modo, setModo] = useState<Modo>('profundidade');
-  const [ligadas, setLigadas] = useState<Set<Ligavel>>(new Set(['microrregioes', 'infraestrutura']));
+  const [ligadas, setLigadas] = useState<Set<Ligavel>>(new Set(['microrregioes', 'infraestrutura', 'abrigos', 'ocorrencias']));
   const [base, setBase] = useState(true);
   const [busca, setBusca] = useState('');
   const [selecionado, setSelecionado] = useState<Selecionado | null>(null);
@@ -61,6 +65,7 @@ export function MapaRisco() {
   const faixas = useCarregar(() => (id && modo === 'faixa' ? getFaixas(id) : Promise.resolve(null)), [id, modo === 'faixa']);
   const regioes = useCarregar(getMicrorregioesGeo, []);
   const fixas = useCarregar(getCamadas, []);
+  const operacoes = useCarregar(() => Promise.all([getAbrigos(), getOcorrencias()]), []);
   const susc = useCarregar(() => (ligadas.has('suscetibilidade') ? getSuscetibilidade() : Promise.resolve(null)), [ligadas.has('suscetibilidade')]);
 
   const regioesComImpacto = useMemo(() => {
@@ -101,9 +106,21 @@ export function MapaRisco() {
       lista.push({ id: 'infra', tipo: 'ponto', dados: pontos(infra.filter((i) => i.prob < 0.5)), cor: '#4F525A', tamanho: 4, clicavel: true });
       lista.push({ id: 'infra-atingida', tipo: 'ponto', dados: pontos(infra.filter((i) => i.prob >= 0.5)), cor: COR_ACAO.evacuar, tamanho: 7, clicavel: true });
     }
+    const [abrigos, ocorrencias] = operacoes.dados ?? [[], []];
+    const comPonto = <T extends { lat: number | null; lon: number | null }>(x: T): x is T & { lat: number; lon: number } => x.lat !== null && x.lon !== null;
+    if (ligadas.has('abrigos')) {
+      lista.push({ id: 'abrigos', tipo: 'ponto', cor: COR_ABRIGO, tamanho: 8, clicavel: true, dados: pontos(abrigos.filter(comPonto).map(({ id: n, lon, lat }) => ({ id: n, lon, lat }))) });
+    }
+    if (ligadas.has('ocorrencias')) {
+      lista.push({
+        id: 'ocorrencias', tipo: 'ponto', tamanho: 6, clicavel: true,
+        cor: ['match', ['get', 'prioridade'], 'critica', COR_PRIORIDADE.critica, 'alta', COR_PRIORIDADE.alta, 'media', COR_PRIORIDADE.media, COR_PRIORIDADE.baixa],
+        dados: pontos(ocorrencias.filter(aberta).filter(comPonto).map(({ id: n, lon, lat, prioridade }) => ({ id: n, lon, lat, prioridade }))),
+      });
+    }
     lista.push({ id: 'selecao', tipo: 'contorno', cor: '#001835', tamanho: 4, dados: selecionado ? colecao({ type: 'Feature', geometry: selecionado.geometria, properties: {} }) : VAZIA });
     return lista;
-  }, [ligadas, modo, areas.dados, faixas.dados, susc.dados, regioesComImpacto, fixas.dados, infra, selecionado]);
+  }, [ligadas, modo, areas.dados, faixas.dados, susc.dados, regioesComImpacto, fixas.dados, infra, selecionado, operacoes.dados]);
 
   const verRegiao = (codigo: string, enquadrar: boolean) => {
     const f = regioes.dados?.features.find((x) => x.properties.codigo === codigo);
@@ -127,10 +144,18 @@ export function MapaRisco() {
     if (!i) return;
     setSelecionado({
       titulo: i.nome,
-      geometria: { type: 'LineString', coordinates: Array.from({ length: 25 }, (_, k) => [i.lon + 0.0016 * Math.cos((k * Math.PI) / 12), i.lat + 0.00136 * Math.sin((k * Math.PI) / 12)]) },
+      geometria: circulo(i.lon, i.lat),
       linhas: [['Tipo', i.tipo], ['Chance de alagar, se este cenário valer', i.prob >= 0.5 ? `${fmtInteiro(i.prob * 100)}%` : 'menos de 50%'], ['Fonte', i.fonte]],
     });
     if (enquadrar) setFoco({ caixa: [i.lon - 0.004, i.lat - 0.004, i.lon + 0.004, i.lat + 0.004] });
+  };
+
+  const verOperacao = (camada: string, n: number) => {
+    const [abrigos, ocorrencias] = operacoes.dados ?? [[], []];
+    const a = camada === 'abrigos' ? abrigos.find((x) => x.id === n) : undefined;
+    const o = camada === 'ocorrencias' ? ocorrencias.find((x) => x.id === n) : undefined;
+    if (a) setSelecionado({ titulo: a.nome + (a.ficticio ? ' (fictício)' : ''), geometria: circulo(a.lon!, a.lat!), linhas: [['Vagas', `${a.vagas} de ${a.capacidade}`], ['Situação', a.situacao], ['Atualizado', fmtDataHora(a.atualizado_em)]] });
+    if (o) setSelecionado({ titulo: `#${o.id} ${NOME_TIPO[o.tipo]}${o.ficticia ? ' (fictícia)' : ''}`, geometria: circulo(o.lon!, o.lat!), linhas: [['Prioridade', NOME_PRIORIDADE[o.prioridade]], ['Situação', NOME_SITUACAO[o.situacao]], ['Criada', fmtDataHora(o.criada_em)]] });
   };
 
   const achados = useMemo(() => {
@@ -190,7 +215,7 @@ export function MapaRisco() {
                 onClicar={(camada, p) => {
                   if (camada === 'regioes') verRegiao(String(p.codigo), false);
                   else if (camada.startsWith('infra')) verPonto(String(p.nome), Number(p.lon), false);
-                  else setSelecionado(null);
+                  else verOperacao(camada, Number(p.id));
                 }}
               />
             </div>
@@ -269,6 +294,8 @@ export function MapaRisco() {
               <h2 className="font-headline text-title-md pb-gutter-xs">Camadas</h2>
               {opcao('microrregioes', 'Limites das microrregiões')}
               {opcao('infraestrutura', 'Prédios públicos (vermelho: 50% ou mais)')}
+              {opcao('abrigos', 'Abrigos (verde)')}
+              {opcao('ocorrencias', 'Ocorrências abertas (cor da prioridade)')}
               {opcao('suscetibilidade', 'Suscetibilidade por bloco (MARÉ v1)')}
               <label className="inline-flex items-center gap-gutter-sm min-h-11 font-body text-body-md">
                 <input type="checkbox" checked={base} onChange={(e) => setBase(e.target.checked)} className="w-4 h-4" />

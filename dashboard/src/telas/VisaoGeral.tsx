@@ -2,6 +2,7 @@ import { AvisoDique } from '../components/AvisoDique';
 import { CLASSE_CARTAO } from '../components/Cartao';
 import { CartaoFaixa } from '../components/CartaoFaixa';
 import { CartaoImpacto } from '../components/CartaoImpacto';
+import { CartoesOperacoes } from '../components/CartaoOperacoes';
 import { CartaoPendentes } from '../components/CartaoPendentes';
 import { CartaoRegua } from '../components/CartaoRegua';
 import { CartaoSaturacao } from '../components/CartaoSaturacao';
@@ -23,12 +24,11 @@ import { rodadaDoResumo } from '../lib/resumo';
 import { CLASSE_ACAO, CLASSE_STATUS, NOME_ACAO, NOME_STATUS } from '../lib/risco';
 import { getAlertasTempo, getAreasPrevisao, getHistoricoRegua, getPrevisaoTempo, type Aviso, type PainelResumo } from '../services/api';
 import { getVariacoes } from '../services/monitoramento';
+import type { ResumoOperacoes } from '../services/operacoes';
 
-const VELHA_H = 24;
+type Props = { resumo: PainelResumo; avisos: Aviso[] | null; operacoes: ResumoOperacoes | null; rodadaAntigaH: number };
 
-type Props = { resumo: PainelResumo; avisos: Aviso[] | null };
-
-export function VisaoGeral({ resumo, avisos }: Props) {
+export function VisaoGeral({ resumo, avisos, operacoes, rodadaAntigaH }: Props) {
   const agora = useAgora();
   const { horas, cenario } = useSelecao();
   const carga = useRodada(resumo.dados_execucao_id);
@@ -57,7 +57,7 @@ export function VisaoGeral({ resumo, avisos }: Props) {
       </Cabecalho>
 
       {antiga && <Recado tom="atencao">Você está vendo uma rodada anterior, de {fmtDataHora(rodada.execucao.iniciada_em)}. Fila, bairros e tempo severo abaixo são da mais recente.</Recado>}
-      {!antiga && idade > VELHA_H && (
+      {!antiga && idade > rodadaAntigaH && (
         <Recado tom="atencao">A última rodada com sucesso tem {fmtInteiro(idade)} horas, de {fmtDataHora(rodada?.execucao.iniciada_em)}. Confira os prazos antes de decidir.</Recado>
       )}
       <AvisoDique aviso={resumo.aviso_dique} />
@@ -107,6 +107,7 @@ export function VisaoGeral({ resumo, avisos }: Props) {
                     linhas={rodada.cota_atencao_m === null ? [] : [{ valor: rodada.cota_atencao_m, rotulo: 'cota de atenção usada pelo modelo' }]}
                   />
                 </article>
+                {operacoes && <div className="grid sm:grid-cols-2 gap-gutter-lg"><CartoesOperacoes r={operacoes} /></div>}
                 <article className={`${CLASSE_CARTAO} flex flex-col gap-gutter-sm`}>
                   <h2 className="font-headline text-title-lg text-light-on-surface">Avisos em vigor ({emVigor.length})</h2>
                   {emVigor.length === 0 && <p className="font-body text-body-md text-light-on-surface-variant">Nenhum aviso no app agora.</p>}

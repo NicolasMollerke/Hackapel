@@ -6,7 +6,8 @@ import { GRUPOS, ITENS_MENU, type Tela } from '../lib/telas';
 
 type Props = {
   atual: Tela;
-  pendentes: number | null;
+  /** Número ao lado do item, quando maior que zero. */
+  contagens: Partial<Record<Tela, number>>;
   ultimoAviso: string | null; // publicado_em do aviso mais recente
   /** Só em tela estreita: lá o menu é uma gaveta sobre o conteúdo. */
   aberto: boolean;
@@ -14,7 +15,7 @@ type Props = {
 };
 
 /** Menu lateral: fixo a partir de 1024 px; abaixo disso, gaveta. A lista rola; o último aviso fica sempre visível. */
-export function Sidebar({ atual, pendentes, ultimoAviso, aberto, onFechar }: Props) {
+export function Sidebar({ atual, contagens, ultimoAviso, aberto, onFechar }: Props) {
   const fecharRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -64,6 +65,7 @@ export function Sidebar({ atual, pendentes, ultimoAviso, aberto, onFechar }: Pro
                 <span className="px-gutter-md font-headline text-label-sm text-light-on-surface-variant">{grupo}</span>
                 {itens.map((item) => {
                   const ativo = item.tela === atual;
+                  const n = contagens[item.tela] ?? 0;
                   return (
                     <a
                       key={item.tela}
@@ -80,12 +82,12 @@ export function Sidebar({ atual, pendentes, ultimoAviso, aberto, onFechar }: Pro
                         </span>
                         <span className="font-headline text-label-md">{item.rotulo}</span>
                       </span>
-                      {item.tela === 'validar-previsoes' && pendentes !== null && pendentes > 0 && (
+                      {n > 0 && (
                         <span
-                          aria-label={`${pendentes} pendentes`}
+                          aria-label={`${n} ${item.tela === 'ocorrencias' ? 'SOS ou críticas abertas' : 'pendentes'}`}
                           className="px-gutter-sm py-gutter-xs rounded-full bg-risk-prepare text-on-risk-prepare font-headline text-label-sm tabular-nums"
                         >
-                          {pendentes}
+                          {n}
                         </span>
                       )}
                     </a>

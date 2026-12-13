@@ -148,4 +148,66 @@ export function buscarSituacao(posicao?: { latitude: number; longitude: number }
   return request<Situacao>(`/situacao${query}`);
 }
 
+// ---- Pedidos, relatos e abrigos (backend/app/routes/operacoes.py) ----
+
+export type TipoOcorrencia =
+  | 'socorro'
+  | 'ilhadas'
+  | 'alagamento'
+  | 'bloqueio'
+  | 'abrigo'
+  | 'ajuda'
+  | 'doacao'
+  | 'relato';
+
+export type OcorrenciaEnvio = {
+  chave_cliente: string;
+  tipo: TipoOcorrencia;
+  descricao?: string;
+  pessoas?: number;
+  contato?: string;
+  endereco?: string;
+  lat?: number;
+  lon?: number;
+  criada_em: string;
+};
+
+export type ReciboOcorrencia = {
+  chave_cliente: string;
+  protocolo: number;
+  situacao: 'recebida' | 'em_atendimento' | 'atendida' | 'encerrada';
+  recebida_em: string;
+};
+
+/** POST /publico/ocorrencias — reenviar a mesma chave devolve o mesmo registro. */
+export function enviarOcorrencia(envio: OcorrenciaEnvio) {
+  return request<ReciboOcorrencia>('/publico/ocorrencias', { method: 'POST', body: JSON.stringify(envio) });
+}
+
+export function acompanharOcorrencia(chave: string) {
+  return request<ReciboOcorrencia>(`/publico/ocorrencias/${encodeURIComponent(chave)}`);
+}
+
+export type AbrigoPublico = {
+  id: number;
+  nome: string;
+  endereco: string;
+  lat: number | null;
+  lon: number | null;
+  capacidade: number;
+  vagas: number;
+  acessivel: boolean;
+  aceita_animais: boolean;
+  recursos: string[];
+  necessidades: string[];
+  /** Cadastro inventado para a demonstração. */
+  ficticio: boolean;
+  atualizado_em: string;
+};
+
+/** GET /publico/abrigos — só os abertos. */
+export function listarAbrigos() {
+  return request<AbrigoPublico[]>('/publico/abrigos');
+}
+
 export { API_URL };

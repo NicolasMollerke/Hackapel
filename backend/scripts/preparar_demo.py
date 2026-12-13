@@ -18,7 +18,7 @@ from app.config.sqlite_geo import criar_esquema
 from app.models.agente import Agente, Perfil
 from app.models.execucao import ExecucaoModelo, StatusExecucao
 from app.services.acesso import AGENTES_DEMO, gerar_hash
-from scripts import importar_motor
+from scripts import demo_operacoes, importar_motor
 from scripts.seed_microrregioes import semear_sqlite
 
 SAIDA_V2 = Path(__file__).resolve().parents[1] / "ML" / "v2" / "resultados" / "app"
@@ -46,6 +46,8 @@ def main() -> int:
     with SessionLocal() as db:
         print(f"Microrregiões novas: {semear_sqlite(db)}; agentes de teste novos: {criar_agentes(db)}")
         db.commit()
+        if demo_operacoes.criar(db):
+            print("Abrigos, estoque, voluntários e ocorrências FICTÍCIOS criados.")
         gerado_em = json.loads((SAIDA_V2 / "previsoes_v2.json").read_text(encoding="utf-8"))["gerado_em"]
         importar = not rodada_ja_importada(db, gerado_em)
     if importar:

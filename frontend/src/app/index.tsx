@@ -121,7 +121,7 @@ export default function MapaScreen() {
         ) : null}
       </View>
 
-      <ShelterSheet />
+      <ShelterSheet posicao={permissao === 'concedida' ? posicao : null} />
     </View>
   );
 }

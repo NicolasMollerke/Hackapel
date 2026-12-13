@@ -8,3 +8,6 @@ from .previsao import OrigemPrevisao, Previsao, PrevisaoArea
 from .revisao import DecisaoRevisao, Revisao
 from .publicacao import CalculoMotor, Publicacao
 from .protecao import EstadoProtecao
+from .operacoes import (
+    Abrigo, Configuracao, ItemEstoque, MovimentoEstoque, Ocorrencia, Transporte, Voluntario,
+)

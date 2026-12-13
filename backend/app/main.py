@@ -13,10 +13,12 @@ from app.routes.leituras import router as leituras_router
 from app.routes.mare import router as mare_router
 from app.routes.microrregioes import router as microrregioes_router
 from app.routes.monitoramento import router as monitoramento_router
+from app.routes.operacoes import publico as operacoes_publicas, router as operacoes_router
 from app.routes.painel import router as painel_router
 from app.routes.previsoes import router as previsoes_router
 from app.routes.publico import router as publico_router
 from app.routes.sessao import router as sessao_router
+from app.routes.sistema import router as sistema_router
 from app.routes.situacao import router as situacao_router
 from app.services import motor
 
@@ -55,6 +57,9 @@ app.include_router(sessao_router)
 app.include_router(central_router)
 app.include_router(publico_router)
 app.include_router(monitoramento_router)
+app.include_router(operacoes_publicas)
+app.include_router(operacoes_router)
+app.include_router(sistema_router)
 
 
 @app.exception_handler(motor.MotorIndisponivel)

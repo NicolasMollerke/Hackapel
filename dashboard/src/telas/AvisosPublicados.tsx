@@ -15,6 +15,7 @@ import {
   situacaoDoAviso,
   tituloPadrao,
 } from '../lib/avisos';
+import { baixarCsv } from '../lib/csv';
 import { rotuloHoras } from '../lib/cenarios';
 import { BOTAO } from '../lib/estilos';
 import { diaDe, fmtDataHora, fmtHora, fmtInteiro, fmtNivel, hojeIso } from '../lib/formato';
@@ -202,13 +203,14 @@ export function AvisosPublicados({ resumo, avisos }: Props) {
     }
   };
 
+  const [verTodos, setVerTodos] = useState(false);
   const tabela = useMemo(
     () =>
       (avisos.dados ?? [])
         .filter((a) => !a.rascunho)
-        .filter((a) => situacaoDoAviso(a) === 'em_vigor' || diaDe(a.publicado_em) === hojeIso())
+        .filter((a) => verTodos || situacaoDoAviso(a) === 'em_vigor' || diaDe(a.publicado_em) === hojeIso())
         .sort((a, b) => b.publicado_em.localeCompare(a.publicado_em)),
-    [avisos.dados],
+    [avisos.dados, verTodos],
   );
 
   const rascunhos = (avisos.dados ?? []).filter((a) => a.rascunho);
@@ -466,7 +468,19 @@ export function AvisosPublicados({ resumo, avisos }: Props) {
       ) : avisos.carregando && !avisos.dados ? (
         <div className={`${CLASSE_CARTAO} h-40 animate-pulse`} aria-label="Carregando avisos" />
       ) : (
-        <TabelaAvisos avisos={tabela} encerrando={encerrando} onEncerrar={encerrar} podeEncerrar={pode(agente, 'publicacao')} />
+        <>
+          <div className="flex flex-wrap items-center gap-gutter-md">
+            <label className="inline-flex items-center gap-gutter-sm min-h-11 font-body text-body-md">
+              <input type="checkbox" checked={verTodos} onChange={(e) => setVerTodos(e.target.checked)} className="w-4 h-4" />
+              Mostrar também os avisos antigos
+            </label>
+            <button type="button" className={BOTAO.secundario} onClick={() => baixarCsv('avisos', ['id', 'publicado_em', 'titulo', 'mensagem', 'nivel', 'areas', 'previsao_id', 'autor', 'justificativa', 'expira_em', 'situacao'],
+              (avisos.dados ?? []).filter((a) => !a.rascunho).map((a) => [a.id, a.publicado_em, a.titulo, a.mensagem, a.acao_mais_grave, a.microrregioes.map((m) => m.nome).join(', '), a.previsao_id, a.autor_nome, a.justificativa, a.expira_em, situacaoDoAviso(a)]))}>
+              Baixar CSV de todos
+            </button>
+          </div>
+          <TabelaAvisos titulo={verTodos ? 'Todos os avisos' : 'Avisos em vigor e de hoje'} avisos={tabela} encerrando={encerrando} onEncerrar={encerrar} podeEncerrar={pode(agente, 'publicacao')} />
+        </>
       )}
     </>
   );

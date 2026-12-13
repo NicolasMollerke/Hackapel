@@ -16,6 +16,11 @@ export const ITENS_MENU = [
   { tela: 'validar-previsoes', rotulo: 'Validar previsões', icone: 'fact_check', grupo: 'Operações' },
   { tela: 'mapa-publico', rotulo: 'Mapa público', icone: 'public', grupo: 'Operações' },
   { tela: 'avisos-publicados', rotulo: 'Avisos publicados', icone: 'campaign', grupo: 'Operações' },
+  { tela: 'ocorrencias', rotulo: 'Ocorrências e SOS', icone: 'sos', grupo: 'Operações' },
+  { tela: 'abrigos', rotulo: 'Abrigos', icone: 'night_shelter', grupo: 'Operações' },
+  { tela: 'historico', rotulo: 'Histórico', icone: 'history', grupo: 'Sistema' },
+  { tela: 'agentes', rotulo: 'Agentes', icone: 'badge', grupo: 'Sistema' },
+  { tela: 'configuracoes', rotulo: 'Configurações', icone: 'settings', grupo: 'Sistema' },
 ] as const satisfies readonly Item[];
 
 export type Tela = (typeof ITENS_MENU)[number]['tela'];
