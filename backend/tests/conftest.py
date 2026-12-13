@@ -80,8 +80,21 @@ def client(db):
 # --- Banco de verdade (SQLite) com a rodada salva do MARÉ v2: 9 horizontes x 7 cenários ---
 
 
+@pytest.fixture(scope="session", autouse=True)
+def rodada_salva(tmp_path_factory):
+    """Os testes usam sempre a rodada de 12/12/2026 21:22: rodar o modelo troca ML/v2/resultados/app."""
+    import tarfile
+
+    from scripts import preparar_demo
+
+    pasta = tmp_path_factory.mktemp("rodada")
+    with tarfile.open(Path(__file__).with_name("rodada_salva.tar.gz")) as arquivo:
+        arquivo.extractall(pasta, filter="data")
+    preparar_demo.SAIDA_V2 = pasta / "app"
+
+
 @pytest.fixture(scope="session")
-def modelo_de_banco(tmp_path_factory):
+def modelo_de_banco(tmp_path_factory, rodada_salva):
     """Preparado uma vez; cada teste usa uma cópia."""
     from sqlalchemy import create_engine
     from sqlalchemy.orm import Session

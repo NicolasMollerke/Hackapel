@@ -163,3 +163,12 @@ def test_leitura_do_banco_recusada(troca, horas, trecho):
 def test_leitura_de_outra_regua_nao_serve():
     with pytest.raises(rodar_mare.LeituraInvalida, match="régua laranjal"):
         rodar_mare.validar_leitura(_no_banco(), MEDIDO, "porto")
+
+
+def test_segunda_rodada_sai_sem_rodar(monkeypatch, tmp_path):
+    monkeypatch.setattr(rodar_mare, "PASTA_V2", tmp_path)
+    monkeypatch.setattr(rodar_mare, "executar", lambda args: 0)
+    with rodar_mare.uma_por_vez() as livre:
+        assert livre
+        assert rodar_mare.main(["--telemetria"]) == rodar_mare.OCUPADO
+    assert rodar_mare.main(["--telemetria"]) == 0

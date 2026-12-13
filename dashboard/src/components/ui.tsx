@@ -66,20 +66,20 @@ export function Vazio({ icone = 'inbox', titulo, children }: { icone?: string; t
 
 type EstadoCarga = { dados: unknown; erro: ErroApi | null; carregando: boolean; recarregar: () => void };
 
-/** Carregando, erro com "tentar de novo" ou o conteúdo. */
+/** Carregando, erro com "tentar de novo" ou o conteúdo. Se só a atualização falhou, o conteúdo continua. */
 export function Carga({ carga, altura = 'h-64', children }: { carga: EstadoCarga; altura?: string; children: ReactNode }) {
-  if (carga.erro && !carga.carregando) {
-    return (
-      <Recado tom="erro">
-        <span className="flex flex-wrap items-center gap-gutter-md">
-          Não foi possível carregar: {carga.erro.message}.
-          <button type="button" onClick={carga.recarregar} className={BOTAO.secundario}>Tentar de novo</button>
-        </span>
-      </Recado>
-    );
-  }
+  const falhou = !!carga.erro && !carga.carregando;
+  const recado = falhou && (
+    <Recado tom={carga.dados === null ? 'erro' : 'atencao'}>
+      <span className="flex flex-wrap items-center gap-gutter-md">
+        {carga.dados === null ? 'Não foi possível carregar' : 'Não foi possível atualizar; estes são os últimos dados recebidos'}: {carga.erro?.message}.
+        <button type="button" onClick={carga.recarregar} className={BOTAO.secundario}>Tentar de novo</button>
+      </span>
+    </Recado>
+  );
+  if (recado && carga.dados === null) return recado;
   if (carga.dados === null) {
     return <div role="status" aria-label="Carregando" className={`${CLASSE_CARTAO} ${altura} animate-pulse`} />;
   }
-  return children;
+  return <>{recado}{children}</>;
 }

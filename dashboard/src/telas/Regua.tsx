@@ -4,6 +4,7 @@ import { CLASSE_CARTAO } from '../components/Cartao';
 import { GraficoNivel } from '../components/GraficoNivel';
 import { Cabecalho, Campo, Carga, Recado, Selo } from '../components/ui';
 import { useCarregar } from '../hooks/useCarregar';
+import { useAtualizar } from '../hooks/useNovidades';
 import { useRodada } from '../hooks/useRodada';
 import { NOME_REFERENCIA, rotuloHoras } from '../lib/cenarios';
 import { baixarCsv } from '../lib/csv';
@@ -41,6 +42,7 @@ export function Regua() {
     () => Promise.all([getHistoricoRegua(dias, referencia), getVariacoes(referencia), getComparacao(referencia)]),
     [referencia, dias],
   );
+  useAtualizar(carga.recarregar);
   const [leituras, variacoes, pares] = carga.dados ?? [[], null, []];
   const { dados: rodada } = useRodada();
   const mesmaRegua = rodada?.rodada?.execucao.referencia === referencia ? rodada.rodada : null;

@@ -7,6 +7,7 @@ import { Cabecalho, Campo, Carga, Recado, Selo, Vazio } from '../components/ui';
 import { useAcao } from '../hooks/useAcao';
 import { useAgora } from '../hooks/useAgora';
 import { useCarregar } from '../hooks/useCarregar';
+import { useAtualizar } from '../hooks/useNovidades';
 import { rotuloHoras } from '../lib/cenarios';
 import { baixarCsv } from '../lib/csv';
 import { BOTAO, CAMPO, NUM, TD, TH } from '../lib/estilos';
@@ -31,6 +32,7 @@ export function Abrigos({ onMudou }: { onMudou: () => void }) {
   const [aba, setAba] = useState<keyof typeof ABAS>('abrigos');
   const carga = useCarregar(() => Promise.all([getAbrigos(), getEstoque(), getVoluntarios(), getTransportes()]), []);
   const { recarregar } = carga;
+  useAtualizar(recarregar);
   const atualizar = useCallback(() => {
     recarregar();
     onMudou();

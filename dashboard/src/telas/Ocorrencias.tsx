@@ -8,6 +8,7 @@ import { Cabecalho, Campo, Carga, Recado, Selo, Vazio } from '../components/ui';
 import { useAcao } from '../hooks/useAcao';
 import { useAgora } from '../hooks/useAgora';
 import { useCarregar } from '../hooks/useCarregar';
+import { useAtualizar } from '../hooks/useNovidades';
 import { baixarCsv } from '../lib/csv';
 import { BOTAO, CAMPO } from '../lib/estilos';
 import { fmtDataHora, fmtInteiro } from '../lib/formato';
@@ -28,6 +29,7 @@ export function Ocorrencias({ onMudou }: { onMudou: () => void }) {
   const carga = useCarregar(getOcorrencias, []);
   const equipe = useCarregar(getResponsaveis, []);
   const { recarregar } = carga;
+  useAtualizar(recarregar);
   const atualizar = useCallback(() => {
     recarregar();
     onMudou();
@@ -37,7 +39,7 @@ export function Ocorrencias({ onMudou }: { onMudou: () => void }) {
   const [tipo, setTipo] = useState('');
   const [responsavel, setResponsavel] = useState('');
   const [busca, setBusca] = useState('');
-  const [escolhida, setEscolhida] = useState<number | null>(null);
+  const [atual, setAtual] = useState<Ocorrencia | null>(null); // como estava ao abrir: a lista se atualiza sozinha, a ficha não
   const [foco, setFoco] = useState<{ caixa: Caixa } | null>(null);
   const [registrando, setRegistrando] = useState(false);
 
@@ -50,7 +52,9 @@ export function Ocorrencias({ onMudou }: { onMudou: () => void }) {
       (!responsavel || (responsavel === 'nenhum' ? !o.responsavel_id : String(o.responsavel_id) === responsavel)) &&
       (!q || semAcento(`${o.id} ${o.descricao ?? ''} ${o.endereco ?? ''}`).includes(q)));
   }, [todas, situacao, tipo, responsavel, busca]);
-  const atual = todas.find((o) => o.id === escolhida) ?? null;
+  const escolhida = atual?.id ?? null;
+  const naLista = todas.find((o) => o.id === escolhida);
+  const escolher = (id: number) => setAtual(todas.find((o) => o.id === id) ?? null);
 
   const camadas = useMemo<Camada[]>(() => {
     const noMapa = lista.filter((o) => o.lat !== null && o.lon !== null).map((o) => ({ id: o.id, lon: o.lon!, lat: o.lat!, prioridade: o.prioridade }));
@@ -61,7 +65,7 @@ export function Ocorrencias({ onMudou }: { onMudou: () => void }) {
   }, [lista, escolhida]);
 
   const abrir = (o: Ocorrencia) => {
-    setEscolhida(o.id);
+    setAtual(o);
     if (o.lat !== null && o.lon !== null) setFoco({ caixa: [o.lon - 0.006, o.lat - 0.005, o.lon + 0.006, o.lat + 0.005] });
   };
 
@@ -136,11 +140,21 @@ export function Ocorrencias({ onMudou }: { onMudou: () => void }) {
           </section>
           <div className="lg:col-span-7 flex flex-col gap-gutter-lg min-w-0">
             <div className="h-80 rounded-md overflow-hidden border border-light-outline-variant">
-              <MapaComCamadas rotulo="Mapa das ocorrências listadas" camadas={camadas} foco={foco} onClicar={(_, p) => setEscolhida(Number(p.id))} />
+              <MapaComCamadas rotulo="Mapa das ocorrências listadas" camadas={camadas} foco={foco} onClicar={(_, p) => escolher(Number(p.id))} />
             </div>
             {atual ? (
-              // `key`: trocar de ocorrência ou receber uma versão nova zera o formulário.
-              <Ficha key={`${atual.id}-${atual.versao}`} o={atual} equipe={equipe.dados ?? []} onMudou={atualizar} onAbrir={setEscolhida} />
+              <>
+                {naLista && naLista.versao > atual.versao && (
+                  <Recado tom="atencao">
+                    <span className="flex flex-wrap items-center gap-gutter-md">
+                      Outra pessoa mudou esta ocorrência enquanto você lia. O que você escreveu continua aqui.
+                      <button type="button" className={BOTAO.secundario} onClick={() => setAtual(naLista)}>Ver como está agora</button>
+                    </span>
+                  </Recado>
+                )}
+                {/* `key`: trocar de ocorrência ou gravar uma versão nova zera o formulário. */}
+                <Ficha key={`${atual.id}-${atual.versao}`} o={atual} equipe={equipe.dados ?? []} onMudou={(nova) => { setAtual(nova); atualizar(); }} onAbrir={escolher} />
+              </>
             ) : (
               <p className="font-body text-body-md text-light-on-surface-variant">Escolha uma ocorrência na lista ou no mapa.</p>
             )}
@@ -151,14 +165,14 @@ export function Ocorrencias({ onMudou }: { onMudou: () => void }) {
   );
 }
 
-function Ficha({ o, equipe, onMudou, onAbrir }: { o: Ocorrencia; equipe: { id: number; nome: string }[]; onMudou: () => void; onAbrir: (id: number) => void }) {
+function Ficha({ o, equipe, onMudou, onAbrir }: { o: Ocorrencia; equipe: { id: number; nome: string }[]; onMudou: (nova: Ocorrencia) => void; onAbrir: (id: number) => void }) {
   const agente = useAgente();
-  const { ocupado, erro, executar } = useAcao(onMudou);
+  const { ocupado, erro, executar } = useAcao();
   const [tipo, setTipo] = useState(o.tipo);
   const [prioridade, setPrioridade] = useState(o.prioridade);
   const [responsavel, setResponsavel] = useState(String(o.responsavel_id ?? ''));
   const [motivo, setMotivo] = useState('');
-  const mudar = (m: MudancaOcorrencia) => void executar(() => mudarOcorrencia(o, { ...m, motivo: motivo.trim() || undefined }), 'Salvo');
+  const mudar = (m: MudancaOcorrencia) => void executar(async () => onMudou(await mudarOcorrencia(o, { ...m, motivo: motivo.trim() || undefined })), 'Salvo');
   const triagemMudou = tipo !== o.tipo || prioridade !== o.prioridade;
 
   return (

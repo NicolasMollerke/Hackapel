@@ -13,6 +13,7 @@ export const ITENS_MENU = [
   { tela: 'diques', rotulo: 'Diques e bombas', icone: 'water_lux', grupo: 'Monitoramento' },
   { tela: 'tempo-severo', rotulo: 'Tempo severo', icone: 'thunderstorm', grupo: 'Monitoramento' },
   { tela: 'simulacoes', rotulo: 'Simulações', icone: 'compare', grupo: 'Inteligência' },
+  { tela: 'aprendizado', rotulo: 'Aprendizado', icone: 'model_training', grupo: 'Inteligência' },
   { tela: 'validar-previsoes', rotulo: 'Validar previsões', icone: 'fact_check', grupo: 'Operações' },
   { tela: 'mapa-publico', rotulo: 'Mapa público', icone: 'public', grupo: 'Operações' },
   { tela: 'avisos-publicados', rotulo: 'Avisos publicados', icone: 'campaign', grupo: 'Operações' },

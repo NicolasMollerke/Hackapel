@@ -11,3 +11,4 @@ from .protecao import EstadoProtecao
 from .operacoes import (
     Abrigo, Configuracao, ItemEstoque, MovimentoEstoque, Ocorrencia, Transporte, Voluntario,
 )
+from .tarefa import TarefaModelo

@@ -16,7 +16,7 @@ import { getAuditoria, type Evento } from '../services/operacoes';
 const ABAS = { eventos: 'Decisões e mudanças', rodadas: 'Rodadas do modelo' };
 const ENTIDADES: Record<string, string> = {
   previsao: 'Previsões', publicacao: 'Mapa público', alerta: 'Avisos', protecao: 'Diques e bombas', leitura: 'Régua', ocorrencia: 'Ocorrências', abrigo: 'Abrigos',
-  item_estoque: 'Estoque', voluntario: 'Voluntários', transporte: 'Transportes', agente: 'Agentes', configuracao: 'Configurações', aprendizado: 'Modelo',
+  item_estoque: 'Estoque', voluntario: 'Voluntários', transporte: 'Transportes', agente: 'Agentes', configuracao: 'Configurações', aprendizado: 'Modelo', execucao: 'Rodadas',
 };
 const PAGINA = 200;
 

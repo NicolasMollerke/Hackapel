@@ -7,6 +7,7 @@ import { MapaComCamadas } from '../components/Mapa';
 import type { Camada, Cor } from '../components/MapaCamadas';
 import { Cabecalho, Campo, Carga, Recado } from '../components/ui';
 import { useCarregar } from '../hooks/useCarregar';
+import { useAtualizar } from '../hooks/useNovidades';
 import { useRodada } from '../hooks/useRodada';
 import { selecionar, useSelecao } from '../hooks/useSelecao';
 import { EXPLICACAO_CENARIO, rotuloCenario, rotuloHoras } from '../lib/cenarios';
@@ -66,6 +67,7 @@ export function MapaRisco() {
   const regioes = useCarregar(getMicrorregioesGeo, []);
   const fixas = useCarregar(getCamadas, []);
   const operacoes = useCarregar(() => Promise.all([getAbrigos(), getOcorrencias()]), []);
+  useAtualizar(operacoes.recarregar);
   const susc = useCarregar(() => (ligadas.has('suscetibilidade') ? getSuscetibilidade() : Promise.resolve(null)), [ligadas.has('suscetibilidade')]);
 
   const regioesComImpacto = useMemo(() => {

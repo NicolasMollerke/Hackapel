@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.config.database import get_db
 from app.routes.central import router as central_router
 from app.routes.alertas import router as alertas_router
+from app.routes.aprendizado import router as aprendizado_router
 from app.routes.leituras import router as leituras_router
 from app.routes.mare import router as mare_router
 from app.routes.microrregioes import router as microrregioes_router
@@ -60,6 +61,7 @@ app.include_router(monitoramento_router)
 app.include_router(operacoes_publicas)
 app.include_router(operacoes_router)
 app.include_router(sistema_router)
+app.include_router(aprendizado_router)
 
 
 @app.exception_handler(motor.MotorIndisponivel)

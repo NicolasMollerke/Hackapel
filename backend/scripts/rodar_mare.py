@@ -41,6 +41,7 @@ v1 (--modelo v1):
 """
 
 import argparse
+import contextlib
 import json
 import os
 import subprocess
@@ -69,6 +70,28 @@ IDADE_MAX_LEITURA_H = float(os.environ.get("MARE_IDADE_MAX_LEITURA_H", "12"))
 VERSOES = {"v1": "MARÉ modelo 1", "v2": "MARÉ v2.0 (experimental)"}
 # Códigos de saída de ML/v2/src/etapas.py.
 ETAPA_POR_CODIGO = {10: "aquisicao", 11: "meteorologia", 12: "inferencia", 13: "exportacao"}
+
+
+OCUPADO = 75  # código de saída quando outra rodada já está em curso neste computador
+
+
+@contextlib.contextmanager
+def uma_por_vez():
+    """As rodadas gravam nos mesmos arquivos (resultados/app): a segunda sai sem rodar. Devolve se pode seguir."""
+    try:
+        import fcntl
+    except ImportError:  # Windows: sem esta trava
+        yield True
+        return
+    pasta = PASTA_V2 / "dados_processados"
+    pasta.mkdir(parents=True, exist_ok=True)
+    with (pasta / "rodada.lock").open("w") as arquivo:
+        try:
+            fcntl.flock(arquivo, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            yield False
+            return
+        yield True
 
 
 class ErroEtapa(RuntimeError):
@@ -249,6 +272,14 @@ def parse_args(argv=None):
 
 def main(argv=None) -> int:
     args = parse_args(argv)
+    with uma_por_vez() as livre:
+        if not livre:
+            print("ERRO: outra rodada do modelo já está em curso neste computador.", file=sys.stderr)
+            return OCUPADO
+        return executar(args)
+
+
+def executar(args) -> int:
     iniciada_em = datetime.now(timezone.utc)
     if args.modelo == "v2" and args.sem_download:
         print("ERRO: --sem-download só vale para o v1 (o v2 sempre baixa a previsão do tempo). "
