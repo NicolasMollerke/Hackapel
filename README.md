@@ -10,6 +10,20 @@ previsão é o MARÉ v2 (`backend/ML/v2`, experimental).
 ./start-local.sh --parar    # encerra só o que o script iniciou
 ```
 
+A central também roda o modelo: Inteligência → Aprendizado → Rodar o modelo (precisa do `backend/ML/v2/.venv` e de
+internet). Fora da demonstração, duas coisas vêm desligadas e são ligadas no ambiente do servidor:
+`RODAR_MODELO=1` (execuções pedidas pela central) e `RECEBER_OCORRENCIAS=1` (pedidos e relatos do app; só ligue com
+alguém de plantão para atender).
+
+Testes:
+
+```bash
+cd backend && .venv/bin/python -m pytest
+cd backend/ML/v2 && .venv/bin/python -m pytest testes
+cd dashboard && npm test && npm run build && npm run lint
+cd frontend && node --test "testes/*.test.ts"
+```
+
 Usa um SQLite em `backend/dados_locais/` e a última rodada salva do v2, com a data real dela. Nunca lê
 o `DATABASE_URL` do `backend/.env`. Usuários de teste (só nesse banco): `consulta`, `revisao`,
 `publicacao` e `admin`, senha `demo`. Avisos e sons são simulados; nada sai do computador. Para
