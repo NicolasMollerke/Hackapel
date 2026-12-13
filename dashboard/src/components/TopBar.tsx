@@ -8,9 +8,9 @@ type Props = { execucao: PainelResumo['execucao'] | null; menuAberto: boolean; o
 function textoExecucao(execucao: PainelResumo['execucao']): string {
   const quando = diaDe(execucao.iniciada_em) === hojeIso() ? 'hoje às' : 'em';
   if (execucao.status === 'erro') {
-    return `A última tentativa falhou ${quando} ${fmtHora(execucao.iniciada_em)}; os números são da rodada anterior`;
+    return `Última tentativa falhou ${quando} ${fmtHora(execucao.iniciada_em)}`;
   }
-  return `Modelo rodou ${quando} ${fmtHora(execucao.iniciada_em)} · ${execucao.status}`;
+  return `Modelo rodou ${quando} ${fmtHora(execucao.iniciada_em)}`;
 }
 
 export function TopBar({ execucao, menuAberto, onMenu, onSair }: Props) {
@@ -39,7 +39,7 @@ export function TopBar({ execucao, menuAberto, onMenu, onSair }: Props) {
               className={`w-2.5 h-2.5 rounded-full shrink-0 ${execucao.status === 'sucesso' ? 'bg-risk-normal' : 'bg-risk-evacuate'}`}
               aria-hidden="true"
             />
-            <span className="font-mono text-mono-md text-light-on-surface tabular-nums">{textoExecucao(execucao)}</span>
+            <span className="font-body text-body-md text-light-on-surface">{textoExecucao(execucao)}</span>
           </span>
         )}
       </div>

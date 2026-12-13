@@ -1,5 +1,6 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 
+import { AlertaRodada } from './components/AlertaRodada';
 import { Esqueleto, ErroConexao, SemExecucao } from './components/Estados';
 import { Faixas } from './components/Faixas';
 import { Rodape } from './components/Rodape';
@@ -10,6 +11,7 @@ import { useAtualizar, useNovidades } from './hooks/useNovidades';
 import { selecionar } from './hooks/useSelecao';
 import { useTela } from './hooks/useTela';
 import { ContextoAgente, guardarToken, lerToken, type Agente } from './lib/sessao';
+import { rodadaDoResumo } from './lib/resumo';
 import type { Tela } from './lib/telas';
 import { EVENTO_SESSAO, getAvisos, getPainelResumo } from './services/api';
 import { quemSou, sair } from './services/central';
@@ -151,6 +153,12 @@ function Central({ onSair }: { onSair: () => void }) {
         <TopBar execucao={resumo.dados?.execucao ?? null} menuAberto={menuAberto} onMenu={() => setMenuAberto(true)} onSair={onSair} />
         <main className="flex-1 p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-lg">
           <Faixas novidades={novidades} rodadaNova={rodadaNova} onAbrirRodada={abrirNova} />
+          {resumo.dados && (
+            <AlertaRodada
+              execucao={resumo.dados.execucao} rodadaEm={rodadaDoResumo(resumo.dados)} rodando={novidades.dados?.tarefa?.situacao === 'em_andamento'}
+              onPedida={novidades.conferir}
+            />
+          )}
           <Fragment key={vista.geracao}>{conteudo()}</Fragment>
         </main>
         <Rodape versaoModelo={resumo.dados?.versao_modelo ?? null} />

@@ -43,7 +43,7 @@ export const CLASSE_NIVEL_TEMPO: Record<NivelTempo, string> = {
 };
 
 export const NOME_STATUS: Record<StatusPrevisao, string> = {
-  pendente: 'Pendente',
+  pendente: 'Aguardando decisão',
   aprovada: 'Aprovada',
   ajustada: 'Ajustada',
   rejeitada: 'Rejeitada',

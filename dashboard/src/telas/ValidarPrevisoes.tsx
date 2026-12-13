@@ -1,42 +1,78 @@
 import { useState } from 'react';
 
-import { CLASSE_CARTAO } from '../components/Cartao';
+import { Abas } from '../components/Abas';
+import { Glossario } from '../components/Ajuda';
+import { CartaoPrazo, type Bairros } from '../components/CartaoPrazo';
 import { PainelPrevisao } from '../components/PainelPrevisao';
 import { SeletorRodada } from '../components/SeletorRodada';
+import { Situacao } from '../components/Situacao';
+import { TabelaTecnica } from '../components/TabelaTecnica';
 import { Cabecalho, Campo, Carga, Recado, Vazio } from '../components/ui';
+import { useAgora } from '../hooks/useAgora';
+import { useCarregar } from '../hooks/useCarregar';
 import { useRodada } from '../hooks/useRodada';
-import { selecionar, useSelecao } from '../hooks/useSelecao';
-import { CENARIOS, EXPLICACAO_CENARIO, NOME_CENARIO_V2, NOME_REFERENCIA, rotuloHoras } from '../lib/cenarios';
-import { CAMPO, NUM, TD, TH } from '../lib/estilos';
-import { fmtDataHora, fmtFaixa, fmtInteiro, fmtMetros, fmtNivel } from '../lib/formato';
-import { CLASSE_STATUS, NOME_STATUS } from '../lib/risco';
-import type { StatusPrevisao } from '../services/api';
+import { selecionar } from '../hooks/useSelecao';
+import { formatoAntigo } from '../lib/ajuste';
+import { NOME_REFERENCIA, rotuloCenario } from '../lib/cenarios';
+import { CAMPO } from '../lib/estilos';
+import { fmtDataHora, fmtMetros } from '../lib/formato';
+import { NOME_STATUS } from '../lib/risco';
+import { aguardandoDecisao, nomeBairro, PRAZOS_PRINCIPAIS } from '../lib/situacao';
+import { getImpactosBairro, type CodigoCenario, type StatusPrevisao } from '../services/api';
+import { getPublicacoes, type Rodada } from '../services/central';
+import { getDiques } from '../services/monitoramento';
 
 const STATUS: StatusPrevisao[] = ['pendente', 'aprovada', 'ajustada', 'rejeitada'];
+const MODOS = { simples: 'Resumo por prazo', tecnico: 'Modo técnico' };
 
-/** A rodada inteira em uma grade: 9 prazos por 7 cenários. Cada casa é uma previsão, revisada sozinha. */
+/** Bairros das previsões dos cartões principais. Prazos quebrados (1 a 12 h) não têm divisão por bairro. */
+async function carregarBairros(rodada: Rodada, cenarios: CodigoCenario[]): Promise<Bairros> {
+  const ids = rodada.horizontes.filter((h) => PRAZOS_PRINCIPAIS.includes(h.horizonte_horas)).flatMap((h) => cenarios.flatMap((c) => h.cenarios[c]?.previsao_id ?? []));
+  const listas = await Promise.all(ids.map((id) => getImpactosBairro(id).catch(() => null)));
+  return Object.fromEntries(ids.map((id, i) => [id, listas[i]?.filter((b) => b.domicilios >= 1).map((b) => nomeBairro(b.bairro)) ?? null]));
+}
+
 export function ValidarPrevisoes({ onRevisada }: { onRevisada: () => void }) {
+  const agora = useAgora();
   const [versao, setVersao] = useState(0);
+  const [modo, setModo] = useState<keyof typeof MODOS>('simples');
   const carga = useRodada(versao);
-  const { horas, cenario } = useSelecao();
   const [filtro, setFiltro] = useState<StatusPrevisao | ''>('');
   const [aberta, setAberta] = useState<{ id: number; horas: number } | null>(null);
   const rodada = carga.dados?.rodada ?? null;
   const emRevisao = rodada?.horizontes.find((h) => h.horizonte_horas === aberta?.horas);
 
+  const diques = useCarregar(getDiques, []);
+  const publicacoes = useCarregar(getPublicacoes, [versao]);
+  const publicada = publicacoes.dados?.find((p) => p.estado === 'publicada' && Date.parse(p.valida_ate) > agora.getTime())?.previsao_id ?? null;
+
+  // O estado informado em "Diques e bombas" decide o destaque. G é justamente "ninguém informou".
+  const vigente = diques.dados?.vigente.cenario;
+  const informado = vigente && vigente !== 'G' ? vigente : null;
+  const cenarios: CodigoCenario[] = informado && informado !== 'A' && informado !== 'D' ? [informado, 'A', 'D'] : ['A', 'D'];
+  const { dados: bairros } = useCarregar(() => (rodada ? carregarBairros(rodada, cenarios) : Promise.resolve({})), [rodada?.execucao.id ?? null, cenarios.join('')]);
+
+  const abrir = (id: number, horas: number) => setAberta({ id, horas });
+  const cartoes = (principais: boolean) =>
+    rodada?.horizontes
+      .filter((h) => PRAZOS_PRINCIPAIS.includes(h.horizonte_horas) === principais)
+      .map((h) => (
+        <CartaoPrazo
+          key={h.horizonte_horas} horizonte={h} cenarios={cenarios} destaque={informado} bairros={bairros ?? {}} publicada={publicada}
+          onAbrir={(id, c) => {
+            selecionar({ horas: h.horizonte_horas, cenario: c });
+            abrir(id, h.horizonte_horas);
+          }}
+        />
+      ));
+  const outros = cartoes(false) ?? [];
+  const aguardando = rodada ? aguardandoDecisao(rodada) : 0;
+
   return (
     <>
-      <Cabecalho
-        titulo="Validar previsões"
-        texto="Cada casa é uma previsão e é decidida sozinha. Aprovar não publica: a publicação do mapa e dos avisos é outro passo."
-      >
+      <Cabecalho titulo="Validar previsões" texto="Cada previsão é decidida sozinha. Aprovar ainda não publica: mostrar o mapa ou um aviso à população é outro passo.">
+        <Glossario />
         {carga.dados && <SeletorRodada rodadas={carga.dados.rodadas} />}
-        <Campo rotulo="Situação">
-          <select value={filtro} onChange={(e) => setFiltro(e.target.value as StatusPrevisao | '')} className={CAMPO}>
-            <option value="">Todas</option>
-            {STATUS.map((s) => <option key={s} value={s}>{NOME_STATUS[s]}</option>)}
-          </select>
-        </Campo>
       </Cabecalho>
 
       <Carga carga={carga} altura="h-96">
@@ -44,83 +80,48 @@ export function ValidarPrevisoes({ onRevisada }: { onRevisada: () => void }) {
           <Vazio titulo="Nenhuma rodada com sucesso ainda" />
         ) : (
           <>
+            <Situacao rodada={rodada} informado={informado} bairros={bairros ?? {}} />
+            {formatoAntigo(rodada.execucao) && <Recado tom="atencao">Rodada em formato antigo: tem só os cenários A e D, em 4 prazos, e não pode ser ajustada. Rode o modelo de novo para ter a previsão completa.</Recado>}
+            {!informado && diques.dados && (
+              <Recado>
+                <a href="#diques" className="underline font-bold">Informe o estado dos diques</a> para reduzir a incerteza. Sem isso, a tela mostra os dois casos: com a proteção e sem ela.
+              </Recado>
+            )}
+            {informado && <p className="font-body text-body-md">Em destaque, o estado informado em <a className="underline" href="#diques">Diques e bombas</a>: {rotuloCenario(informado)}.</p>}
             <p className="font-body text-body-md text-light-on-surface">
-              Emitida em {fmtDataHora(rodada.execucao.iniciada_em)} com a régua em {fmtMetros(rodada.execucao.regua_m)}
-              {rodada.execucao.referencia ? ` (${NOME_REFERENCIA[rodada.execucao.referencia]})` : ''}, medida em{' '}
-              {rodada.execucao.regua_medida_em ? fmtDataHora(rodada.execucao.regua_medida_em) : 'horário não registrado'}.
+              <strong className="text-body-lg font-bold">{aguardando === 0 ? 'Nenhuma previsão aguardando decisão' : `${aguardando} ${aguardando === 1 ? 'previsão aguardando' : 'previsões aguardando'} decisão`}.</strong>{' '}
+              Rodada de {fmtDataHora(rodada.execucao.iniciada_em)}, com o canal em {fmtMetros(rodada.execucao.regua_m)}
+              {rodada.execucao.referencia && ` na régua ${NOME_REFERENCIA[rodada.execucao.referencia]}`}
+              {rodada.execucao.regua_medida_em ? `, medido em ${fmtDataHora(rodada.execucao.regua_medida_em)}` : '; horário da medição não informado pela fonte'}. Origem: {rodada.execucao.fonte_regua ?? 'não informada'}.
             </p>
             {rodada.avisos.length > 0 && <Recado tom="atencao">{rodada.avisos.join(' ')}</Recado>}
-            <div className={`${CLASSE_CARTAO} overflow-x-auto`}>
-              <table className="w-full border-collapse min-w-[960px]">
-                <caption className="text-left font-body text-label-md text-light-on-surface-variant pb-gutter-sm">
-                  Domicílios atingidos: mediana da rodada. Em G aparece só a faixa P05–P95, porque ele não tem valor central.
-                </caption>
-                <thead>
-                  <tr className="border-b border-light-outline-variant">
-                    <th className={TH}>Prazo</th>
-                    <th className={TH}>Nível P50 (P05–P95)</th>
-                    {CENARIOS.map((c) => (
-                      <th key={c} className={TH} title={EXPLICACAO_CENARIO[c]}>
-                        <span className="block text-title-md text-light-on-surface">{c}</span>
-                        <span className="block text-label-sm">{NOME_CENARIO_V2[c]}</span>
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-light-surface-variant">
-                  {rodada.horizontes.map((h) => (
-                    <tr key={h.horizonte_horas}>
-                      <td className={`${TD} whitespace-nowrap`}>
-                        <span className="block font-headline text-label-md">{rotuloHoras(h.horizonte_horas)}</span>
-                        <span className={`${NUM} text-light-on-surface-variant`}>{fmtDataHora(h.alvo_em)}</span>
-                      </td>
-                      <td className={`${TD} ${NUM} whitespace-nowrap`} title={h.confiabilidade ?? undefined}>
-                        {fmtMetros(h.nivel.p50)}
-                        <span className="block text-light-on-surface-variant">{fmtNivel(h.nivel.p05)}–{fmtNivel(h.nivel.p95)}</span>
-                      </td>
-                      {CENARIOS.map((c) => {
-                        const p = h.cenarios[c];
-                        if (!p || (filtro && (p.status !== filtro || c === 'G'))) return <td key={c} className={TD}>—</td>;
-                        const marcada = horas === h.horizonte_horas && cenario === c;
-                        return (
-                          <td key={c} className="p-gutter-xs align-top">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                selecionar({ horas: h.horizonte_horas, cenario: c });
-                                setAberta({ id: p.previsao_id, horas: h.horizonte_horas });
-                              }}
-                              aria-label={`Abrir ${rotuloHoras(h.horizonte_horas)}, cenário ${c}, ${c === 'G' ? 'só faixa' : NOME_STATUS[p.status]}`}
-                              className={`w-full min-h-14 rounded border px-gutter-sm py-gutter-xs text-left flex flex-col gap-gutter-xs hover:bg-light-surface-container focus-visible:outline-2 focus-visible:outline-light-primary ${
-                                marcada ? 'border-light-primary border-2 bg-light-surface-container-low' : 'border-light-surface-variant'
-                              }`}
-                            >
-                              <span className={NUM}>{c === 'G' ? fmtFaixa(p.domicilios.p05, p.domicilios.p95) : fmtInteiro(p.domicilios.p50)}</span>
-                              <span className={`self-start rounded-full px-gutter-sm font-headline text-label-sm ${c === 'G' ? 'bg-light-surface-variant text-light-on-surface' : CLASSE_STATUS[p.status]}`}>
-                                {c === 'G' ? 'Só faixa' : NOME_STATUS[p.status]}
-                              </span>
-                            </button>
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <details className={CLASSE_CARTAO}>
-              <summary className="font-headline text-title-md cursor-pointer">Limites do modelo e confiança por prazo</summary>
-              <ul className="list-disc pl-gutter-xl pt-gutter-sm font-body text-body-md text-light-on-surface-variant">
-                {rodada.horizontes.filter((h) => h.confiabilidade).map((h) => (
-                  <li key={h.horizonte_horas}>
-                    {rotuloHoras(h.horizonte_horas)}: {h.confiabilidade}
-                    {h.cobertura_em_cheia !== null && ` (na cheia, a faixa acertou ${fmtInteiro(h.cobertura_em_cheia * 100)}% das vezes)`}
-                  </li>
-                ))}
-                {rodada.limites.map((l) => <li key={l}>{l}</li>)}
-                {rodada.do_v1.length > 0 && <li>Ainda vêm do MARÉ v1: {rodada.do_v1.join(', ')}.</li>}
-              </ul>
-            </details>
+
+            <Abas abas={MODOS} atual={modo} onMudar={setModo} rotulo="Como ver as previsões" />
+            {modo === 'simples' ? (
+              <>
+                <div className="grid xl:grid-cols-2 gap-gutter-lg">{cartoes(true)}</div>
+                {outros.length > 0 && (
+                  <details>
+                    <summary className="font-headline text-title-md cursor-pointer min-h-11 flex items-center gap-gutter-sm text-light-primary">
+                      <span className="material-symbols-outlined" aria-hidden="true">expand_more</span>Mais prazos (próximas horas e 7 dias)
+                    </summary>
+                    <div className="grid xl:grid-cols-2 gap-gutter-lg pt-gutter-sm">{outros}</div>
+                  </details>
+                )}
+              </>
+            ) : (
+              <>
+                <div className="max-w-xs">
+                  <Campo rotulo="Mostrar">
+                    <select value={filtro} onChange={(e) => setFiltro(e.target.value as StatusPrevisao | '')} className={CAMPO}>
+                      <option value="">Todas</option>
+                      {STATUS.map((s) => <option key={s} value={s}>{NOME_STATUS[s]}</option>)}
+                    </select>
+                  </Campo>
+                </div>
+                <TabelaTecnica rodada={rodada} filtro={filtro} onAbrir={abrir} />
+              </>
+            )}
           </>
         )}
       </Carga>

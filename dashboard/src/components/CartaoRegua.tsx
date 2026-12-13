@@ -13,7 +13,7 @@ export function CartaoRegua({ regua, variacao24h, referencia }: Props) {
       </div>
       <div className="flex items-baseline gap-gutter-sm">
         <span className="font-mono text-display-lg-mobile text-light-on-surface tabular-nums">{fmtMetros(regua.valor_m)}</span>
-        <span className="font-mono text-mono-md text-light-on-surface-variant tabular-nums">{regua.medido_em ? fmtHora(regua.medido_em) : 'horário não registrado'}</span>
+        <span className="font-body text-body-md text-light-on-surface-variant tabular-nums">{regua.medido_em ? fmtHora(regua.medido_em) : 'horário da medição não informado pela fonte'}</span>
       </div>
       <span className="font-body text-label-sm text-light-on-surface-variant">
         {regua.origem === 'leitura'
