@@ -432,6 +432,10 @@ def gravar(db, plano: dict, iniciada_em: datetime | None = None) -> dict:
 def importar(pasta: Path = SAIDA_PADRAO, dry_run: bool = False, iniciada_em: datetime | None = None) -> dict | None:
     """Lê, resume e (sem dry_run) grava numa transação. Devolve os contadores (None no dry_run)."""
     plano = montar(ler_saida(pasta))
+    if plano["versao"].startswith(PREFIXO_V2):
+        from scripts.importar_v2 import conferir_completa
+
+        conferir_completa(plano)
     imprimir_resumo(plano)
     if dry_run:
         print("\n--dry-run: nada foi gravado.")

@@ -155,6 +155,15 @@ def test_painel_separa_historico_de_operacao(api, como):
     assert d["operacao"]["regua"] == "eclusa" and d["operacao"]["ativo"]
 
 
+def test_retroativa_sai_separada_da_operacao(api, como, monkeypatch):
+    """Vale também no servidor publicado, que não roda o modelo: o resultado já vem gravado."""
+    monkeypatch.delenv("MODO_DEMO")
+    monkeypatch.setattr(tarefas, "ligado", lambda: False)
+    d = aprendizado.painel()
+    assert d["retroativa"]["origem"] == "retroativa" and {p["id"] for p in d["retroativa"]["periodos"]} == {"tudo", "2024", "2026"}
+    assert "retroativa" not in d["operacao"] and all(p["ativo"]["erro_cm"] for p in d["retroativa"]["periodos"][0]["prazos"])
+
+
 @pytest.fixture
 def falso_v2(tmp_path, monkeypatch):
     """Um aprender.py de mentira: a troca de verdade é testada em ML/v2/testes."""
@@ -203,3 +212,96 @@ def test_novidades_mudam_com_evento_novo(api, como):
     api.put("/configuracoes/atualizacao_s", json={"valor": 30}, headers=como("admin"))
     depois = api.get("/central/novidades", headers=como("consulta")).json()
     assert depois["evento_id"] > antes["evento_id"] and depois["execucao_id"] == antes["execucao_id"] == 1
+
+
+# ---- Treino pela central
+
+
+@pytest.fixture
+def treino(monkeypatch, tmp_path):
+    """Um treino de mentira que escreve as etapas como o aprender.py e espera um sinal para terminar."""
+    solta = tmp_path / "solta"
+    codigo = ("import time, pathlib, sys\nprint('ETAPA 1/5 Buscando medições', flush=True)\nprint('ETAPA 3/5 Treinando em cortes do passado', flush=True)\n"
+              f"while not pathlib.Path({str(solta)!r}).exists(): time.sleep(.02)\nprint('RESULTADO Não promova: errou mais em 2024.')")
+    monkeypatch.setattr(tarefas, "falta_para_treinar", lambda: None)
+    monkeypatch.setattr(tarefas, "passos", lambda tipo: [_passo(codigo, tmp_path)])
+    return solta
+
+
+def _ate(api, como, condicao, limite=10):
+    ate = time.monotonic() + limite
+    while time.monotonic() < ate:
+        t = api.get("/tarefas/atual", headers=como("consulta")).json()["tarefa"]
+        if condicao(t):
+            return t
+        time.sleep(0.03)
+    raise AssertionError(t)
+
+
+def test_treino_mostra_etapas_e_dois_cliques_nao_treinam_duas_vezes(api, como, banco, treino):
+    assert _pedir(api, como, tipo="candidato").status_code == 202
+    assert _pedir(api, como, tipo="candidato").status_code == 409
+    t = _ate(api, como, lambda t: t["passo"] == 3)
+    assert t["passos"] == 5 and t["descricao"] == "Treinando em cortes do passado"
+    treino.touch()
+    t = _fim(api, como)
+    assert t["situacao"] == "concluida" and t["mensagem"] == "Não promova: errou mais em 2024."
+    with banco() as db:
+        assert db.query(TarefaModelo).count() == 1
+    eventos = {e["acao"]: e for e in api.get("/auditoria?entidade=aprendizado", headers=como("consulta")).json()}
+    assert eventos["tarefa_pedida"]["agente_nome"] == t["pedida_por"] and eventos["tarefa_concluida"]["detalhes"]["motivo"] == t["mensagem"]
+
+
+def test_cancelar_para_o_processo_e_solta_a_trava(api, como, treino):
+    t = _pedir(api, como, tipo="candidato").json()
+    _ate(api, como, lambda t: t["passo"] == 3)
+    processo = tarefas._em_curso[t["id"]].processo
+    assert api.post(f"/tarefas/{t['id']}/cancelar", headers=como("publicacao")).status_code == 403
+    assert api.post(f"/tarefas/{t['id']}/cancelar", headers=como("admin")).status_code == 202
+    fim = _fim(api, como)
+    assert fim["situacao"] == "cancelada" and "O modelo ativo não mudou" in fim["mensagem"] and processo.poll() is not None
+    assert api.post(f"/tarefas/{t['id']}/cancelar", headers=como("admin")).status_code == 409
+    eventos = {e["acao"] for e in api.get("/auditoria?entidade=aprendizado", headers=como("consulta")).json()}
+    assert {"tarefa_cancelar", "tarefa_cancelada"} <= eventos
+    treino.touch()
+    assert _pedir(api, como, tipo="candidato").status_code == 202
+    _fim(api, como)
+
+
+def test_rodada_nao_pode_ser_cancelada(api, como, treino):
+    t = _pedir(api, como).json()
+    assert api.post(f"/tarefas/{t['id']}/cancelar", headers=como("admin")).status_code == 409
+    assert api.post("/tarefas/999/cancelar", headers=como("admin")).status_code == 404
+    treino.touch()
+    assert _fim(api, como)["situacao"] == "concluida"
+
+
+def test_sem_dados_o_treino_explica_e_nao_roda(api, como, banco, monkeypatch):
+    monkeypatch.setattr(motor, "motivo_indisponivel", lambda: None)
+    monkeypatch.setattr(tarefas, "falta_para_treinar", lambda: "Faltam as medições da régua Porto em 2024.")
+    r = _pedir(api, como, tipo="candidato")
+    assert r.status_code == 409 and "régua Porto em 2024" in r.json()["detail"]
+    assert api.get("/capacidades", headers=como("consulta")).json()["treino"] == {"disponivel": False, "motivo": "Faltam as medições da régua Porto em 2024."}
+    with banco() as db:
+        assert db.query(TarefaModelo).count() == 0
+
+
+def test_o_que_falta_vem_do_v2(falso_v2):
+    (falso_v2 / "src/dados_treino.py").write_text("print('Falta X.', end='')")
+    assert tarefas.falta_para_treinar() == "Falta X."
+    (falso_v2 / "src/dados_treino.py").write_text("")
+    assert tarefas.falta_para_treinar() is None
+    (falso_v2 / "src/dados_treino.py").write_text("raise SystemExit('quebrou')")
+    assert "quebrou" in tarefas.falta_para_treinar()
+
+
+def test_estimativa_vem_da_ultima_que_terminou(api, como, banco):
+    de = lambda: api.get("/tarefas/atual", headers=como("consulta")).json()["estimativas_s"]["candidato"]  # noqa: E731
+    assert de() == tarefas.ESTIMATIVA_S["candidato"]
+    inicio = datetime.now(timezone.utc) - timedelta(hours=1)
+    with banco() as db:
+        for situacao, minutos in (("concluida", 7), ("cancelada", 1)):
+            db.add(TarefaModelo(tipo="candidato", situacao=situacao, passos=5, descricao="x", pedida_por="x", iniciada_em=inicio,
+                                atualizada_em=inicio, finalizada_em=inicio + timedelta(minutes=minutos)))
+        db.commit()
+    assert de() == 7 * 60

@@ -1,3 +1,4 @@
+import { Glossario } from '../components/Ajuda';
 import { AvisoDique } from '../components/AvisoDique';
 import { CLASSE_CARTAO } from '../components/Cartao';
 import { CartaoFaixa } from '../components/CartaoFaixa';
@@ -10,6 +11,7 @@ import { FilaValidacao } from '../components/FilaValidacao';
 import { FiltroPrevisao } from '../components/FiltroPrevisao';
 import { GraficoNivel } from '../components/GraficoNivel';
 import { Mapa } from '../components/Mapa';
+import { PrecisaDeVoce } from '../components/PrecisaDeVoce';
 import { TabelaBairros } from '../components/TabelaBairros';
 import { TabelaTempo } from '../components/TabelaTempo';
 import { Cabecalho, Carga, Recado, Selo } from '../components/ui';
@@ -21,6 +23,7 @@ import { situacaoDoAviso } from '../lib/avisos';
 import { EXPLICACAO_CENARIO, rotuloCenario, rotuloHoras } from '../lib/cenarios';
 import { fmtDataHora, fmtInteiro } from '../lib/formato';
 import { rodadaDoResumo } from '../lib/resumo';
+import { semJargao } from '../lib/situacao';
 import { CLASSE_ACAO, CLASSE_STATUS, NOME_ACAO, NOME_STATUS } from '../lib/risco';
 import { getAlertasTempo, getAreasPrevisao, getHistoricoRegua, getPrevisaoTempo, type Aviso, type PainelResumo } from '../services/api';
 import { getVariacoes } from '../services/monitoramento';
@@ -52,9 +55,8 @@ export function VisaoGeral({ resumo, avisos, operacoes, rodadaAntigaH }: Props) 
 
   return (
     <>
-      <Cabecalho titulo="Visão geral operacional" texto="Nível medido e previsto, com o impacto em cada cenário dos diques.">
-        {carga.dados && <FiltroPrevisao rodadas={carga.dados.rodadas} rodada={rodada} />}
-      </Cabecalho>
+      <Cabecalho titulo="Visão geral" texto="O que pede uma ação sua vem primeiro. Depois, o nível do canal e o impacto em cada cenário dos diques." />
+      <PrecisaDeVoce pendentes={resumo.pendentes} operacoes={operacoes} avisos={avisos} />
 
       {antiga && <Recado tom="atencao">Você está vendo uma rodada anterior, de {fmtDataHora(rodada.execucao.iniciada_em)}. Fila, bairros e tempo severo abaixo são da mais recente.</Recado>}
       {!antiga && idade > rodadaAntigaH && (
@@ -62,6 +64,13 @@ export function VisaoGeral({ resumo, avisos, operacoes, rodadaAntigaH }: Props) 
       )}
       <AvisoDique aviso={resumo.aviso_dique} />
 
+      <div className="flex flex-wrap items-end justify-between gap-gutter-md pt-gutter-md">
+        <span className="flex flex-wrap items-center gap-gutter-sm">
+          <h2 className="font-headline text-headline-md text-light-on-surface">Previsão do canal</h2>
+          <Glossario />
+        </span>
+        {carga.dados && <div className="flex flex-wrap items-center gap-gutter-sm"><FiltroPrevisao rodadas={carga.dados.rodadas} rodada={rodada} /></div>}
+      </div>
       <Carga carga={carga} altura="h-96">
         {rodada && horizonte && (
           <>
@@ -74,7 +83,7 @@ export function VisaoGeral({ resumo, avisos, operacoes, rodadaAntigaH }: Props) 
 
             {horizonte.confiabilidade && (
               <Recado tom={horizonte.horizonte_horas >= 72 ? 'atencao' : 'info'}>
-                Confiança em {rotuloHoras(horizonte.horizonte_horas)}: {horizonte.confiabilidade}.
+                Confiança em {rotuloHoras(horizonte.horizonte_horas)}: {semJargao(horizonte.confiabilidade)}.
                 {horizonte.cobertura_em_cheia !== null && ` Em cheias, o nível ficou dentro da faixa em ${fmtInteiro(horizonte.cobertura_em_cheia * 100)}% dos testes.`}
               </Recado>
             )}

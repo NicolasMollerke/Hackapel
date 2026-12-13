@@ -38,7 +38,7 @@ export function CartaoSaturacao({ saturacao }: Props) {
                 className="p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col"
               >
                 <span className="font-headline text-label-sm text-light-on-surface-variant">{rotulo}</span>
-                <span className="font-mono text-title-md text-light-on-surface tabular-nums">{fmtInteiro(valor)} mm</span>
+                <span className="font-headline text-title-md text-light-on-surface tabular-nums">{fmtInteiro(valor)} mm</span>
               </div>
             ))}
           </div>

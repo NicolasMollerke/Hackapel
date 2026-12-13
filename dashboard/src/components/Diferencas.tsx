@@ -40,7 +40,7 @@ export function TabelaDiferencas({ d, antes, depois }: { d: Diferencas; antes: s
             </tr>
           </thead>
           <tbody className="divide-y divide-light-surface-variant">
-            <Linha rotulo="Domicílios atingidos" d={d.domicilios} />
+            <Linha rotulo="Casas em risco" d={d.domicilios} />
             <Linha rotulo="Área alagada" d={d.area_km2} unidade=" km²" />
             {d.microrregioes.slice(0, 5).map((m) => (
               <Linha key={m.codigo} rotulo={m.nome} d={m} />

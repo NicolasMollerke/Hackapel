@@ -7,3 +7,5 @@ checkpoints/
 *.lock
 __pycache__/
 .ipynb_checkpoints/
+# candidatos treinados pelo botão ficam só neste computador; ao promover um, versione com `git add -f`
+modelos/versoes/*.joblib

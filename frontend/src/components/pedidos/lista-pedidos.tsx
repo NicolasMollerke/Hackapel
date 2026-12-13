@@ -46,7 +46,7 @@ export function ListaPedidos({ pedidos, onTentar }: { pedidos: Pedido[]; onTenta
                 onPress={onTentar}
                 accessibilityRole="button"
                 accessibilityLabel="Tentar enviar agora"
-                className="min-h-12 items-center justify-center rounded border-2 border-light-outline px-gutter-md active:bg-light-surface-container-low">
+                className="min-h-[56px] items-center justify-center rounded border-2 border-light-outline px-gutter-md active:bg-light-surface-container-low">
                 <ThemedText variant="titleSmall" tone="primary">
                   Tentar agora
                 </ThemedText>

@@ -15,6 +15,12 @@ def leitura(nivel=2.4, fonte="Defesa Civil", referencia="eclusa"):
     return rodar_mare.Leitura(nivel, fonte, referencia, MEDIDO)
 
 
+def _etapas(monkeypatch, rodar):
+    """Troca os processos do modelo por `rodar(cmd, cwd)`, sem conferir o ambiente."""
+    monkeypatch.setattr(rodar_mare, "conferir_ambiente_v2", lambda python: None)
+    monkeypatch.setattr(rodar_mare, "_rodar_etapa", lambda cmd: (rodar(cmd, rodar_mare.PASTA_V2).returncode, ""))
+
+
 def test_padrao_e_v2_na_regua_do_porto():
     a = rodar_mare.parse_args(["--regua", "2.35"])
     assert a.modelo == "v2" and a.referencia == "porto"
@@ -30,7 +36,7 @@ def test_comandos_v2_levam_nivel_regua_e_fonte():
 def test_v2_roda_os_dois_passos_e_importa_a_saida_do_v2(monkeypatch):
     chamados, importados = [], []
     monkeypatch.setattr(rodar_mare, "PASTAS_CACHE", [])
-    monkeypatch.setattr(rodar_mare.subprocess, "run",
+    _etapas(monkeypatch,
                         lambda cmd, cwd: chamados.append((cmd[1], cwd)) or subprocess.CompletedProcess(cmd, 0))
     monkeypatch.setattr(importar_motor, "importar", lambda pasta, dry_run, iniciada_em: importados.append((pasta, dry_run)))
     assert rodar_mare.main(["--regua", "2.0", "--dry-run"]) == 0
@@ -41,7 +47,7 @@ def test_v2_roda_os_dois_passos_e_importa_a_saida_do_v2(monkeypatch):
 def test_v2_falhando_nao_importa(monkeypatch):
     importados = []
     monkeypatch.setattr(rodar_mare, "PASTAS_CACHE", [])
-    monkeypatch.setattr(rodar_mare.subprocess, "run", lambda cmd, cwd: subprocess.CompletedProcess(cmd, 2))
+    _etapas(monkeypatch, lambda cmd, cwd: subprocess.CompletedProcess(cmd, 2))
     monkeypatch.setattr(importar_motor, "importar", lambda *a, **k: importados.append(a))
     assert rodar_mare.main(["--regua", "2.0", "--dry-run"]) == 1
     assert importados == []
@@ -73,7 +79,7 @@ def test_comandos_v2_sem_regua_usam_a_telemetria():
 def test_telemetria_roda_o_v2_sem_nivel_e_importa(monkeypatch):
     chamados, importados = [], []
     monkeypatch.setattr(rodar_mare, "PASTAS_CACHE", [])
-    monkeypatch.setattr(rodar_mare.subprocess, "run",
+    _etapas(monkeypatch,
                         lambda cmd, cwd: chamados.append(cmd[1:]) or subprocess.CompletedProcess(cmd, 0))
     monkeypatch.setattr(importar_motor, "importar", lambda pasta, dry_run, iniciada_em: importados.append(pasta))
     monkeypatch.setattr(rodar_mare, "regua_mais_recente", lambda ref=None: pytest.fail("não devia ler o banco"))
@@ -91,7 +97,7 @@ def test_telemetria_falhando_usa_a_leitura_do_banco(monkeypatch):
         return subprocess.CompletedProcess(cmd, 10 if sem_nivel else 0)  # 10 = aquisição
 
     monkeypatch.setattr(rodar_mare, "PASTAS_CACHE", [])
-    monkeypatch.setattr(rodar_mare.subprocess, "run", run)
+    _etapas(monkeypatch, run)
     monkeypatch.setattr(rodar_mare, "regua_mais_recente", lambda ref=None: leitura())
     monkeypatch.setattr(importar_motor, "importar", lambda *a, **k: None)
     assert rodar_mare.main(["--telemetria", "--dry-run"]) == 0
@@ -102,7 +108,7 @@ def test_telemetria_falhando_usa_a_leitura_do_banco(monkeypatch):
 
 def test_telemetria_sem_banco_para_com_erro(monkeypatch):
     monkeypatch.setattr(rodar_mare, "PASTAS_CACHE", [])
-    monkeypatch.setattr(rodar_mare.subprocess, "run", lambda cmd, cwd: subprocess.CompletedProcess(cmd, 10))
+    _etapas(monkeypatch, lambda cmd, cwd: subprocess.CompletedProcess(cmd, 10))
     monkeypatch.setattr(rodar_mare, "regua_mais_recente", lambda ref=None: None)
     assert rodar_mare.main(["--telemetria", "--dry-run"]) == 1
 
@@ -119,7 +125,7 @@ def test_so_falha_de_aquisicao_troca_a_regua(monkeypatch, etapa, codigos):
     """Se a exportação (ou o clima, ou o modelo) falha, não roda de novo com outra régua."""
     chamados, registrados = [], []
     monkeypatch.setattr(rodar_mare, "PASTAS_CACHE", [])
-    monkeypatch.setattr(rodar_mare.subprocess, "run", lambda cmd, cwd: chamados.append(cmd[1]) or
+    _etapas(monkeypatch, lambda cmd, cwd: chamados.append(cmd[1]) or
                         subprocess.CompletedProcess(cmd, codigos[cmd[1] == "src/exportar_app.py"]))
     monkeypatch.setattr(rodar_mare, "regua_mais_recente", lambda ref=None: pytest.fail("não devia ler o banco"))
     monkeypatch.setattr(rodar_mare, "registrar_erro", lambda *a: registrados.append(a))
@@ -172,3 +178,50 @@ def test_segunda_rodada_sai_sem_rodar(monkeypatch, tmp_path):
         assert livre
         assert rodar_mare.main(["--telemetria"]) == rodar_mare.OCUPADO
     assert rodar_mare.main(["--telemetria"]) == 0
+
+
+def test_python_sem_os_pacotes_do_modelo_diz_o_motivo(monkeypatch):
+    """Falha de 12/12 às 22:50: ficava gravado só "prever.py saiu com código 1"."""
+    registrados = []
+    monkeypatch.setattr(rodar_mare, "PASTAS_CACHE", [])
+    monkeypatch.setattr(rodar_mare, "PACOTES_V2", ("json", "pacote_que_nao_existe"))
+    monkeypatch.setattr(rodar_mare, "_rodar_etapa", lambda cmd: pytest.fail("não devia rodar o modelo"))
+    monkeypatch.setattr(rodar_mare, "registrar_erro", lambda *a: registrados.append(a))
+    assert rodar_mare.main(["--telemetria"]) == 1
+    _, _, etapa, mensagem, *_ = registrados[0]
+    assert etapa == "ambiente" and "pacote_que_nao_existe" in mensagem and "ML/v2/.venv" in mensagem
+
+
+def test_saida_inesperada_guarda_a_ultima_linha_de_erro(tmp_path, monkeypatch):
+    import sys
+
+    monkeypatch.setattr(rodar_mare, "PASTA_V2", tmp_path)
+    assert rodar_mare._rodar_etapa([sys.executable, "-c", "import sys; sys.exit('sem memória')"]) == (1, "sem memória")
+
+
+def _plano_completo():
+    from scripts import preparar_demo
+
+    return importar_motor.montar(importar_motor.ler_saida(preparar_demo.SAIDA_V2))
+
+
+def test_rodada_do_v2_tem_9_prazos_7_cenarios_e_regua(rodada_salva):
+    from scripts.importar_v2 import conferir_completa
+
+    plano = _plano_completo()
+    conferir_completa(plano)
+    assert len(plano["previsoes"]) == 63 and plano["execucao"]["referencia"] == "eclusa"
+
+
+@pytest.mark.parametrize("estragar, trecho", [
+    (lambda p: p["previsoes"].pop(), "faltam 1 das 63"),
+    (lambda p: p["previsoes"][0].update(referencia=None), "régua"),
+    (lambda p: p["execucao"].update(referencia=None), "régua"),
+])
+def test_rodada_incompleta_do_v2_nao_entra(rodada_salva, estragar, trecho):
+    from scripts.importar_v2 import conferir_completa
+
+    plano = _plano_completo()
+    estragar(plano)
+    with pytest.raises(importar_motor.ErroImportacao, match=trecho):
+        conferir_completa(plano)

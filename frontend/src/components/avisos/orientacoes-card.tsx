@@ -20,7 +20,7 @@ export function OrientacoesCard({ orientacoes, origem }: OrientacoesCardProps) {
         Orientações do aviso: {origem}
       </ThemedText>
       {orientacoes.map((item) => (
-        <View key={item} className="min-h-12 flex-row items-start gap-gutter-sm">
+        <View key={item} className="min-h-[48px] flex-row items-start gap-gutter-sm">
           <Icon name="check-circle" className="text-headline-md text-light-primary" />
           <ThemedText variant="bodyLarge" className="flex-1">
             {item}

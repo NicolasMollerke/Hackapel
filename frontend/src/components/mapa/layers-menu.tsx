@@ -38,7 +38,7 @@ export function LayersMenu({
               onPress={onAlternar}
               accessibilityRole="button"
               accessibilityLabel="Fechar camadas"
-              className="h-12 w-12 items-center justify-center rounded active:bg-light-surface-container-low">
+              className="h-[56px] w-[56px] items-center justify-center rounded active:bg-light-surface-container-low">
               <Icon name="close" className="text-title-lg text-light-on-surface" />
             </Pressable>
           </View>
@@ -48,7 +48,7 @@ export function LayersMenu({
             accessibilityRole="checkbox"
             accessibilityLabel="Previsão atual"
             accessibilityState={{ checked: mostrarPrevisao }}
-            className="min-h-12 flex-row items-center justify-between gap-gutter-sm rounded active:bg-light-surface-container-low">
+            className="min-h-[56px] flex-row items-center justify-between gap-gutter-sm rounded active:bg-light-surface-container-low">
             <ThemedText>Previsão atual</ThemedText>
             <Icon
               name={mostrarPrevisao ? 'check-box' : 'check-box-outline-blank'}
@@ -63,7 +63,7 @@ export function LayersMenu({
               accessibilityRole="checkbox"
               accessibilityLabel={`${nome}, em breve`}
               accessibilityState={{ checked: false, disabled: true }}
-              className="min-h-12 flex-row items-center justify-between gap-gutter-sm opacity-50">
+              className="min-h-[56px] flex-row items-center justify-between gap-gutter-sm opacity-50">
               <View className="flex-1">
                 <ThemedText>{nome}</ThemedText>
                 <ThemedText variant="labelSmall" tone="muted">
@@ -81,7 +81,7 @@ export function LayersMenu({
         accessibilityRole="button"
         accessibilityLabel="Camadas do mapa"
         accessibilityState={{ expanded: aberto }}
-        className="min-h-12 flex-row items-center gap-gutter-xs rounded border-2 border-light-outline bg-light-surface-container-lowest px-gutter-md py-gutter-sm active:bg-light-surface-container-low">
+        className="min-h-[56px] flex-row items-center gap-gutter-xs rounded border-2 border-light-outline bg-light-surface-container-lowest px-gutter-md py-gutter-sm active:bg-light-surface-container-low">
         <Icon name="layers" className="text-title-lg text-light-primary" />
         <ThemedText variant="label" tone="primary">
           Camadas

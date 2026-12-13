@@ -27,7 +27,7 @@ export const EXPLICACAO_CENARIO: Record<CodigoCenario, string> = {
 export const NOME_REFERENCIA: Record<Referencia, string> = { porto: 'Porto', eclusa: 'Eclusa', laranjal: 'Laranjal' };
 
 export function rotuloHoras(h: number): string {
-  if (h === 0) return 'Na leitura';
+  if (h === 0) return 'Agora';
   if (h < 24 || h % 24 !== 0) return `+${h} h`;
   return `+${h} h (${h / 24} ${h === 24 ? 'dia' : 'dias'})`;
 }

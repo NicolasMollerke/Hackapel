@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 
+import { Glossario } from '../components/Ajuda';
 import { CLASSE_CARTAO } from '../components/Cartao';
 import { Cabecalho, Campo, Carga, Recado, Selo, Vazio } from '../components/ui';
 import { useCarregar } from '../hooks/useCarregar';
@@ -59,7 +60,9 @@ export function Diques() {
 
   return (
     <>
-      <Cabecalho titulo="Diques e bombas" texto="O sistema nunca deduz uma falha: vale só o que alguém viu e informou, com fonte e horário. Informação vencida volta a desconhecida." />
+      <Cabecalho titulo="Diques e bombas" texto="O sistema nunca deduz uma falha: vale só o que alguém viu e informou, com fonte e horário. Informação vencida volta a desconhecida.">
+        <Glossario />
+      </Cabecalho>
       <Carga carga={carga}>
         {v && (
           <div className="grid lg:grid-cols-12 gap-gutter-lg items-start">

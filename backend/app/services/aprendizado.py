@@ -1,7 +1,8 @@
 """Leitura do aprendizado do MARÉ v2. As contas são do aprender.py (resultados/aprendizado.json); aqui só se lê.
 
-Validação histórica (testes com eventos que o modelo não viu) e operação (previsões gravadas antes do evento e
-medidas depois) são coisas diferentes e saem separadas.
+Validação retroativa (o que o modelo teria previsto, refeito depois), validação histórica (testes do desenvolvimento) e
+operação (previsões gravadas antes do evento e medidas depois) são coisas diferentes e saem separadas. A retroativa vem
+de um arquivo versionado: aparece também no servidor publicado, onde o modelo não roda.
 """
 
 import csv
@@ -92,7 +93,7 @@ def painel() -> dict:
     for m in ((op or {}).get("modelos") or {}).values():
         if m:
             m["treinado_ate"] = _hora(m["treinado_ate"])
-    return {"operacao": op, "historico": historico(),
+    return {"operacao": op, "retroativa": _json("resultados/retroativa.json"), "historico": historico(),
             "confianca": (_json("config/horizontes.json") or {}).get("horizontes", {}), **registros()}
 
 

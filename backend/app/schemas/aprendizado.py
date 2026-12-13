@@ -28,6 +28,7 @@ class TarefaSaida(BaseModel):
 class EstadoTarefas(BaseModel):
     ligado: bool
     tarefa: TarefaSaida | None
+    estimativas_s: dict[str, int] = {}
 
 
 class TrocaEntrada(BaseModel):

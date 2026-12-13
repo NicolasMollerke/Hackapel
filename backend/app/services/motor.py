@@ -41,6 +41,22 @@ def python_v2() -> str:
 
 
 @lru_cache(1)
+def motivo_indisponivel() -> str | None:
+    """Por que este servidor não calcula, ou None. Só confere arquivos e pacotes: não roda conta nenhuma."""
+    faltam = [n for n in ("src/impacto_painel.py", "modelos/terreno_v2.npz", "modelos/calibracao_mancha.json")
+              if not (PASTA_V2 / n).exists()]
+    if faltam:
+        return "os arquivos do modelo não estão neste servidor"
+    codigo = ("import importlib.util as u, sys; "
+              "sys.exit(any(u.find_spec(m) is None for m in ('numpy', 'pandas', 'geopandas', 'rasterio', 'scipy')))")
+    try:
+        r = subprocess.run([python_v2(), "-c", codigo], capture_output=True, timeout=20)
+    except (OSError, subprocess.TimeoutExpired):
+        return "o Python do modelo não abriu neste servidor"
+    return "os pacotes do modelo não estão instalados neste servidor" if r.returncode else None
+
+
+@lru_cache(1)
 def versao_dos_arquivos() -> str:
     """Muda quando o terreno, a calibração ou a conta mudam: o cache antigo deixa de valer."""
     h = hashlib.sha256()

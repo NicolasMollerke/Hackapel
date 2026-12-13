@@ -29,7 +29,7 @@ export function TabelaAvisos({ titulo, avisos, encerrando, onEncerrar, podeEncer
     <article className={`${CLASSE_CARTAO} flex flex-col gap-gutter-md`}>
       <header className="flex items-center justify-between gap-gutter-sm">
         <h2 className="font-headline text-title-lg text-light-on-surface">{titulo}</h2>
-        <span className="font-mono text-label-sm text-light-on-surface-variant tabular-nums">
+        <span className="font-body text-label-sm text-light-on-surface-variant tabular-nums">
           {emVigor} {emVigor === 1 ? 'ativo' : 'ativos'} no aplicativo
         </span>
       </header>
@@ -55,7 +55,7 @@ export function TabelaAvisos({ titulo, avisos, encerrando, onEncerrar, podeEncer
                 const situacao = situacaoDoAviso(a);
                 return (
                   <tr key={a.id}>
-                    <td className="py-gutter-md pr-gutter-md font-mono text-mono-md text-light-on-surface tabular-nums whitespace-nowrap">
+                    <td className="py-gutter-md pr-gutter-md font-body text-body-md text-light-on-surface tabular-nums whitespace-nowrap">
                       {fmtDataHora(a.publicado_em)}
                     </td>
                     <td className="py-gutter-md px-gutter-md">
@@ -78,7 +78,7 @@ export function TabelaAvisos({ titulo, avisos, encerrando, onEncerrar, podeEncer
                         </span>
                       )}
                     </td>
-                    <td className="py-gutter-md px-gutter-md font-mono text-label-sm text-light-on-surface-variant tabular-nums whitespace-nowrap">
+                    <td className="py-gutter-md px-gutter-md font-body text-label-sm text-light-on-surface-variant tabular-nums whitespace-nowrap">
                       {a.expira_em ? `até ${fmtDataHora(a.expira_em)}` : 'sem prazo'}
                     </td>
                     <td className={`py-gutter-md px-gutter-md font-headline text-label-md ${SITUACAO[situacao].classe}`}>{SITUACAO[situacao].rotulo}</td>

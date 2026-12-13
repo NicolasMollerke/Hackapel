@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 
+import { Glossario } from '../components/Ajuda';
 import { CLASSE_CARTAO } from '../components/Cartao';
 import { GraficoNivel } from '../components/GraficoNivel';
 import { Cabecalho, Campo, Carga, Recado, Selo } from '../components/ui';
@@ -81,6 +82,7 @@ export function Regua() {
   return (
     <>
       <Cabecalho titulo="Régua do canal" texto="Cada régua tem seu próprio zero. Níveis de réguas diferentes não se comparam, por isso a tela mostra uma por vez.">
+        <Glossario />
         <Campo rotulo="Régua">
           <select value={referencia} onChange={(e) => setReferencia(e.target.value as Referencia)} className={CAMPO}>
             {REFERENCIAS.map((r) => <option key={r} value={r}>{NOME_REFERENCIA[r]}</option>)}
@@ -99,13 +101,13 @@ export function Regua() {
         <section className="grid sm:grid-cols-3 xl:grid-cols-6 gap-gutter-md">
           <div className={`${CLASSE_CARTAO} sm:col-span-3 xl:col-span-1`}>
             <span className="font-headline text-label-md text-light-on-surface-variant">Última medição</span>
-            <p className="font-mono text-title-lg">{variacoes?.ultima ? fmtMetros(variacoes.ultima.nivel_m) : 'Nenhuma'}</p>
+            <p className="font-headline text-title-lg">{variacoes?.ultima ? fmtMetros(variacoes.ultima.nivel_m) : 'Nenhuma'}</p>
             <span className="font-body text-label-sm">{fmtDataHora(variacoes?.ultima?.medido_em)}</span>
           </div>
           {variacoes?.variacoes.map((v) => (
             <div key={v.horas} className={CLASSE_CARTAO}>
               <span className="font-headline text-label-md text-light-on-surface-variant">Em {v.horas} h</span>
-              <p className="font-mono text-title-lg">{v.variacao_m === null ? '—' : `${v.variacao_m > 0 ? '+' : v.variacao_m < 0 ? '−' : ''}${fmtNivel(Math.abs(v.variacao_m))} m`}</p>
+              <p className="font-headline text-title-lg">{v.variacao_m === null ? '—' : `${v.variacao_m > 0 ? '+' : v.variacao_m < 0 ? '−' : ''}${fmtNivel(Math.abs(v.variacao_m))} m`}</p>
               <span className="font-body text-label-sm">{v.variacao_m === null ? 'sem medição nesse horário' : v.variacao_m > 0 ? 'subindo' : v.variacao_m < 0 ? 'baixando' : 'estável'}</span>
             </div>
           ))}

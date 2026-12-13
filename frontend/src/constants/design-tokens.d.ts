@@ -49,7 +49,10 @@ export declare const fontSize: Record<
   | 'label-lg'
   | 'label-md'
   | 'label-sm'
-  | 'mono-md',
+  | 'mono-md'
+  | 'acessivel-xl'
+  | 'acessivel-lg'
+  | 'acessivel-md',
   FontSizeToken
 >;
 

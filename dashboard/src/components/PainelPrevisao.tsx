@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 
 import { useCarregar } from '../hooks/useCarregar';
-import { CENARIOS_CALCULAVEIS, EXPLICACAO_CENARIO, NOME_REFERENCIA, rotuloCenario, rotuloHoras } from '../lib/cenarios';
+import { motivoSemAjuste } from '../lib/ajuste';
+import { CENARIOS_CALCULAVEIS, EXPLICACAO_CENARIO, NOME_REFERENCIA, rotuloCenario } from '../lib/cenarios';
 import { BOTAO, CAMPO, NUM } from '../lib/estilos';
 import { fmtDataHora, fmtFaixa, fmtInteiro, fmtMetros, fmtNivel } from '../lib/formato';
 import { CLASSE_STATUS, COR_ACAO, NOME_ACAO, NOME_STATUS } from '../lib/risco';
+import { nomePrazo, semJargao } from '../lib/situacao';
 import { pode, useAgente } from '../lib/sessao';
 import { ErroApi, getAreasPrevisao, getPrevisao, type Acao, type CodigoCenario, type Decisao } from '../services/api';
 import {
+  getCapacidades,
   getDetalhes,
   previaAjuste,
   revisarPrevisao,
@@ -21,7 +24,7 @@ import { Mapa } from './Mapa';
 import { Campo, Carga, Recado, Selo } from './ui';
 
 const ACOES: Acao[] = ['evacuar', 'preparar_saida', 'atencao'];
-const ROTULO_DECISAO: Record<Decisao, string> = { aprovar: 'Aprovar', ajustar: 'Ajustar', rejeitar: 'Rejeitar' };
+const ROTULO_DECISAO: Record<Decisao, string> = { aprovar: 'Aprovar (ainda não publica)', ajustar: 'Ajustar', rejeitar: 'Rejeitar' };
 const decimal = (texto: string) => (texto.trim() === '' ? undefined : Number(texto.replace(',', '.')));
 
 function Dado({ rotulo, children, ajuda }: { rotulo: string; children: ReactNode; ajuda?: string }) {
@@ -54,6 +57,9 @@ export function PainelPrevisao({ previsaoId, horizonte, onFechar, onRevisada }: 
     [previsaoId, versao],
   );
   const [previsao, areas, detalhes] = carga.dados ?? [null, null, null];
+
+  // Sem resposta, o botão continua ativo: a API ainda confere e explica.
+  const { dados: capacidades } = useCarregar(getCapacidades, []);
 
   const [decisao, setDecisao] = useState<Decisao | null>(null);
   const [justificativa, setJustificativa] = useState('');
@@ -127,8 +133,9 @@ export function PainelPrevisao({ previsaoId, horizonte, onFechar, onRevisada }: 
   };
 
   const g = previsao?.cenario === 'G';
+  const semAjuste = previsao ? motivoSemAjuste(previsao, capacidades) : null;
   const saturacao = previsao?.entradas.saturacao_chuva;
-  const titulo = previsao ? `${rotuloHoras(previsao.horizonte_horas)} · ${rotuloCenario(previsao.cenario)}` : 'Previsão';
+  const titulo = previsao ? `${nomePrazo(previsao.horizonte_horas)} · ${rotuloCenario(previsao.cenario)}` : 'Previsão';
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
@@ -162,7 +169,7 @@ export function PainelPrevisao({ previsaoId, horizonte, onFechar, onRevisada }: 
             {previsao && detalhes && (
               <>
                 {previsao.cenario && <p className="font-body text-body-md text-light-on-surface-variant">{EXPLICACAO_CENARIO[previsao.cenario]}</p>}
-                {horizonte.confiabilidade && <Recado tom={previsao.horizonte_horas >= 72 ? 'atencao' : 'info'}>Confiança neste prazo: {horizonte.confiabilidade}.</Recado>}
+                {horizonte.confiabilidade && <Recado tom={previsao.horizonte_horas >= 72 ? 'atencao' : 'info'}>Confiança neste prazo: {semJargao(horizonte.confiabilidade)}.</Recado>}
 
                 {!g && (
                   <div className="flex flex-col gap-gutter-xs">
@@ -179,7 +186,7 @@ export function PainelPrevisao({ previsaoId, horizonte, onFechar, onRevisada }: 
                       <span>
                         {previaAtual
                           ? `Mancha do ajuste, no nível de ${fmtMetros(previaAtual.ajustada.parametros.nivel_mm / 1000)}`
-                          : `Mancha no nível ${previsao.tipo_impacto === 'condicional' ? 'fixado' : 'mediano'} de ${fmtMetros(previsao.nivel_canal_m)}`}
+                          : `Mancha no nível ${previsao.tipo_impacto === 'condicional' ? 'fixado' : 'provável'} de ${fmtMetros(previsao.nivel_canal_m)}`}
                         {!previaAtual && areas?.features.length === 0 ? ': nenhuma área alagada' : ''}
                       </span>
                     </div>
@@ -187,12 +194,12 @@ export function PainelPrevisao({ previsaoId, horizonte, onFechar, onRevisada }: 
                 )}
 
                 <dl className="grid grid-cols-2 md:grid-cols-4 gap-gutter-md">
-                  <Dado rotulo="Nível P05 – P95">
+                  <Dado rotulo="Faixa do nível (P05–P95)">
                     {previsao.nivel_min_m === null ? 'sem faixa (nível fixo)' : `${fmtNivel(previsao.nivel_min_m)} – ${fmtMetros(previsao.nivel_max_m)}`}
                   </Dado>
-                  <Dado rotulo={previsao.tipo_impacto === 'condicional' ? 'Nível fixado' : 'Nível mediano (P50)'}>{fmtMetros(previsao.nivel_canal_m)}</Dado>
-                  <Dado rotulo="Domicílios P05 – P95">{fmtFaixa(previsao.domicilios_p05, previsao.domicilios_p95)}</Dado>
-                  <Dado rotulo={previsao.tipo_impacto === 'condicional' ? 'Domicílios neste nível' : 'Domicílios: mediana / média'}>
+                  <Dado rotulo={previsao.tipo_impacto === 'condicional' ? 'Nível fixado' : 'Nível provável (P50)'}>{fmtMetros(previsao.nivel_canal_m)}</Dado>
+                  <Dado rotulo="Faixa de casas (P05–P95)">{fmtFaixa(previsao.domicilios_p05, previsao.domicilios_p95)}</Dado>
+                  <Dado rotulo={previsao.tipo_impacto === 'condicional' ? 'Casas neste nível' : 'Casas: valor provável / média'}>
                     {g ? 'não se aplica a G' : `${fmtInteiro(previsao.domicilios_atingidos)}${previsao.domicilios_esperado === null ? '' : ` / ${fmtInteiro(previsao.domicilios_esperado)}`}`}
                   </Dado>
                   <Dado rotulo="Chance de passar a cota de atenção">
@@ -262,11 +269,12 @@ export function PainelPrevisao({ previsaoId, horizonte, onFechar, onRevisada }: 
                     <form onSubmit={confirmar} className="flex flex-col gap-gutter-md">
                       <div className="flex flex-wrap gap-gutter-sm">
                         {(['aprovar', 'ajustar', 'rejeitar'] as Decisao[]).map((d) => (
-                          <button key={d} type="button" aria-pressed={decisao === d} onClick={() => { setDecisao(d); setErro(null); }} className={decisao !== d ? BOTAO.secundario : d === 'rejeitar' ? BOTAO.perigo : BOTAO.primario}>
+                          <button key={d} type="button" aria-pressed={decisao === d} disabled={d === 'ajustar' && semAjuste !== null} aria-describedby={d === 'ajustar' && semAjuste ? 'motivo-sem-ajuste' : undefined} onClick={() => { setDecisao(d); setErro(null); }} className={decisao !== d ? BOTAO.secundario : d === 'rejeitar' ? BOTAO.perigo : BOTAO.primario}>
                             {ROTULO_DECISAO[d]}
                           </button>
                         ))}
                       </div>
+                      {semAjuste && <p id="motivo-sem-ajuste" className="font-body text-body-md text-light-on-surface">Ajustar não está disponível. {semAjuste}.</p>}
                       {decisao && (
                         <p className="font-body text-label-md text-light-on-surface-variant">
                           Vale só para esta previsão. {decisao !== 'rejeitar' && 'Nada aparece no app até alguém publicar.'}
@@ -301,7 +309,7 @@ export function PainelPrevisao({ previsaoId, horizonte, onFechar, onRevisada }: 
                             <>
                               <TabelaDiferencas d={previaAtual.diferencas} antes="Original" depois="Ajustada" />
                               <p className="font-body text-label-md text-light-on-surface-variant">
-                                Os dois lados são o impacto em um nível fixo (a original no nível mediano), por isso podem diferir da mediana da rodada.
+                                Os dois lados são o impacto em um nível fixo (a original no nível provável), por isso podem diferir do valor da rodada.
                               </p>
                             </>
                           )}
@@ -314,7 +322,7 @@ export function PainelPrevisao({ previsaoId, horizonte, onFechar, onRevisada }: 
                           </Campo>
                           <p className="font-body text-label-md text-light-on-surface-variant">Fica registrado como decisão de {agente.nome}.</p>
                           <button type="submit" disabled={ocupado || (decisao === 'ajustar' && !previaAtual)} className={`${BOTAO.primario} self-start`}>
-                            Confirmar: {ROTULO_DECISAO[decisao].toLowerCase()}
+                            Confirmar: {decisao}
                           </button>
                         </>
                       )}

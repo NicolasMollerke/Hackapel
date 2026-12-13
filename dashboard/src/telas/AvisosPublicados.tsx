@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { CLASSE_CARTAO } from '../components/Cartao';
 import { AreasDestino } from '../components/avisos/AreasDestino';
 import { PreviaApp } from '../components/avisos/PreviaApp';
+import { Recado } from '../components/ui';
 import { TabelaAvisos } from '../components/avisos/TabelaAvisos';
 import type { Carregamento } from '../hooks/useCarregar';
 import { useCarregar } from '../hooks/useCarregar';
@@ -228,7 +229,7 @@ export function AvisosPublicados({ resumo, avisos }: Props) {
         {regua && (
           <div className="px-gutter-md py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant flex items-center gap-gutter-sm shrink-0">
             <span className="material-symbols-outlined text-title-lg text-light-primary" aria-hidden="true">water</span>
-            <span className="font-mono text-mono-md text-light-on-surface tabular-nums">
+            <span className="font-body text-body-md text-light-on-surface tabular-nums">
               Régua: {fmtNivel(regua)} m{resumo?.regua.medido_em ? ` (${fmtHora(resumo.regua.medido_em)})` : ''}
             </span>
           </div>
@@ -317,7 +318,7 @@ export function AvisosPublicados({ resumo, avisos }: Props) {
             onLimpar={() => setSelecionadas(new Set())}
           />
           {sugeridas.erro && (
-            <p role="alert" className="font-body text-body-md text-light-error">Áreas sugeridas: {sugeridas.erro.message}</p>
+            <Recado tom="erro">Áreas sugeridas: {sugeridas.erro.message}</Recado>
           )}
 
           {/* 3. Mensagem */}
@@ -405,17 +406,17 @@ export function AvisosPublicados({ resumo, avisos }: Props) {
             <dl className="divide-y divide-light-surface-variant">
               <div className="py-gutter-sm flex items-center justify-between gap-gutter-md">
                 <dt className="font-body text-body-md text-light-on-surface-variant">Microrregiões marcadas</dt>
-                <dd className="font-mono text-title-md text-light-on-surface tabular-nums">{selecionadas.size}</dd>
+                <dd className="font-headline text-title-md text-light-on-surface tabular-nums">{selecionadas.size}</dd>
               </div>
               <div className="py-gutter-sm flex items-center justify-between gap-gutter-md">
                 <dt className="font-body text-body-md text-light-on-surface-variant">
-                  Domicílios atingidos na previsão de referência (cidade toda)
+                  Casas em risco na previsão de referência (cidade toda)
                 </dt>
-                <dd className="font-mono text-title-md text-light-on-surface tabular-nums">{fmtInteiro(domicilios)}</dd>
+                <dd className="font-headline text-title-md text-light-on-surface tabular-nums">{fmtInteiro(domicilios)}</dd>
               </div>
               <div className="py-gutter-sm flex items-center justify-between gap-gutter-md">
                 <dt className="font-body text-body-md text-light-on-surface-variant">Previsão de referência</dt>
-                <dd className="font-mono text-label-sm text-light-on-surface-variant tabular-nums text-right">
+                <dd className="font-body text-label-sm text-light-on-surface-variant tabular-nums text-right">
                   {previsao ? `#${previsao.id} · ${rotuloHoras(previsao.horizonte_horas)} · ${previsao.cenario ?? ''}` : 'nenhuma (aviso manual)'}
                 </dd>
               </div>
@@ -425,11 +426,7 @@ export function AvisosPublicados({ resumo, avisos }: Props) {
               </div>
             </dl>
 
-            {erro && (
-              <p role="alert" className="font-body text-body-md text-light-error">
-                {erro}
-              </p>
-            )}
+            {erro && <Recado tom="erro">{erro}</Recado>}
             <label className="flex flex-col gap-gutter-xs">
               <span className={CLASSE_ROTULO}>Justificativa {previsao ? '(opcional)' : '(obrigatória no aviso manual)'}</span>
               <textarea rows={2} value={justificativa} onChange={(e) => setJustificativa(e.target.value)} className={`${CLASSE_CAMPO} font-body text-body-md`} />
@@ -464,7 +461,7 @@ export function AvisosPublicados({ resumo, avisos }: Props) {
       </section>
 
       {avisos.erro ? (
-        <p role="alert" className="font-body text-body-md text-light-error">Avisos publicados: {avisos.erro.message}</p>
+        <Recado tom="erro">Avisos publicados: {avisos.erro.message}</Recado>
       ) : avisos.carregando && !avisos.dados ? (
         <div className={`${CLASSE_CARTAO} h-40 animate-pulse`} aria-label="Carregando avisos" />
       ) : (

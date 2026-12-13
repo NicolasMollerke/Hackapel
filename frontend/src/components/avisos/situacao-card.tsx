@@ -109,7 +109,7 @@ export function SituacaoCard({ situacao, permissao, temPosicao, demonstracao }: 
         onPress={() => router.push('/')}
         accessibilityRole="button"
         accessibilityLabel="Ver minha área no mapa"
-        className="min-h-[52px] flex-row items-center justify-center gap-gutter-sm rounded bg-light-primary px-gutter-xl py-gutter-md active:bg-light-primary-container">
+        className="min-h-[56px] flex-row items-center justify-center gap-gutter-sm rounded bg-light-primary px-gutter-xl py-gutter-md active:bg-light-primary-container">
         <Icon name="map" className="text-headline-md text-light-on-primary" />
         <ThemedText variant="title" tone="onPrimary">
           Ver minha área no mapa

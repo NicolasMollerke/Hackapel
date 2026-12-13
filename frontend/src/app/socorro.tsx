@@ -1,11 +1,13 @@
 import { useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { DepoisDoSocorro } from '@/components/acessivel/depois-do-socorro';
 import { AvisoDemonstracao } from '@/components/pedidos/aviso-demonstracao';
 import { ListaPedidos } from '@/components/pedidos/lista-pedidos';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { useLocalizacao } from '@/hooks/use-localizacao';
+import { useModoAcessivel } from '@/hooks/use-modo-acessivel';
 import { usePedidos } from '@/hooks/use-pedidos';
 import { diaEHora } from '@/lib/formato';
 import { confirmados, pedidoAtivo, SOS, TEXTO_ESTADO, TEXTO_FALHA_ENVIO, type Pedido } from '@/lib/pedidos';
@@ -17,6 +19,8 @@ export default function SocorroScreen() {
   const { permissao, posicao, atualizar } = useLocalizacao();
   const [enviando, setEnviando] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
+  const { ativo: acessivel, menosMovimento } = useModoAcessivel();
+  const [telaCheia, setTelaCheia] = useState(false);
   const ocupado = useRef(false); // dois toques seguidos não leem a posição duas vezes
   const ativo = pedidoAtivo(pedidos);
 
@@ -33,6 +37,7 @@ export default function SocorroScreen() {
       const { guardado } = await socorro(atual ? { lat: atual.latitude, lon: atual.longitude } : {});
       const semPosicao = atual ? '' : 'O pedido foi feito sem a sua localização. ';
       setAviso(`${semPosicao}${guardado ? '' : 'O aparelho não conseguiu guardar o pedido: não feche o app até ele ser enviado.'}` || null);
+      if (acessivel) setTelaCheia(true);
     } finally {
       ocupado.current = false;
       setEnviando(false);
@@ -57,7 +62,9 @@ export default function SocorroScreen() {
         accessibilityState={{ busy: enviando, disabled: enviando }}
         disabled={enviando}
         onPress={pedir}
-        className="my-gutter-lg h-56 w-56 items-center justify-center self-center rounded-full border-2 border-light-outline bg-risk-evacuate px-gutter-md active:scale-95 active:opacity-80">
+        className={`my-gutter-lg items-center justify-center self-center border-2 border-light-outline bg-risk-evacuate px-gutter-md active:opacity-80 ${
+          acessivel ? 'min-h-[160px] w-full rounded-lg py-gutter-xl' : 'min-h-[224px] w-[224px] rounded-full'
+        } ${menosMovimento ? '' : 'active:scale-95'}`}>
         <ThemedText variant="headline" tone="none" className="text-center text-on-risk-evacuate">
           {enviando ? 'REGISTRANDO' : rotulo.toUpperCase()}
         </ThemedText>
@@ -72,6 +79,7 @@ export default function SocorroScreen() {
       {aviso ? <ThemedText accessibilityLiveRegion="assertive">{aviso}</ThemedText> : null}
 
       <ListaPedidos pedidos={pedidos.filter((p) => SOS.includes(p.envio.tipo) && p !== ativo)} onTentar={tentarAgora} />
+      <DepoisDoSocorro p={ativo} aviso={aviso} aberta={telaCheia} onFechar={() => setTelaCheia(false)} />
     </Screen>
   );
 }

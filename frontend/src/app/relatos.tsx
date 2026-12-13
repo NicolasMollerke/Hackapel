@@ -13,7 +13,7 @@ import { usePedidos } from '@/hooks/use-pedidos';
 import type { TipoOcorrencia } from '@/services/api';
 
 const CAMPO =
-  'min-h-[52px] rounded border-2 border-light-outline bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface';
+  'min-h-[56px] rounded border-2 border-light-outline bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface';
 
 export default function RelatosScreen() {
   const { pedidos, criar, tentarAgora } = usePedidos();
@@ -76,7 +76,7 @@ export default function RelatosScreen() {
               onPress={() => setTipo(t)}
               accessibilityRole="radio"
               accessibilityState={{ checked: tipo === t }}
-              className={`min-h-12 flex-row items-center gap-gutter-md rounded border-2 px-gutter-md ${tipo === t ? 'border-light-primary bg-light-surface-container' : 'border-light-outline-variant'}`}>
+              className={`min-h-[56px] flex-row items-center gap-gutter-md rounded border-2 px-gutter-md ${tipo === t ? 'border-light-primary bg-light-surface-container' : 'border-light-outline-variant'}`}>
               <Icon name={tipo === t ? 'radio-button-checked' : 'radio-button-unchecked'} className="text-title-lg text-light-primary" />
               <ThemedText className="flex-1">{NOME_TIPO[t]}</ThemedText>
             </Pressable>
@@ -91,7 +91,7 @@ export default function RelatosScreen() {
           disabled={!posicao}
           accessibilityRole="checkbox"
           accessibilityState={{ checked: comPosicao && !!posicao, disabled: !posicao }}
-          className="min-h-12 flex-row items-center gap-gutter-md">
+          className="min-h-[56px] flex-row items-center gap-gutter-md">
           <Icon name={comPosicao && posicao ? 'check-box' : 'check-box-outline-blank'} className="text-headline-md text-light-primary" />
           <ThemedText className="flex-1">
             {posicao ? 'Incluir minha localização' : permissao === 'negada' ? 'Localização sem permissão: informe o endereço' : 'Procurando sua localização'}
@@ -103,7 +103,7 @@ export default function RelatosScreen() {
           disabled={enviando}
           accessibilityRole="button"
           accessibilityState={{ busy: enviando, disabled: enviando }}
-          className="min-h-[52px] items-center justify-center rounded bg-light-primary px-gutter-xl active:bg-light-primary-container">
+          className="min-h-[56px] items-center justify-center rounded bg-light-primary px-gutter-xl active:bg-light-primary-container">
           <ThemedText variant="title" tone="onPrimary">
             {enviando ? 'Registrando' : 'Enviar para a central de teste'}
           </ThemedText>

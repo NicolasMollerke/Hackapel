@@ -115,11 +115,11 @@ export function GraficoNivel({ leituras, horizontes = [], linhas = [], marcado, 
           {grade.map((v) => (
             <g key={v}>
               <line x1={MARGEM.esq} x2={largura - MARGEM.dir} y1={y(v)} y2={y(v)} stroke="#E0E2EB" />
-              <text x={MARGEM.esq - 8} y={y(v) + 4} textAnchor="end" fill={APOIO} fontSize="11" className="font-mono">{fmtNivel(v)}</text>
+              <text x={MARGEM.esq - 8} y={y(v) + 4} textAnchor="end" fill={APOIO} fontSize="11" className="font-body">{fmtNivel(v)}</text>
             </g>
           ))}
           {marcas.map((t) => (
-            <text key={t} x={x(t)} y={altura - 8} textAnchor="middle" fill={APOIO} fontSize="11" className="font-mono">{dia.format(t)}</text>
+            <text key={t} x={x(t)} y={altura - 8} textAnchor="middle" fill={APOIO} fontSize="11" className="font-body">{dia.format(t)}</text>
           ))}
           {linhas.map((l) => (
             <g key={l.rotulo}>
@@ -150,9 +150,9 @@ export function GraficoNivel({ leituras, horizontes = [], linhas = [], marcado, 
             className="pointer-events-none absolute top-0 rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-sm py-gutter-xs shadow-sm font-body text-label-sm whitespace-nowrap"
             style={x(p.t) > largura / 2 ? { right: largura - x(p.t) + 10 } : { left: x(p.t) + 10 }}
           >
-            <strong className="block font-mono text-mono-md">{fmtMetros(p.v)}</strong>
-            {p.h === undefined ? 'Medido' : `Mediana prevista, ${rotuloHoras(p.h)}`}
-            {p.p05 !== undefined && p.p95 !== undefined && <span className="block">P05–P95: {fmtNivel(p.p05)}–{fmtNivel(p.p95)} m</span>}
+            <strong className="block font-body text-body-md">{fmtMetros(p.v)}</strong>
+            {p.h === undefined ? 'Medido' : `Nível provável, ${rotuloHoras(p.h)}`}
+            {p.p05 !== undefined && p.p95 !== undefined && <span className="block">Faixa: {fmtNivel(p.p05)}–{fmtNivel(p.p95)} m</span>}
             <span className="block text-light-on-surface-variant">{fmtDataHora(new Date(p.t).toISOString())}</span>
           </div>
         )}
@@ -161,8 +161,8 @@ export function GraficoNivel({ leituras, horizontes = [], linhas = [], marcado, 
         <span className="inline-flex items-center gap-gutter-xs"><span className="w-5 border-t-2 border-light-primary" aria-hidden="true" />Medido</span>
         {previstos.length > 1 && (
           <>
-            <span className="inline-flex items-center gap-gutter-xs"><span className="w-5 border-t-2 border-dashed border-light-primary" aria-hidden="true" />Mediana prevista (P50)</span>
-            <span className="inline-flex items-center gap-gutter-xs"><span className="w-5 h-3" style={{ background: FAIXA }} aria-hidden="true" />Faixa de 90% (P05–P95)</span>
+            <span className="inline-flex items-center gap-gutter-xs"><span className="w-5 border-t-2 border-dashed border-light-primary" aria-hidden="true" />Nível provável</span>
+            <span className="inline-flex items-center gap-gutter-xs"><span className="w-5 h-3" style={{ background: FAIXA }} aria-hidden="true" />Faixa (9 em cada 10 vezes)</span>
           </>
         )}
       </div>

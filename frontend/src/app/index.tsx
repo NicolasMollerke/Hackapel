@@ -1,6 +1,9 @@
 import { useRef, useState } from 'react';
 import { View } from 'react-native';
 
+import { BotaoGrande } from '@/components/acessivel/botao-grande';
+import { InicioAcessivel } from '@/components/acessivel/inicio';
+import { InterruptorAcessivel } from '@/components/acessivel/interruptor';
 import { LayersMenu } from '@/components/mapa/layers-menu';
 import { LocateButton } from '@/components/mapa/locate-button';
 import { MapCanvas } from '@/components/mapa/map-canvas';
@@ -13,6 +16,7 @@ import { OfflineBanner } from '@/components/offline-banner';
 import { LoadingCard, MessageCard } from '@/components/status-card';
 import { StatusHeader } from '@/components/status-header';
 import { useLocalizacao } from '@/hooks/use-localizacao';
+import { useModoAcessivel } from '@/hooks/use-modo-acessivel';
 import { usePrevisaoMapa } from '@/hooks/use-previsao-mapa';
 import { diaEHora } from '@/lib/formato';
 import { TEXTO_FALHA, TEXTO_SEM_PUBLICACAO, type Falha } from '@/lib/mapa-publico';
@@ -24,7 +28,15 @@ const MOTIVO_OFFLINE: Record<Falha, string> = {
   geometria: 'Mapa novo incompleto',
 };
 
-export default function MapaScreen() {
+/** Aba inicial: o mapa ou, no modo acessível, a situação em letras grandes (com o mapa em "Ver mais"). */
+export default function InicioScreen() {
+  const { ativo } = useModoAcessivel();
+  const [verMapa, setVerMapa] = useState(false);
+  if (ativo && !verMapa) return <InicioAcessivel onVerMapa={() => setVerMapa(true)} />;
+  return <MapaScreen onVoltar={ativo ? () => setVerMapa(false) : null} />;
+}
+
+function MapaScreen({ onVoltar }: { onVoltar: (() => void) | null }) {
   const { estado, recarregar } = usePrevisaoMapa();
   const { permissao, posicao, atualizar } = useLocalizacao();
   const mapa = useRef<MapCanvasHandle>(null);
@@ -52,6 +64,12 @@ export default function MapaScreen() {
         atualizadoEm={atualizadoEm}
         dadosDe={pronto?.publicacao.emitida_em ? `Previsão emitida ${diaEHora(new Date(pronto.publicacao.emitida_em))}` : null}
       />
+
+      {onVoltar ? (
+        <View className="bg-light-surface-container-lowest p-gutter-md"><BotaoGrande icon="arrow-back" texto="Voltar" onPress={onVoltar} /></View>
+      ) : (
+        <InterruptorAcessivel />
+      )}
 
       {pronto?.offline ? (
         <OfflineBanner

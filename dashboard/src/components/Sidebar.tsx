@@ -101,7 +101,7 @@ export function Sidebar({ atual, contagens, ultimoAviso, aberto, onFechar }: Pro
         {ultimoAviso && (
           <div className="shrink-0 border-t border-light-outline-variant px-gutter-lg py-gutter-md flex flex-col gap-gutter-xs">
             <span className="font-headline text-label-sm text-light-on-surface-variant">Último aviso publicado às</span>
-            <span className="font-mono text-mono-md text-light-on-surface tabular-nums">{fmtHora(ultimoAviso)}</span>
+            <span className="font-body text-body-md text-light-on-surface tabular-nums">{fmtHora(ultimoAviso)}</span>
           </div>
         )}
       </aside>

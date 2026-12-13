@@ -29,11 +29,22 @@ class NaoRevisavel(Exception):
     pass
 
 
+SEM_REFERENCIA = "Previsão de uma rodada antiga, anterior à atualização: rode o modelo de novo"
+SEM_MAPA = "G não tem mapa próprio: escolha A a F"
+
+
+def motivo_sem_ajuste(previsao: Previsao) -> str | None:
+    """Por que ESTA previsão não pode ser recalculada. O servidor sem motor é outro caso (GET /capacidades)."""
+    if not previsao.referencia:
+        return SEM_REFERENCIA
+    return None if previsao.cenario in tuple("ABCDEF") else SEM_MAPA
+
+
 def calcular_ajuste(db: Session, previsao: Previsao, ajuste: AjusteEntrada) -> tuple[dict, dict, dict]:
     """(original, ajustada, diferenças). As duas no MESMO tipo de conta, o impacto de um nível fixo: a
     original no seu nível mediano. Comparar com a distribuição da rodada misturaria coisas diferentes."""
-    if not previsao.referencia or previsao.cenario not in tuple("ABCDEF"):
-        raise NaoRevisavel("O ajuste recalculado só existe para previsões do MARÉ v2 nos cenários A a F")
+    if (motivo := motivo_sem_ajuste(previsao)) is not None:
+        raise NaoRevisavel(motivo)
     bombas = (previsao.entradas or {}).get("bombas")
     base = {"nivel": previsao.nivel_canal_m, "regua": previsao.referencia, "cenario": previsao.cenario,
             "chuva_mm": previsao.chuva_24h_mm or 0, "bombas": bombas}

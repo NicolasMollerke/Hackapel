@@ -39,7 +39,9 @@ def trocar_versao(
 
 @router.get("/tarefas/atual", response_model=s.EstadoTarefas)
 def tarefa_atual(db: Session = Depends(get_db)):
-    return {"ligado": tarefas.ligado(), "tarefa": tarefas.atual(db)}
+    """Com o tempo esperado de cada execução: o da última que terminou neste servidor."""
+    return {"ligado": tarefas.ligado(), "tarefa": tarefas.atual(db),
+            "estimativas_s": {t: tarefas.estimativa_s(db, t) for t in tarefas.ESTIMATIVA_S}}
 
 
 @router.post("/tarefas", response_model=s.TarefaSaida, status_code=202)
@@ -47,6 +49,11 @@ def pedir_tarefa(entrada: s.TarefaEntrada, db: Session = Depends(get_db), eu: Ag
     if entrada.tipo == "candidato":
         eu = acesso.exigir(acesso.Perfil.administracao)(eu)
     return tarefas.iniciar(db, entrada.tipo, eu)
+
+
+@router.post("/tarefas/{tarefa_id}/cancelar", response_model=s.TarefaSaida, status_code=202)
+def cancelar_treino(tarefa_id: int, db: Session = Depends(get_db), eu: Agente = Depends(acesso.administracao)):
+    return tarefas.cancelar(db, tarefa_id, eu)
 
 
 @router.get("/central/novidades", response_model=s.Novidades)
