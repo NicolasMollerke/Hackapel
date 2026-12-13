@@ -135,6 +135,20 @@ class PublicacaoSaida(BaseModel):
     motivo_encerramento: str | None
 
 
+class Capacidade(BaseModel):
+    disponivel: bool
+    motivo: str | None
+
+
+class CapacidadesSaida(BaseModel):
+    """O que este servidor calcula. Sem o ambiente do modelo, a central só mostra o que já foi gravado."""
+
+    ajuste: Capacidade
+    rodar_modelo: Capacidade
+    treino: Capacidade
+    detalhe: str | None = None
+
+
 class SimulacaoEntrada(BaseModel):
     """Dois cenários com o mesmo nível, régua, chuva e horário."""
 

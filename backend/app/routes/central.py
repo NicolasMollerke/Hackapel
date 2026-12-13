@@ -11,12 +11,29 @@ from app.models.publicacao import Publicacao
 from app.repositories import mare_repositories
 from app.repositories import publicacoes_repositories as publicacoes
 from app.schemas.central import (
-    ExecucaoCentral, PublicacaoEntrada, PublicacaoSaida, RetiradaEntrada, RodadaSaida, SimulacaoEntrada,
+    CapacidadesSaida, ExecucaoCentral, PublicacaoEntrada, PublicacaoSaida, RetiradaEntrada, RodadaSaida, SimulacaoEntrada,
 )
-from app.services import acesso, motor
+from app.services import acesso, motor, tarefas
 from app.services.central import montar_rodada
 
+SEM_AJUSTE = "Este servidor não calcula ajustes: use a central local"
+SEM_RODADA = "Este servidor não roda o modelo. A rodada vem do agendamento diário"
+SEM_TREINO = "Treino disponível só na central local"
+
 router = APIRouter(tags=["central"], dependencies=[Depends(acesso.consulta)])
+
+
+@router.get("/capacidades", response_model=CapacidadesSaida)
+def capacidades():
+    """O que este servidor consegue fazer, sem tentar fazer. A tela explica o motivo antes de abrir o formulário."""
+    sem_motor = motor.motivo_indisponivel()
+    roda = tarefas.ligado() and sem_motor is None
+    return {
+        "ajuste": {"disponivel": sem_motor is None, "motivo": sem_motor and SEM_AJUSTE},
+        "rodar_modelo": {"disponivel": roda, "motivo": None if roda else SEM_RODADA},
+        "treino": {"disponivel": roda, "motivo": None if roda else SEM_TREINO},
+        "detalhe": sem_motor,
+    }
 
 
 @router.get("/rodadas", response_model=list[ExecucaoCentral])

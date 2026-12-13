@@ -1,68 +1,68 @@
 {
  "modelo": "MARÉ v2.0 (experimental) · régua eclusa",
- "gerado_em": "2026-12-13T00:57-03:00",
- "previsao_baixada_em": "2026-12-13T00:57-03:00",
+ "gerado_em": "2026-12-13T09:14-03:00",
+ "previsao_baixada_em": "2026-12-13T09:14-03:00",
  "regua_atual": {
-  "valor_m": 1.03,
+  "valor_m": 0.93,
   "fonte": "ANA, telemetria 88690050",
-  "medido_em": "2026-12-13T00:00:00-03:00",
+  "medido_em": "2026-12-13T09:00:00-03:00",
   "referencia": "eclusa"
  },
  "horizontes": [
   {
    "horizonte_dias": 0,
-   "nivel_central_m": 1.03,
-   "nivel_min_m": 1.03,
-   "nivel_max_m": 1.03,
+   "nivel_central_m": 0.93,
+   "nivel_min_m": 0.93,
+   "nivel_max_m": 0.93,
    "domicilios": {
     "min_resiste": 0,
-    "min_falha": 94,
+    "min_falha": 54,
     "central_resiste": 0,
-    "central_falha": 156,
+    "central_falha": 110,
     "max_resiste": 1,
-    "max_falha": 219
+    "max_falha": 170
    }
   },
   {
    "horizonte_dias": 1,
-   "nivel_central_m": 0.994,
-   "nivel_min_m": 0.839,
-   "nivel_max_m": 1.162,
+   "nivel_central_m": 0.983,
+   "nivel_min_m": 0.77,
+   "nivel_max_m": 1.205,
    "domicilios": {
     "min_resiste": 0,
-    "min_falha": 50,
+    "min_falha": 33,
     "central_resiste": 0,
-    "central_falha": 138,
-    "max_resiste": 2,
-    "max_falha": 244
+    "central_falha": 133,
+    "max_resiste": 3,
+    "max_falha": 267
    }
   },
   {
    "horizonte_dias": 2,
-   "nivel_central_m": 1.021,
-   "nivel_min_m": 0.836,
-   "nivel_max_m": 1.268,
+   "nivel_central_m": 1.003,
+   "nivel_min_m": 0.792,
+   "nivel_max_m": 1.222,
    "domicilios": {
     "min_resiste": 0,
-    "min_falha": 50,
+    "min_falha": 38,
     "central_resiste": 0,
-    "central_falha": 155,
-    "max_resiste": 4,
-    "max_falha": 331
+    "central_falha": 143,
+    "max_resiste": 3,
+    "max_falha": 292
    }
   },
   {
    "horizonte_dias": 3,
-   "nivel_central_m": 1.043,
-   "nivel_min_m": 0.835,
-   "nivel_max_m": 1.276,
+   "nivel_central_m": 1.019,
+   "nivel_min_m": 0.782,
+   "nivel_max_m": 1.332,
    "domicilios": {
     "min_resiste": 0,
-    "min_falha": 53,
+    "min_falha": 38,
     "central_resiste": 0,
-    "central_falha": 163,
-    "max_resiste": 5,
-    "max_falha": 336
+    "central_falha": 154,
+    "max_resiste": 7,
+    "max_falha": 387
    }
   }
  ],
@@ -71,29 +71,29 @@
    "dia": "2026-12-13",
    "ameaca": "Chuva forte",
    "nivel": "verde",
-   "valor": 15.1,
-   "detalhe": "15 mm no dia, pico de 4 mm/h"
+   "valor": 6.3,
+   "detalhe": "6 mm no dia, pico de 2 mm/h"
   },
   {
    "dia": "2026-12-13",
    "ameaca": "Ventania",
    "nivel": "verde",
-   "valor": 41.0,
-   "detalhe": "rajada prevista 41 km/h; escore experimental para relato de rajada ≥ 50 km/h: 7%"
+   "valor": 45.0,
+   "detalhe": "rajada prevista 45 km/h; escore experimental para relato de rajada ≥ 50 km/h: 10%"
   },
   {
    "dia": "2026-12-13",
    "ameaca": "Tempestade / raios",
-   "nivel": "amarelo",
-   "valor": 0.5699999928,
-   "detalhe": "escore experimental para relato de trovoada 57%; 1 h com codigo de trovoada; CAPE max 1380 J/kg"
+   "nivel": "verde",
+   "valor": 0.2599999905,
+   "detalhe": "escore experimental para relato de trovoada 26%; 0 h com codigo de trovoada; CAPE max 1260 J/kg"
   },
   {
    "dia": "2026-12-13",
    "ameaca": "Granizo",
    "nivel": "verde",
    "valor": 0.0,
-   "detalhe": "0 h com codigo de granizo (96/99) e CAPE max 1380 J/kg"
+   "detalhe": "0 h com codigo de granizo (96/99) e CAPE max 1260 J/kg"
   },
   {
    "dia": "2026-12-13",
@@ -106,162 +106,162 @@
    "dia": "2026-12-13",
    "ameaca": "Frio",
    "nivel": "verde",
-   "valor": 21.5,
-   "detalhe": "minima 22 C"
+   "valor": 20.8,
+   "detalhe": "minima 21 C"
   },
   {
    "dia": "2026-12-13",
    "ameaca": "Acumulado de chuva (cheias)",
    "nivel": "verde",
-   "valor": 28.0,
-   "detalhe": "28 mm em 7 dias (95% dos periodos historicos ficam abaixo de 83 mm)"
+   "valor": 19.0,
+   "detalhe": "19 mm em 7 dias (95% dos periodos historicos ficam abaixo de 83 mm)"
   },
   {
    "dia": "2026-12-14",
    "ameaca": "Chuva forte",
-   "nivel": "amarelo",
-   "valor": 46.8,
-   "detalhe": "47 mm no dia, pico de 8 mm/h"
+   "nivel": "laranja",
+   "valor": 50.8,
+   "detalhe": "51 mm no dia, pico de 6 mm/h"
   },
   {
    "dia": "2026-12-14",
    "ameaca": "Ventania",
-   "nivel": "verde",
-   "valor": 39.0,
-   "detalhe": "rajada prevista 39 km/h; escore experimental para relato de rajada ≥ 50 km/h: 5%"
+   "nivel": "amarelo",
+   "valor": 51.0,
+   "detalhe": "rajada prevista 51 km/h; escore experimental para relato de rajada ≥ 50 km/h: 13%"
   },
   {
    "dia": "2026-12-14",
    "ameaca": "Tempestade / raios",
    "nivel": "laranja",
-   "valor": 0.8000000119,
-   "detalhe": "escore experimental para relato de trovoada 80%; 7 h com codigo de trovoada; CAPE max 2210 J/kg"
+   "valor": 0.75,
+   "detalhe": "escore experimental para relato de trovoada 75%; 2 h com codigo de trovoada; CAPE max 1650 J/kg"
   },
   {
    "dia": "2026-12-14",
    "ameaca": "Granizo",
-   "nivel": "laranja",
-   "valor": 3.0,
-   "detalhe": "3 h com codigo de granizo (96/99) e CAPE max 2210 J/kg"
+   "nivel": "verde",
+   "valor": 0.0,
+   "detalhe": "0 h com codigo de granizo (96/99) e CAPE max 1650 J/kg"
   },
   {
    "dia": "2026-12-14",
    "ameaca": "Calor",
    "nivel": "verde",
-   "valor": 26.2,
+   "valor": 25.7,
    "detalhe": "maxima 26 C"
   },
   {
    "dia": "2026-12-14",
    "ameaca": "Frio",
    "nivel": "verde",
-   "valor": 21.9,
+   "valor": 22.1,
    "detalhe": "minima 22 C"
   },
   {
    "dia": "2026-12-14",
    "ameaca": "Acumulado de chuva (cheias)",
    "nivel": "verde",
-   "valor": 72.0,
-   "detalhe": "72 mm em 7 dias (95% dos periodos historicos ficam abaixo de 83 mm)"
+   "valor": 67.0,
+   "detalhe": "67 mm em 7 dias (95% dos periodos historicos ficam abaixo de 83 mm)"
   },
   {
    "dia": "2026-12-15",
    "ameaca": "Chuva forte",
    "nivel": "verde",
-   "valor": 0.8,
-   "detalhe": "1 mm no dia, pico de 0 mm/h"
+   "valor": 1.9,
+   "detalhe": "2 mm no dia, pico de 1 mm/h"
   },
   {
    "dia": "2026-12-15",
    "ameaca": "Ventania",
    "nivel": "verde",
-   "valor": 39.0,
-   "detalhe": "rajada prevista 39 km/h; escore experimental para relato de rajada ≥ 50 km/h: 6%"
+   "valor": 45.0,
+   "detalhe": "rajada prevista 45 km/h; escore experimental para relato de rajada ≥ 50 km/h: 17%"
   },
   {
    "dia": "2026-12-15",
    "ameaca": "Tempestade / raios",
    "nivel": "verde",
-   "valor": 0.1099999994,
-   "detalhe": "escore experimental para relato de trovoada 11%; 0 h com codigo de trovoada; CAPE max 1090 J/kg"
+   "valor": 0.2399999946,
+   "detalhe": "escore experimental para relato de trovoada 24%; 0 h com codigo de trovoada; CAPE max 880 J/kg"
   },
   {
    "dia": "2026-12-15",
    "ameaca": "Granizo",
    "nivel": "verde",
    "valor": 0.0,
-   "detalhe": "0 h com codigo de granizo (96/99) e CAPE max 1090 J/kg"
+   "detalhe": "0 h com codigo de granizo (96/99) e CAPE max 880 J/kg"
   },
   {
    "dia": "2026-12-15",
    "ameaca": "Calor",
    "nivel": "verde",
-   "valor": 29.4,
-   "detalhe": "maxima 29 C"
+   "valor": 30.2,
+   "detalhe": "maxima 30 C"
   },
   {
    "dia": "2026-12-15",
    "ameaca": "Frio",
    "nivel": "verde",
-   "valor": 20.8,
-   "detalhe": "minima 21 C"
+   "valor": 20.5,
+   "detalhe": "minima 20 C"
   },
   {
    "dia": "2026-12-15",
    "ameaca": "Acumulado de chuva (cheias)",
    "nivel": "verde",
-   "valor": 72.0,
-   "detalhe": "72 mm em 7 dias (95% dos periodos historicos ficam abaixo de 83 mm)"
+   "valor": 69.0,
+   "detalhe": "69 mm em 7 dias (95% dos periodos historicos ficam abaixo de 83 mm)"
   },
   {
    "dia": "2026-12-16",
    "ameaca": "Chuva forte",
    "nivel": "verde",
-   "valor": 0.3,
+   "valor": 0.0,
    "detalhe": "0 mm no dia, pico de 0 mm/h"
   },
   {
    "dia": "2026-12-16",
    "ameaca": "Ventania",
    "nivel": "verde",
-   "valor": 40.0,
-   "detalhe": "rajada prevista 40 km/h; escore experimental para relato de rajada ≥ 50 km/h: 2%"
+   "valor": 43.0,
+   "detalhe": "rajada prevista 43 km/h; escore experimental para relato de rajada ≥ 50 km/h: 5%"
   },
   {
    "dia": "2026-12-16",
    "ameaca": "Tempestade / raios",
    "nivel": "verde",
    "valor": 0.0099999998,
-   "detalhe": "escore experimental para relato de trovoada 1%; 0 h com codigo de trovoada; CAPE max 210 J/kg"
+   "detalhe": "escore experimental para relato de trovoada 1%; 0 h com codigo de trovoada; CAPE max 40 J/kg"
   },
   {
    "dia": "2026-12-16",
    "ameaca": "Granizo",
    "nivel": "verde",
    "valor": 0.0,
-   "detalhe": "0 h com codigo de granizo (96/99) e CAPE max 210 J/kg"
+   "detalhe": "0 h com codigo de granizo (96/99) e CAPE max 40 J/kg"
   },
   {
    "dia": "2026-12-16",
    "ameaca": "Calor",
    "nivel": "verde",
-   "valor": 26.6,
-   "detalhe": "maxima 27 C"
+   "valor": 28.3,
+   "detalhe": "maxima 28 C"
   },
   {
    "dia": "2026-12-16",
    "ameaca": "Frio",
    "nivel": "verde",
-   "valor": 17.7,
-   "detalhe": "minima 18 C"
+   "valor": 16.5,
+   "detalhe": "minima 16 C"
   },
   {
    "dia": "2026-12-16",
    "ameaca": "Acumulado de chuva (cheias)",
    "nivel": "verde",
-   "valor": 70.0,
-   "detalhe": "70 mm em 7 dias (95% dos periodos historicos ficam abaixo de 83 mm)"
+   "valor": 66.0,
+   "detalhe": "66 mm em 7 dias (95% dos periodos historicos ficam abaixo de 83 mm)"
   },
   {
    "dia": "2026-12-17",
@@ -274,145 +274,145 @@
    "dia": "2026-12-17",
    "ameaca": "Ventania",
    "nivel": "verde",
-   "valor": 31.0,
-   "detalhe": "rajada prevista 31 km/h; escore experimental para relato de rajada ≥ 50 km/h: 0%"
+   "valor": 37.0,
+   "detalhe": "rajada prevista 37 km/h; escore experimental para relato de rajada ≥ 50 km/h: 1%"
   },
   {
    "dia": "2026-12-17",
    "ameaca": "Tempestade / raios",
    "nivel": "verde",
    "valor": 0.0,
-   "detalhe": "escore experimental para relato de trovoada 0%; 0 h com codigo de trovoada; CAPE max 780 J/kg"
+   "detalhe": "escore experimental para relato de trovoada 0%; 0 h com codigo de trovoada; CAPE max 830 J/kg"
   },
   {
    "dia": "2026-12-17",
    "ameaca": "Granizo",
    "nivel": "verde",
    "valor": 0.0,
-   "detalhe": "0 h com codigo de granizo (96/99) e CAPE max 780 J/kg"
+   "detalhe": "0 h com codigo de granizo (96/99) e CAPE max 830 J/kg"
   },
   {
    "dia": "2026-12-17",
    "ameaca": "Calor",
    "nivel": "verde",
-   "valor": 27.8,
+   "valor": 28.4,
    "detalhe": "maxima 28 C"
   },
   {
    "dia": "2026-12-17",
    "ameaca": "Frio",
    "nivel": "verde",
-   "valor": 16.0,
+   "valor": 16.5,
    "detalhe": "minima 16 C"
   },
   {
    "dia": "2026-12-17",
    "ameaca": "Acumulado de chuva (cheias)",
    "nivel": "verde",
-   "valor": 64.0,
-   "detalhe": "64 mm em 7 dias (95% dos periodos historicos ficam abaixo de 83 mm)"
+   "valor": 60.0,
+   "detalhe": "60 mm em 7 dias (95% dos periodos historicos ficam abaixo de 83 mm)"
   },
   {
    "dia": "2026-12-18",
    "ameaca": "Chuva forte",
    "nivel": "verde",
-   "valor": 0.0,
+   "valor": 0.3,
    "detalhe": "0 mm no dia, pico de 0 mm/h"
   },
   {
    "dia": "2026-12-18",
    "ameaca": "Ventania",
    "nivel": "verde",
-   "valor": 30.0,
-   "detalhe": "rajada prevista 30 km/h; escore experimental para relato de rajada ≥ 50 km/h: 0%"
+   "valor": 31.0,
+   "detalhe": "rajada prevista 31 km/h; escore experimental para relato de rajada ≥ 50 km/h: 1%"
   },
   {
    "dia": "2026-12-18",
    "ameaca": "Tempestade / raios",
    "nivel": "verde",
-   "valor": 0.0099999998,
-   "detalhe": "escore experimental para relato de trovoada 1%; 0 h com codigo de trovoada; CAPE max 1010 J/kg"
+   "valor": 0.0199999996,
+   "detalhe": "escore experimental para relato de trovoada 2%; 0 h com codigo de trovoada; CAPE max 1360 J/kg"
   },
   {
    "dia": "2026-12-18",
    "ameaca": "Granizo",
    "nivel": "verde",
    "valor": 0.0,
-   "detalhe": "0 h com codigo de granizo (96/99) e CAPE max 1010 J/kg"
+   "detalhe": "0 h com codigo de granizo (96/99) e CAPE max 1360 J/kg"
   },
   {
    "dia": "2026-12-18",
    "ameaca": "Calor",
    "nivel": "verde",
-   "valor": 29.5,
-   "detalhe": "maxima 30 C"
+   "valor": 30.8,
+   "detalhe": "maxima 31 C"
   },
   {
    "dia": "2026-12-18",
    "ameaca": "Frio",
    "nivel": "verde",
-   "valor": 18.7,
-   "detalhe": "minima 19 C"
+   "valor": 18.4,
+   "detalhe": "minima 18 C"
   },
   {
    "dia": "2026-12-18",
    "ameaca": "Acumulado de chuva (cheias)",
    "nivel": "verde",
-   "valor": 64.0,
-   "detalhe": "64 mm em 7 dias (95% dos periodos historicos ficam abaixo de 83 mm)"
+   "valor": 60.0,
+   "detalhe": "60 mm em 7 dias (95% dos periodos historicos ficam abaixo de 83 mm)"
   },
   {
    "dia": "2026-12-19",
    "ameaca": "Chuva forte",
    "nivel": "verde",
-   "valor": 2.6,
-   "detalhe": "3 mm no dia, pico de 0 mm/h"
+   "valor": 1.2,
+   "detalhe": "1 mm no dia, pico de 0 mm/h"
   },
   {
    "dia": "2026-12-19",
    "ameaca": "Ventania",
    "nivel": "verde",
-   "valor": 36.0,
-   "detalhe": "rajada prevista 36 km/h; escore experimental para relato de rajada ≥ 50 km/h: 1%"
+   "valor": 38.0,
+   "detalhe": "rajada prevista 38 km/h; escore experimental para relato de rajada ≥ 50 km/h: 3%"
   },
   {
    "dia": "2026-12-19",
    "ameaca": "Tempestade / raios",
    "nivel": "verde",
-   "valor": 0.1099999994,
-   "detalhe": "escore experimental para relato de trovoada 11%; 0 h com codigo de trovoada; CAPE max 2430 J/kg"
+   "valor": 0.0700000003,
+   "detalhe": "escore experimental para relato de trovoada 7%; 0 h com codigo de trovoada; CAPE max 2340 J/kg"
   },
   {
    "dia": "2026-12-19",
    "ameaca": "Granizo",
    "nivel": "verde",
    "valor": 0.0,
-   "detalhe": "0 h com codigo de granizo (96/99) e CAPE max 2430 J/kg"
+   "detalhe": "0 h com codigo de granizo (96/99) e CAPE max 2340 J/kg"
   },
   {
    "dia": "2026-12-19",
    "ameaca": "Calor",
    "nivel": "verde",
-   "valor": 27.2,
-   "detalhe": "maxima 27 C"
+   "valor": 28.5,
+   "detalhe": "maxima 28 C"
   },
   {
    "dia": "2026-12-19",
    "ameaca": "Frio",
    "nivel": "verde",
-   "valor": 21.4,
-   "detalhe": "minima 21 C"
+   "valor": 20.1,
+   "detalhe": "minima 20 C"
   },
   {
    "dia": "2026-12-19",
    "ameaca": "Acumulado de chuva (cheias)",
    "nivel": "verde",
-   "valor": 66.0,
-   "detalhe": "66 mm em 7 dias (95% dos periodos historicos ficam abaixo de 83 mm)"
+   "valor": 60.0,
+   "detalhe": "60 mm em 7 dias (95% dos periodos historicos ficam abaixo de 83 mm)"
   }
  ],
  "pior_nivel_por_dia": {
-  "2026-12-13": "amarelo",
+  "2026-12-13": "verde",
   "2026-12-14": "laranja",
   "2026-12-15": "verde",
   "2026-12-16": "verde",
@@ -1123,16 +1123,16 @@
  "v2": {
   "versao": "MARÉ v2.0 (experimental)",
   "rotulo": "EXPERIMENTAL: apoio à decisão, não é alerta oficial",
-  "gerado_em": "2026-12-13T00:56:43-03:00",
+  "gerado_em": "2026-12-13T09:13:41-03:00",
   "terreno": "aad53e9c3344",
   "modelo_nivel": "1 h: hgb+ridge; 3 h: hgb+ridge; 6 h: hgb+rede; 12 h: hgb+rede; 24 h: hgb+rede; 48 h: hgb+rede; 72 h: hgb+rede; 168 h: hgb+ridge+rede",
   "cota_atencao_m": 2.1,
   "leitura": {
-   "nivel_m": 1.03,
+   "nivel_m": 0.93,
    "regua": "eclusa",
-   "hora": "2026-12-13T00:00:00-03:00",
+   "hora": "2026-12-13T09:00:00-03:00",
    "fonte": "ANA, telemetria 88690050",
-   "idade_h": 0.9
+   "idade_h": 0.2
   },
   "estado_protecao": {
    "diques": "desconhecido",

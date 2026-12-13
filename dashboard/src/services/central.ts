@@ -30,6 +30,11 @@ export const entrar = (usuario: string, senha: string) =>
 export const quemSou = () => pedir<Agente>('/sessao');
 export const sair = () => pedir<null>('/sessao', { method: 'DELETE' });
 
+// ---- O que este servidor calcula
+export type Capacidade = { disponivel: boolean; motivo: string | null };
+export type Capacidades = { ajuste: Capacidade; rodar_modelo: Capacidade; treino: Capacidade; detalhe: string | null };
+export const getCapacidades = () => pedir<Capacidades>('/capacidades');
+
 // ---- Rodadas
 export type ExecucaoCentral = {
   id: number;

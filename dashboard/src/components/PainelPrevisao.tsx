@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 
 import { useCarregar } from '../hooks/useCarregar';
+import { motivoSemAjuste } from '../lib/ajuste';
 import { CENARIOS_CALCULAVEIS, EXPLICACAO_CENARIO, NOME_REFERENCIA, rotuloCenario, rotuloHoras } from '../lib/cenarios';
 import { BOTAO, CAMPO, NUM } from '../lib/estilos';
 import { fmtDataHora, fmtFaixa, fmtInteiro, fmtMetros, fmtNivel } from '../lib/formato';
@@ -8,6 +9,7 @@ import { CLASSE_STATUS, COR_ACAO, NOME_ACAO, NOME_STATUS } from '../lib/risco';
 import { pode, useAgente } from '../lib/sessao';
 import { ErroApi, getAreasPrevisao, getPrevisao, type Acao, type CodigoCenario, type Decisao } from '../services/api';
 import {
+  getCapacidades,
   getDetalhes,
   previaAjuste,
   revisarPrevisao,
@@ -54,6 +56,9 @@ export function PainelPrevisao({ previsaoId, horizonte, onFechar, onRevisada }: 
     [previsaoId, versao],
   );
   const [previsao, areas, detalhes] = carga.dados ?? [null, null, null];
+
+  // Sem resposta, o botão continua ativo: a API ainda confere e explica.
+  const { dados: capacidades } = useCarregar(getCapacidades, []);
 
   const [decisao, setDecisao] = useState<Decisao | null>(null);
   const [justificativa, setJustificativa] = useState('');
@@ -127,6 +132,7 @@ export function PainelPrevisao({ previsaoId, horizonte, onFechar, onRevisada }: 
   };
 
   const g = previsao?.cenario === 'G';
+  const semAjuste = previsao ? motivoSemAjuste(previsao, capacidades) : null;
   const saturacao = previsao?.entradas.saturacao_chuva;
   const titulo = previsao ? `${rotuloHoras(previsao.horizonte_horas)} · ${rotuloCenario(previsao.cenario)}` : 'Previsão';
 
@@ -262,11 +268,12 @@ export function PainelPrevisao({ previsaoId, horizonte, onFechar, onRevisada }: 
                     <form onSubmit={confirmar} className="flex flex-col gap-gutter-md">
                       <div className="flex flex-wrap gap-gutter-sm">
                         {(['aprovar', 'ajustar', 'rejeitar'] as Decisao[]).map((d) => (
-                          <button key={d} type="button" aria-pressed={decisao === d} onClick={() => { setDecisao(d); setErro(null); }} className={decisao !== d ? BOTAO.secundario : d === 'rejeitar' ? BOTAO.perigo : BOTAO.primario}>
+                          <button key={d} type="button" aria-pressed={decisao === d} disabled={d === 'ajustar' && semAjuste !== null} aria-describedby={d === 'ajustar' && semAjuste ? 'motivo-sem-ajuste' : undefined} onClick={() => { setDecisao(d); setErro(null); }} className={decisao !== d ? BOTAO.secundario : d === 'rejeitar' ? BOTAO.perigo : BOTAO.primario}>
                             {ROTULO_DECISAO[d]}
                           </button>
                         ))}
                       </div>
+                      {semAjuste && <p id="motivo-sem-ajuste" className="font-body text-body-md text-light-on-surface">Ajustar não está disponível. {semAjuste}.</p>}
                       {decisao && (
                         <p className="font-body text-label-md text-light-on-surface-variant">
                           Vale só para esta previsão. {decisao !== 'rejeitar' && 'Nada aparece no app até alguém publicar.'}

@@ -13,6 +13,7 @@ Branch `feature/central-defesa-civil`, a partir de `dev` (`d26e522`). Cada fase 
 | 7 (`demo-fase7`) | Testes de navegação do app (4 abas, ícones, um cabeçalho, área segura, botões com nome) e da dashboard (menu, hash, links); testes do app e da dashboard no CI; ícones nas abas do app na web; mapa carregado sob demanda | App não foi aberto em aparelho ou simulador, nem passou por `tsc` e lint do Expo aqui. API não foi testada com PostgreSQL/PostGIS: não há nenhum neste computador | Comandos na seção Testes do `README.md` |
 | 8 (`demo-fase8`) | Dependências do app instaladas com Node 22; `tsc` e lint do app sem erros; pacotes de iOS e Android gerados; ícones e abas corrigidos na web; SOS, relato sem rede e abrigos testados no navegador | App ainda não aberto em aparelho ou simulador: o mapa nativo continua sem conferência visual | `./start-local.sh` e, em `frontend`: `npx -y -p node@22 -c 'node node_modules/.bin/expo start'` |
 | 9 (`demo-fase9`) | Revisão de robustez (branch `feature/robustez-fase9`): SOS repetido vira o mesmo pedido, com toques, histórico e marcas; limite de requisições por IP e aparelho com 429 e Retry-After, sem descartar SOS; Idempotency-Key nas gravações da central; If-Match no abrigo; retirar mapa e encerrar aviso atômicos; login limitado por IP; fila do app com espera crescente e variação; corpo acima de 256 KiB recusado. Detalhes na seção abaixo | Ver "Pendente da fase 9" | `cd backend && .venv/bin/python -m pytest -q tests/test_robustez_*.py`; app e dashboard: `node --test "testes/*.test.ts"`; no navegador: 10 toques no Socorro, um pedido em Ocorrências e SOS |
+| 10 (`demo-fase10`) | Etapa 0: a tentativa que falha diz o motivo (pacotes do modelo faltando, última linha de erro); rodada do v2 só entra com 9 prazos × 7 cenários e régua; `GET /capacidades`; Ajustar só ativo quando é possível, com o motivo antes do formulário; rodadas sem régua marcadas "formato antigo" | Ler no Histórico da produção a mensagem exata das 22:50 (ver "Falha das 22:50") | `cd backend && .venv/bin/python -m pytest -q tests/test_capacidades.py tests/test_rodar_mare.py`; Validar previsões, cenário D de uma rodada antiga |
 
 ## Fase 9: robustez (uso repetido, abuso e bordas)
 
@@ -71,3 +72,14 @@ Branch `feature/central-defesa-civil`, a partir de `dev` (`d26e522`). Cada fase 
 - O app não manda `precisao_m` da posição.
 - Migration `a1c9e4f27b60` conferida só pelo SQL gerado; não rodou em PostgreSQL nem no Neon.
 - App testado só na web, não em aparelho.
+
+
+## Melhorias finais (branch `feature/finais`, 13/12/2026)
+
+### Falha das 22:50 de 12/12
+
+- **Não foi o agendamento.** O workflow `mare-diario.yml` não tem nenhuma execução no GitHub até 09:05 de 13/12. A tentativa veio do `rodar_mare` rodado à mão contra o banco de produção, com o código que estava na dev entre 22:25 e 23:11 (commit `c3db06c`).
+- **O que foi reproduzido.** Com esse mesmo código, a rodada passa quando o Python tem os pacotes do modelo e falha quando não tem (`No module named 'joblib'`). Nesse caso o banco guardava só "prever.py saiu com código 1", sem o motivo. É a causa mais provável, mas **não está confirmada**: a mensagem exata está só no banco de produção, que não foi acessado. Para confirmar: Histórico → Rodadas do modelo → linha das 22:50.
+- **Correção.** O `rodar_mare` confere os pacotes antes de começar (etapa "ambiente", com o nome do pacote e o que fazer) e guarda a última linha de erro de qualquer saída inesperada.
+- **A rodada das 22:46** entrou no formato antigo (4 prazos, só A e D, sem régua), porque o código daquela hora só importava isso. Agora uma saída assim é recusada. Uma rodada nova com `--telemetria`, feita aqui em um banco local, gravou 63 previsões (9 × 7), todas com a régua da Eclusa.
+- **Em produção:** depois de publicar esta versão, rode o modelo de novo. A rodada nova passa a ser a mais recente e o aviso de falha some.

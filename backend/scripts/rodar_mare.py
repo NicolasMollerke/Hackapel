@@ -211,6 +211,34 @@ def comandos_v2(leitura: Leitura | None, python: str) -> list[list[str]]:
     return [prever, [python, "src/exportar_app.py"]]
 
 
+# O que prever.py e exportar_app.py importam de fora (requirements-ml.txt ou ML/v2/requirements.txt).
+PACOTES_V2 = ("numpy", "pandas", "requests", "joblib", "sklearn", "torch", "scipy", "geopandas", "rasterio", "shapely")
+
+
+def conferir_ambiente_v2(python: str) -> None:
+    """Sem os pacotes do modelo, o prever.py morre no import e a tentativa ficava gravada só como "código 1"."""
+    codigo = ("import importlib.util as u, sys; "
+              f"print(','.join(m for m in {PACOTES_V2!r} if u.find_spec(m) is None))")
+    try:
+        r = subprocess.run([python, "-c", codigo], capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired) as erro:
+        raise ErroEtapa("ambiente", f"o Python do modelo não abriu ({type(erro).__name__})") from erro
+    faltam = r.stdout.strip() if r.returncode == 0 else "não foi possível conferir"
+    if faltam:
+        raise ErroEtapa("ambiente", f"faltam pacotes do MARÉ v2 no Python usado: {faltam}. Rode no ambiente do modelo "
+                                    "(ML/v2/.venv ou MARE_V2_PYTHON) ou instale requirements-ml.txt")
+
+
+def _rodar_etapa(cmd: list[str]) -> tuple[int, str]:
+    """Mostra a saída normalmente e guarda a última linha de erro, para a tentativa dizer o motivo."""
+    processo = subprocess.Popen(cmd, cwd=PASTA_V2, stderr=subprocess.PIPE, text=True, errors="replace")
+    ultima = ""
+    for linha in processo.stderr:
+        sys.stderr.write(linha)
+        ultima = linha.strip() or ultima
+    return processo.wait(), ultima[:500]
+
+
 def estado_protecao_do_banco() -> dict | None:
     """Diques e bombas informados na central; None (vale config/estado_protecao.json) se não há registro ou banco."""
     try:
@@ -230,6 +258,7 @@ def rodar_modelo_v2(leitura: Leitura | None) -> None:
     for pasta in PASTAS_CACHE:  # o exportar_app usa o v1 para tempo severo e bairros
         pasta.mkdir(parents=True, exist_ok=True)
     python = python_v2()
+    conferir_ambiente_v2(python)
     with tempfile.TemporaryDirectory() as tmp:
         aviso = Path(tmp) / "erro.txt"
         os.environ["MARE_ERRO"] = str(aviso)
@@ -239,10 +268,11 @@ def rodar_modelo_v2(leitura: Leitura | None) -> None:
             os.environ["MARE_ESTADO_PROTECAO"] = str(arquivo)
         try:
             for cmd, padrao in zip(comandos_v2(leitura, python), ("inferencia", "exportacao")):
-                r = subprocess.run(cmd, cwd=PASTA_V2)
-                if r.returncode != 0:
-                    motivo = aviso.read_text(encoding="utf-8") if aviso.exists() else f"saiu com código {r.returncode}"
-                    raise ErroEtapa(ETAPA_POR_CODIGO.get(r.returncode, padrao), f"{cmd[1]}: {motivo}")
+                codigo, ultima = _rodar_etapa(cmd)
+                if codigo != 0:
+                    motivo = (aviso.read_text(encoding="utf-8") if aviso.exists()
+                              else f"saiu com código {codigo}" + (f": {ultima}" if ultima else ""))
+                    raise ErroEtapa(ETAPA_POR_CODIGO.get(codigo, padrao), f"{cmd[1]}: {motivo}")
         finally:
             os.environ.pop("MARE_ERRO", None)
             os.environ.pop("MARE_ESTADO_PROTECAO", None)
