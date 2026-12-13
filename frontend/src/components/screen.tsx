@@ -1,7 +1,5 @@
 import { Image } from 'expo-image';
-import { useFocusEffect } from 'expo-router';
-import { setStatusBarStyle } from 'expo-status-bar';
-import { useCallback, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -18,11 +16,11 @@ type ScreenProps = {
 // O topo começa abaixo da barra de status/notch (24 = gutter-xl).
 export function Screen({ title, subtitle, children }: ScreenProps) {
   const { top } = useSafeAreaInsets();
-  // Fundo claro: ícones escuros na barra de status enquanto esta tela estiver aberta.
-  useFocusEffect(useCallback(() => setStatusBarStyle('dark'), []));
   return (
     <ScrollView
       className="flex-1 bg-light-surface"
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
       contentContainerStyle={{ paddingTop: top + 24 }}
       contentContainerClassName="grow items-center px-page-margin pb-section">
       <ThemedView surface="none" className="w-full max-w-3xl gap-gutter-lg">

@@ -6,6 +6,7 @@ import { RedHatText_600SemiBold } from '@expo-google-fonts/red-hat-text/600SemiB
 import { RedHatText_700Bold } from '@expo-google-fonts/red-hat-text/700Bold';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import AppTabs from '@/components/app-tabs';
@@ -33,5 +34,12 @@ export default function RootLayout() {
     return null;
   }
 
-  return <AppTabs />;
+  return (
+    <>
+      {/* Único lugar que define a barra de status: todas as telas têm fundo claro, então os
+          ícones são escuros. Por ser declarativo, vale em todas as abas e na volta do segundo plano. */}
+      <StatusBar style="dark" />
+      <AppTabs />
+    </>
+  );
 }

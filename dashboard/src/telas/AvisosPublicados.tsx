@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { CLASSE_CARTAO } from '../components/Cartao';
 import { AreasDestino } from '../components/avisos/AreasDestino';
@@ -75,9 +75,11 @@ export function AvisosPublicados({ resumo, avisos }: Props) {
   const [encerrando, setEncerrando] = useState<number | null>(null);
 
   // Ao trocar de previsão, as áreas sugeridas dela vêm marcadas.
-  useEffect(() => {
-    if (sugeridas.dados) setSelecionadas(new Set(sugeridas.dados.map((s) => s.id)));
-  }, [sugeridas.dados]);
+  const [sugestaoAplicada, setSugestaoAplicada] = useState<AreaSugerida[] | null>(null);
+  if (sugeridas.dados && sugeridas.dados !== sugestaoAplicada) {
+    setSugestaoAplicada(sugeridas.dados);
+    setSelecionadas(new Set(sugeridas.dados.map((s) => s.id)));
+  }
 
   const nomesSelecionados = useMemo(() => {
     const nomes = new Map<number, string>();

@@ -12,7 +12,6 @@ import { ZoneDetailCard } from '@/components/mapa/zone-detail-card';
 import { OfflineBanner } from '@/components/offline-banner';
 import { LoadingCard, MessageCard } from '@/components/status-card';
 import { StatusHeader } from '@/components/status-header';
-import { useBarraStatusClara } from '@/hooks/use-barra-status-clara';
 import { useLocalizacao } from '@/hooks/use-localizacao';
 import { usePrevisaoMapa } from '@/hooks/use-previsao-mapa';
 import type { Acao } from '@/services/api';
@@ -25,8 +24,6 @@ export default function MapaScreen() {
   const [camadasAbertas, setCamadasAbertas] = useState(false);
   const [mostrarPrevisao, setMostrarPrevisao] = useState(true);
   const [areaSelecionada, setAreaSelecionada] = useState<Acao | null>(null);
-
-  useBarraStatusClara();
 
   const localizar = async () => {
     const atual = (await atualizar()) ?? posicao;

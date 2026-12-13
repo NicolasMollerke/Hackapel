@@ -1,18 +1,19 @@
 import { Image } from 'expo-image';
-import { useFocusEffect } from 'expo-router';
-import { setStatusBarStyle } from 'expo-status-bar';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
-import { horaComH, horaMinuto } from '@/lib/formato';
+import { diaEHora, horaMinuto } from '@/lib/formato';
 
 type StatusHeaderProps = {
   /** null enquanto conecta. */
   online: boolean | null;
+  /** Última sincronização com o servidor (não é a hora da medição nem da previsão). */
   atualizadoEm: Date | null;
+  /** Horário dos dados mostrados, ex.: "Previsão emitida em 12/12 às 21h22". */
+  dadosDe?: string | null;
 };
 
 function useHoraAtual() {
@@ -24,13 +25,14 @@ function useHoraAtual() {
   return agora;
 }
 
-/** Topo institucional com status Online/Offline e horário da última atualização. */
-export function StatusHeader({ online, atualizadoEm }: StatusHeaderProps) {
+/**
+ * Topo institucional. Separa três horários: o do aparelho ("Agora"), o da última sincronização
+ * e o dos dados (medição ou emissão): o relógio não diz a idade da previsão.
+ */
+export function StatusHeader({ online, atualizadoEm, dadosDe }: StatusHeaderProps) {
   const agora = useHoraAtual();
   // Altura da barra de status/notch: o topo começa abaixo dela (12 = gutter-md).
   const { top } = useSafeAreaInsets();
-  // Fundo claro: ícones escuros na barra de status enquanto esta tela estiver aberta.
-  useFocusEffect(useCallback(() => setStatusBarStyle('dark'), []));
 
   const status =
     online === null
@@ -51,12 +53,16 @@ export function StatusHeader({ online, atualizadoEm }: StatusHeaderProps) {
           contentFit="contain"
           style={{ width: 117, height: 40 }}
         />
-        <ThemedText variant="mono" tone="muted">
-          {horaMinuto(agora)}
+        <ThemedText
+          variant="mono"
+          tone="muted"
+          maxFontSizeMultiplier={1.6}
+          accessibilityLabel={`Hora do aparelho: ${horaMinuto(agora)}`}>
+          Agora {horaMinuto(agora)}
         </ThemedText>
       </View>
 
-      <View className="flex-row items-center justify-between gap-gutter-sm">
+      <View className="flex-row flex-wrap items-center justify-between gap-gutter-sm">
         <View
           accessibilityLabel={`Status: ${status.label}`}
           className="flex-row items-center gap-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-gutter-xs">
@@ -67,10 +73,15 @@ export function StatusHeader({ online, atualizadoEm }: StatusHeaderProps) {
         </View>
         {atualizadoEm ? (
           <ThemedText variant="labelSmall" tone="muted">
-            Atualizado às {horaComH(atualizadoEm)}
+            Sincronizado {diaEHora(atualizadoEm, agora)}
           </ThemedText>
         ) : null}
       </View>
+      {dadosDe ? (
+        <ThemedText variant="labelSmall" tone="muted">
+          {dadosDe}
+        </ThemedText>
+      ) : null}
     </View>
   );
 }

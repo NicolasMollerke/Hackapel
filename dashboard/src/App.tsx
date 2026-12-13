@@ -17,6 +17,8 @@ export default function App() {
   const tela = useTela();
   const resumo = useCarregar(getPainelResumo, []);
   const avisos = useCarregar(getAvisos, []);
+  const [menuAberto, setMenuAberto] = useState(false);
+  const fecharMenu = useCallback(() => setMenuAberto(false), []);
   // Horizonte em revisão (o objeto vem sempre do resumo mais recente).
   const [revisando, setRevisando] = useState<number | null>(null);
 
@@ -58,10 +60,20 @@ export default function App() {
 
   return (
     <div className="min-h-screen w-full bg-light-surface flex">
-      <Sidebar atual={tela} pendentes={resumo.dados?.pendentes ?? null} ultimoAviso={ultimoAviso} />
+      <Sidebar
+        atual={tela}
+        pendentes={resumo.dados?.pendentes ?? null}
+        ultimoAviso={ultimoAviso}
+        aberto={menuAberto}
+        onFechar={fecharMenu}
+      />
       <div className="flex-1 min-w-0 flex flex-col justify-between">
-        <TopBar execucao={resumo.dados?.execucao ?? null} />
-        <main className="flex-1 p-gutter-xl flex flex-col gap-gutter-lg">{conteudo()}</main>
+        <TopBar
+          execucao={resumo.dados?.execucao ?? null}
+          menuAberto={menuAberto}
+          onMenu={() => setMenuAberto(true)}
+        />
+        <main className="flex-1 p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-lg">{conteudo()}</main>
         <Rodape versaoModelo={resumo.dados?.versao_modelo ?? null} />
       </div>
       {horizonteEmRevisao && (

@@ -1,18 +1,28 @@
 import { diaDe, fmtHora, hojeIso } from '../lib/formato';
 import type { PainelResumo } from '../services/api';
 
-type Props = { execucao: PainelResumo['execucao'] | null };
+type Props = { execucao: PainelResumo['execucao'] | null; menuAberto: boolean; onMenu: () => void };
 
 function textoExecucao(execucao: PainelResumo['execucao']): string {
   const quando = diaDe(execucao.iniciada_em) === hojeIso() ? 'hoje às' : 'em';
   return `Modelo rodou ${quando} ${fmtHora(execucao.iniciada_em)} · ${execucao.status}`;
 }
 
-export function TopBar({ execucao }: Props) {
+export function TopBar({ execucao, menuAberto, onMenu }: Props) {
   return (
-    <header className="sticky top-0 z-20 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-lg">
-      <div className="flex items-center gap-gutter-lg">
-        <span className="font-headline text-title-lg text-light-primary">Defesa Civil de Pelotas · Painel MARÉ</span>
+    <header className="sticky top-0 z-20 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg lg:px-gutter-xl py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+      <div className="flex flex-wrap items-center gap-gutter-md lg:gap-gutter-lg">
+        <button
+          type="button"
+          onClick={onMenu}
+          aria-label="Abrir menu"
+          aria-expanded={menuAberto}
+          aria-controls="menu-principal"
+          className="lg:hidden min-h-11 min-w-11 rounded border border-light-outline-variant inline-flex items-center justify-center text-light-primary"
+        >
+          <span className="material-symbols-outlined text-headline-lg" aria-hidden="true">menu</span>
+        </button>
+        <span className="font-headline text-title-lg text-light-primary">Central da Defesa Civil</span>
         {execucao && (
           <span
             role="status"

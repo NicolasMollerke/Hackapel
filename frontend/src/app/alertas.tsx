@@ -9,15 +9,12 @@ import { StatusHeader } from '@/components/status-header';
 import { ThemedText } from '@/components/themed-text';
 import { colors } from '@/constants/design-tokens';
 import { useAvisos } from '@/hooks/use-avisos';
-import { useBarraStatusClara } from '@/hooks/use-barra-status-clara';
 import { useLocalizacao } from '@/hooks/use-localizacao';
 
 /** Tela Avisos (aba Alertas): situação da região do usuário e alertas oficiais em vigor. */
 export default function AvisosScreen() {
   const { permissao, posicao } = useLocalizacao();
   const { estado, recarregar, atualizar, atualizando } = useAvisos(posicao);
-  useBarraStatusClara();
-
   const pronto = estado.tipo === 'pronto' ? estado : null;
   const online = estado.tipo === 'carregando' ? null : estado.tipo === 'erro' ? false : !pronto?.offline;
 

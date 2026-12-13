@@ -30,3 +30,10 @@ export function horaMinuto(data: Date): string {
 export function horaComH(data: Date): string {
   return `${doisDigitos(data.getHours())}h${doisDigitos(data.getMinutes())}`;
 }
+
+/** "às 14h32" se for o mesmo dia; "em 11/12 às 14h32" se não for. */
+export function diaEHora(data: Date, agora = new Date()): string {
+  const hora = `às ${horaComH(data)}`;
+  if (data.toDateString() === agora.toDateString()) return hora;
+  return `em ${doisDigitos(data.getDate())}/${doisDigitos(data.getMonth() + 1)} ${hora}`;
+}

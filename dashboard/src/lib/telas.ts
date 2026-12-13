@@ -1,11 +1,19 @@
-export type Tela = 'visao-geral' | 'validar-previsoes' | 'avisos-publicados';
+export type Grupo = 'Monitoramento' | 'Operações' | 'Inteligência' | 'Sistema';
 
-/** Itens do menu lateral, na ordem do protótipo. */
-export const ITENS_MENU: { tela: Tela; rotulo: string; icone: string }[] = [
-  { tela: 'visao-geral', rotulo: 'Visão geral', icone: 'dashboard' },
-  { tela: 'validar-previsoes', rotulo: 'Validar previsões', icone: 'fact_check' },
-  { tela: 'avisos-publicados', rotulo: 'Avisos publicados', icone: 'campaign' },
-];
+type Item = { tela: string; rotulo: string; icone: string; grupo: Grupo };
 
-export const TELAS = ITENS_MENU.map((i) => i.tela);
+/**
+ * Itens do menu lateral, por grupo. Cada `tela` é o #hash da URL: não renomeie uma já
+ * publicada, para não quebrar favoritos. Só entram telas que existem em App.tsx.
+ */
+export const ITENS_MENU = [
+  { tela: 'visao-geral', rotulo: 'Visão geral', icone: 'dashboard', grupo: 'Monitoramento' },
+  { tela: 'validar-previsoes', rotulo: 'Validar previsões', icone: 'fact_check', grupo: 'Operações' },
+  { tela: 'avisos-publicados', rotulo: 'Avisos publicados', icone: 'campaign', grupo: 'Operações' },
+] as const satisfies readonly Item[];
+
+export type Tela = (typeof ITENS_MENU)[number]['tela'];
+
+export const GRUPOS: Grupo[] = ['Monitoramento', 'Operações', 'Inteligência', 'Sistema'];
+export const TELAS: Tela[] = ITENS_MENU.map((i) => i.tela);
 export const ROTULO_TELA = Object.fromEntries(ITENS_MENU.map((i) => [i.tela, i.rotulo])) as Record<Tela, string>;

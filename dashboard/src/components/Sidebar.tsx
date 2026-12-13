@@ -1,68 +1,108 @@
+import { useEffect, useRef } from 'react';
+
 import logo from '../assets/logo.png';
 import { fmtHora } from '../lib/formato';
-import { ITENS_MENU, type Tela } from '../lib/telas';
+import { GRUPOS, ITENS_MENU, type Tela } from '../lib/telas';
 
 type Props = {
   atual: Tela;
   pendentes: number | null;
   ultimoAviso: string | null; // publicado_em do aviso mais recente
+  /** Só em tela estreita: lá o menu é uma gaveta sobre o conteúdo. */
+  aberto: boolean;
+  onFechar: () => void;
 };
 
-export function Sidebar({ atual, pendentes, ultimoAviso }: Props) {
+/** Menu lateral: fixo a partir de 1024 px; abaixo disso, gaveta. A lista rola; o último aviso fica sempre visível. */
+export function Sidebar({ atual, pendentes, ultimoAviso, aberto, onFechar }: Props) {
+  const fecharRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!aberto) return;
+    const anterior = document.activeElement as HTMLElement | null;
+    fecharRef.current?.focus();
+    const tecla = (e: KeyboardEvent) => e.key === 'Escape' && onFechar();
+    window.addEventListener('keydown', tecla);
+    return () => {
+      window.removeEventListener('keydown', tecla);
+      anterior?.focus();
+    };
+  }, [aberto, onFechar]);
+
   return (
-    <aside
-      aria-label="Menu principal do Painel MARÉ"
-      className="min-h-screen w-64 shrink-0 bg-light-surface-container-lowest text-light-on-surface border-r border-light-outline-variant flex flex-col justify-between p-gutter-lg"
-    >
-      <div className="flex flex-col gap-gutter-xl">
-        <div className="flex flex-col gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
+    <>
+      {aberto && (
+        <div aria-hidden="true" onClick={onFechar} className="lg:hidden fixed inset-0 z-40 bg-light-inverse-surface/40" />
+      )}
+      <aside
+        id="menu-principal"
+        aria-label="Menu principal"
+        className={`${aberto ? 'flex' : 'hidden'} lg:flex fixed lg:sticky inset-y-0 left-0 lg:top-0 z-50 lg:z-auto h-dvh w-64 max-w-[85vw] shrink-0 bg-light-surface-container-lowest text-light-on-surface border-r border-light-outline-variant flex-col`}
+      >
+        <div className="shrink-0 flex flex-col gap-gutter-sm border-b border-light-outline-variant px-gutter-lg pt-gutter-lg pb-gutter-md">
+          <button
+            ref={fecharRef}
+            type="button"
+            onClick={onFechar}
+            aria-label="Fechar menu"
+            className="lg:hidden self-end min-h-11 min-w-11 rounded inline-flex items-center justify-center text-light-primary hover:bg-light-surface-container-low"
+          >
+            <span className="material-symbols-outlined text-headline-md" aria-hidden="true">close</span>
+          </button>
           <img src={logo} alt="PluVigia Pelotas" className="block w-full h-auto px-gutter-sm" />
-          <div className="flex flex-col px-gutter-sm">
-            <span className="font-headline text-title-md text-light-primary">Painel MARÉ</span>
-            <span className="font-headline text-label-sm text-light-on-surface-variant">Defesa Civil · Pelotas</span>
-          </div>
+          <span className="px-gutter-sm font-headline text-label-sm text-light-on-surface-variant">
+            Defesa Civil · motor MARÉ v2
+          </span>
         </div>
 
-        <nav aria-label="Seções do painel" className="flex flex-col gap-gutter-xs">
-          {ITENS_MENU.map((item) => {
-            const ativo = item.tela === atual;
+        <nav aria-label="Seções do painel" className="flex-1 min-h-0 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-lg">
+          {GRUPOS.map((grupo) => {
+            const itens = ITENS_MENU.filter((i) => i.grupo === grupo);
+            if (itens.length === 0) return null;
             return (
-              <a
-                key={item.tela}
-                href={`#${item.tela}`}
-                aria-current={ativo ? 'page' : 'false'}
-                className={
-                  ativo
-                    ? 'min-h-[44px] px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary flex items-center justify-between gap-gutter-sm'
-                    : 'min-h-[44px] px-gutter-md py-gutter-sm rounded text-light-on-surface hover:bg-light-surface-container-low flex items-center justify-between gap-gutter-sm'
-                }
-              >
-                <span className="flex items-center gap-gutter-sm">
-                  <span
-                    className={`material-symbols-outlined text-title-lg ${ativo ? 'icone-preenchido' : ''}`}
-                    aria-hidden="true"
-                  >
-                    {item.icone}
-                  </span>
-                  <span className="font-headline text-label-md">{item.rotulo}</span>
-                </span>
-                {item.tela === 'validar-previsoes' && pendentes !== null && pendentes > 0 && (
-                  <span className="px-gutter-sm py-gutter-xs rounded-full bg-risk-prepare text-on-risk-prepare font-headline text-label-sm tabular-nums">
-                    {pendentes}
-                  </span>
-                )}
-              </a>
+              <div key={grupo} role="group" aria-label={grupo} className="flex flex-col gap-gutter-xs">
+                <span className="px-gutter-md font-headline text-label-sm text-light-on-surface-variant">{grupo}</span>
+                {itens.map((item) => {
+                  const ativo = item.tela === atual;
+                  return (
+                    <a
+                      key={item.tela}
+                      href={`#${item.tela}`}
+                      onClick={onFechar}
+                      aria-current={ativo ? 'page' : undefined}
+                      className={`min-h-[44px] px-gutter-md py-gutter-sm rounded flex items-center justify-between gap-gutter-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary ${
+                        ativo ? 'bg-light-primary text-light-on-primary' : 'text-light-on-surface hover:bg-light-surface-container-low'
+                      }`}
+                    >
+                      <span className="flex items-center gap-gutter-sm">
+                        <span className={`material-symbols-outlined text-headline-md ${ativo ? 'icone-preenchido' : ''}`} aria-hidden="true">
+                          {item.icone}
+                        </span>
+                        <span className="font-headline text-label-md">{item.rotulo}</span>
+                      </span>
+                      {item.tela === 'validar-previsoes' && pendentes !== null && pendentes > 0 && (
+                        <span
+                          aria-label={`${pendentes} pendentes`}
+                          className="px-gutter-sm py-gutter-xs rounded-full bg-risk-prepare text-on-risk-prepare font-headline text-label-sm tabular-nums"
+                        >
+                          {pendentes}
+                        </span>
+                      )}
+                    </a>
+                  );
+                })}
+              </div>
             );
           })}
         </nav>
-      </div>
 
-      {ultimoAviso && (
-        <div className="border-t border-light-outline-variant pt-gutter-md flex flex-col gap-gutter-xs">
-          <span className="font-headline text-label-sm text-light-on-surface-variant">Último aviso publicado às</span>
-          <span className="font-mono text-mono-md text-light-on-surface tabular-nums">{fmtHora(ultimoAviso)}</span>
-        </div>
-      )}
-    </aside>
+        {ultimoAviso && (
+          <div className="shrink-0 border-t border-light-outline-variant px-gutter-lg py-gutter-md flex flex-col gap-gutter-xs">
+            <span className="font-headline text-label-sm text-light-on-surface-variant">Último aviso publicado às</span>
+            <span className="font-mono text-mono-md text-light-on-surface tabular-nums">{fmtHora(ultimoAviso)}</span>
+          </div>
+        )}
+      </aside>
+    </>
   );
 }
