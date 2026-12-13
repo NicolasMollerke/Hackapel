@@ -6,6 +6,17 @@ const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000';
 
 const TIMEOUT_MS = 8000;
 
+/** Resposta do servidor com status de erro (4xx/5xx). Sem conexão, o fetch lança outro erro. */
+export class ErroHttp extends Error {
+  readonly status: number;
+
+  constructor(status: number, path: string) {
+    super(`Erro ${status} em ${path}`);
+    this.name = 'ErroHttp';
+    this.status = status;
+  }
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -17,7 +28,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       signal: controller.signal,
     });
     if (!res.ok) {
-      throw new Error(`Erro ${res.status} em ${path}`);
+      throw new ErroHttp(res.status, path);
     }
     return (await res.json()) as T;
   } finally {
@@ -55,6 +66,20 @@ export type AreasGeoJSON = FeatureCollection<Polygon | MultiPolygon, AreaProps>;
 export function listarPrevisoes(status?: StatusPrevisao) {
   const query = status ? `?status=${status}` : '';
   return request<Previsao[]>(`/previsoes${query}`);
+}
+
+export type PrevisaoAtual = {
+  previsao: Previsao;
+  /** true quando esta previsão foi aprovada ou ajustada pela Defesa Civil. */
+  validada: boolean;
+};
+
+/**
+ * GET /previsoes/atual — previsão do modelo exibido (MARÉ v2) para o cenário e horizonte
+ * pedidos: a da rodada mais recente com previsão validada; se não houver, a mais recente.
+ */
+export function buscarPrevisaoAtual(cenario: 'resiste' | 'falha' = 'resiste', horizonteDias = 0) {
+  return request<PrevisaoAtual>(`/previsoes/atual?cenario_dique=${cenario}&horizonte_dias=${horizonteDias}`);
 }
 
 /** GET /previsoes/{id}/areas — áreas da previsão em GeoJSON. */

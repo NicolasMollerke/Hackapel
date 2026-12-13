@@ -2,13 +2,15 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useState } from 'react';
 
 import {
+  ErroHttp,
   buscarAreasDaPrevisao,
-  listarPrevisoes,
+  buscarPrevisaoAtual,
   type AreasGeoJSON,
   type Previsao,
 } from '@/services/api';
 
-const CHAVE_CACHE = 'mapa:ultima-previsao:v1';
+// :v2 = zonas do MARÉ v2 (o cache antigo, do v1, deixa de ser lido).
+const CHAVE_CACHE = 'mapa:ultima-previsao:v2';
 
 type Cache = {
   previsao: Previsao;
@@ -34,16 +36,16 @@ export type EstadoMapa =
     };
 
 async function buscarDoServidor(): Promise<Omit<Cache, 'salvoEm'> | null> {
-  // A mais recente aprovada; se não houver, a mais recente de todas (ainda não validada).
-  const aprovadas = await listarPrevisoes('aprovada');
-  let previsao = aprovadas[0];
-  let validada = true;
-  if (!previsao) {
-    const todas = await listarPrevisoes();
-    previsao = todas[0];
-    validada = false;
+  // Previsão de hoje (dique funcionando) do MARÉ v2: o backend escolhe a rodada mais recente
+  // com previsão validada pela Defesa Civil ou, se não houver, a mais recente.
+  let atual;
+  try {
+    atual = await buscarPrevisaoAtual('resiste', 0);
+  } catch (erro) {
+    if (erro instanceof ErroHttp && erro.status === 404) return null; // nenhuma rodada do v2
+    throw erro;
   }
-  if (!previsao) return null;
+  const { previsao, validada } = atual;
 
   const areas = await buscarAreasDaPrevisao(previsao.id);
   return { previsao, areas, validada };

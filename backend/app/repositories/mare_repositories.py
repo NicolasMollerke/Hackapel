@@ -1,7 +1,9 @@
 import json
+import os
 from datetime import date, timedelta
 
 from sqlalchemy import func, select
+from sqlalchemy.sql.elements import ColumnElement
 from sqlalchemy.orm import Session, undefer
 
 from app.models.execucao import ExecucaoModelo, StatusExecucao
@@ -9,9 +11,24 @@ from app.models.mare import AlertaTempo, BlocoSuscetibilidade, ImpactoBairro
 from app.models.previsao import OrigemPrevisao, Previsao, StatusPrevisao
 
 
+# Versão do modelo que o app e o painel mostram: prefixo de execucoes_modelo.versao_modelo
+# (o v2 grava "MARÉ v2.0 (experimental) · ..."; o v1, "MARÉ modelo 1.2"). As execuções das
+# outras versões continuam no banco, só não aparecem. Para voltar ao v1:
+# MARE_VERSAO_EXIBIDA="MARÉ modelo 1".
+VERSAO_EXIBIDA = os.getenv("MARE_VERSAO_EXIBIDA", "MARÉ v2")
+
+
+def da_versao_exibida() -> ColumnElement[bool]:
+    return ExecucaoModelo.versao_modelo.startswith(VERSAO_EXIBIDA, autoescape=True)
+
+
 def ultima_execucao(db: Session, so_sucesso: bool = False) -> ExecucaoModelo | None:
-    """Execução mais recente (o painel não é carregado)."""
-    consulta = select(ExecucaoModelo).order_by(ExecucaoModelo.iniciada_em.desc(), ExecucaoModelo.id.desc())
+    """Execução mais recente da versão exibida (o painel não é carregado)."""
+    consulta = (
+        select(ExecucaoModelo)
+        .where(da_versao_exibida())
+        .order_by(ExecucaoModelo.iniciada_em.desc(), ExecucaoModelo.id.desc())
+    )
     if so_sucesso:
         consulta = consulta.where(ExecucaoModelo.status == StatusExecucao.sucesso)
     return db.scalars(consulta.limit(1)).first()
@@ -83,12 +100,12 @@ def previsoes_da_execucao(db: Session, execucao_id: int) -> list[Previsao]:
 
 
 def execucao_atual_mare(db: Session) -> int | None:
-    """Execução que o painel e o app mostram: a mais recente do MARÉ com alguma previsão
-    aprovada ou ajustada; se não houver, a mais recente do MARÉ (com previsões)."""
+    """Execução que o painel e o app mostram: a mais recente do MARÉ (na versão exibida) com
+    alguma previsão aprovada ou ajustada; se não houver, a mais recente do MARÉ (com previsões)."""
     base = (
         select(Previsao.execucao_id)
         .join(ExecucaoModelo, ExecucaoModelo.id == Previsao.execucao_id)
-        .where(Previsao.origem == OrigemPrevisao.modelo_mare)
+        .where(Previsao.origem == OrigemPrevisao.modelo_mare, da_versao_exibida())
         .order_by(ExecucaoModelo.iniciada_em.desc(), ExecucaoModelo.id.desc())
         .limit(1)
     )
