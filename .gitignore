@@ -158,3 +158,6 @@ vite.config.ts.timestamp-*
 
 # grafo do graphify (gerado localmente)
 graphify-out/
+
+# macOS
+.DS_Store

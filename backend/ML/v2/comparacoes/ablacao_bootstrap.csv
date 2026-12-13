@@ -1,0 +1,9 @@
+modelo,contra,p5,mediana,p95
+1 relevo,0b v1: cota + faixas do dique,-0.3074424253383845,-0.18737548189549727,-0.09273588605063433
+2a relevo + faixas do dique,0b v1: cota + faixas do dique,-0.0022681736509498384,0.01718924169741226,0.04490857753004114
+2b relevo + conectividade hidráulica,0b v1: cota + faixas do dique,-0.012095585115553314,0.04556582093403502,0.1290601208950004
+2c relevo + dique + conectividade,0b v1: cota + faixas do dique,0.009033259653034972,0.06146955038854207,0.15256183154349984
+3 + drenagem e uso do solo,0b v1: cota + faixas do dique,0.02670634918824423,0.08136466172080825,0.17663004316688624
+1 relevo (logística),0b v1: cota + faixas do dique,-0.4751096372228784,-0.31251980064590706,-0.09759533674122517
+2c relevo + dique + conectividade (logística),0b v1: cota + faixas do dique,-0.22654054809180413,-0.11742039072477542,-0.02153119148376687
+3 + drenagem e uso do solo (logística),0b v1: cota + faixas do dique,-0.0991678839445754,-0.03240553077305908,0.04510044117046082

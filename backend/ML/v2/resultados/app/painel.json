@@ -1,0 +1,1121 @@
+{
+ "modelo": "MARÉ v2.0 (experimental) · régua eclusa",
+ "gerado_em": "2026-12-12T21:23-03:00",
+ "previsao_baixada_em": "2026-12-12T21:23-03:00",
+ "regua_atual": {
+  "valor_m": 1.04,
+  "fonte": "ANA, telemetria 88690050"
+ },
+ "horizontes": [
+  {
+   "horizonte_dias": 0,
+   "nivel_central_m": 1.04,
+   "nivel_min_m": 1.04,
+   "nivel_max_m": 1.04,
+   "domicilios": {
+    "min_resiste": 0,
+    "min_falha": 98,
+    "central_resiste": 0,
+    "central_falha": 160,
+    "max_resiste": 1,
+    "max_falha": 224
+   }
+  },
+  {
+   "horizonte_dias": 1,
+   "nivel_central_m": 1.02,
+   "nivel_min_m": 0.86,
+   "nivel_max_m": 1.17,
+   "domicilios": {
+    "min_resiste": 0,
+    "min_falha": 58,
+    "central_resiste": 0,
+    "central_falha": 149,
+    "max_resiste": 2,
+    "max_falha": 255
+   }
+  },
+  {
+   "horizonte_dias": 2,
+   "nivel_central_m": 1.03,
+   "nivel_min_m": 0.83,
+   "nivel_max_m": 1.27,
+   "domicilios": {
+    "min_resiste": 0,
+    "min_falha": 50,
+    "central_resiste": 0,
+    "central_falha": 158,
+    "max_resiste": 5,
+    "max_falha": 333
+   }
+  },
+  {
+   "horizonte_dias": 3,
+   "nivel_central_m": 1.05,
+   "nivel_min_m": 0.84,
+   "nivel_max_m": 1.28,
+   "domicilios": {
+    "min_resiste": 0,
+    "min_falha": 55,
+    "central_resiste": 0,
+    "central_falha": 168,
+    "max_resiste": 5,
+    "max_falha": 345
+   }
+  }
+ ],
+ "alertas": [
+  {
+   "dia": "2026-12-12",
+   "ameaca": "Chuva forte",
+   "nivel": "verde",
+   "valor": 1.0,
+   "detalhe": "1 mm no dia, pico de 1 mm/h"
+  },
+  {
+   "dia": "2026-12-12",
+   "ameaca": "Ventania",
+   "nivel": "verde",
+   "valor": 42.0,
+   "detalhe": "rajada prevista 42 km/h; escore experimental para relato de rajada ≥ 50 km/h: 6%"
+  },
+  {
+   "dia": "2026-12-12",
+   "ameaca": "Tempestade / raios",
+   "nivel": "verde",
+   "valor": 0.0700000003,
+   "detalhe": "escore experimental para relato de trovoada 7%; 0 h com codigo de trovoada; CAPE max 30 J/kg"
+  },
+  {
+   "dia": "2026-12-12",
+   "ameaca": "Granizo",
+   "nivel": "verde",
+   "valor": 0.0,
+   "detalhe": "0 h com codigo de granizo (96/99) e CAPE max 30 J/kg"
+  },
+  {
+   "dia": "2026-12-12",
+   "ameaca": "Calor",
+   "nivel": "verde",
+   "valor": 25.4,
+   "detalhe": "maxima 25 C"
+  },
+  {
+   "dia": "2026-12-12",
+   "ameaca": "Frio",
+   "nivel": "verde",
+   "valor": 19.6,
+   "detalhe": "minima 20 C"
+  },
+  {
+   "dia": "2026-12-12",
+   "ameaca": "Acumulado de chuva (cheias)",
+   "nivel": "verde",
+   "valor": 32.0,
+   "detalhe": "32 mm em 7 dias (95% dos periodos historicos ficam abaixo de 83 mm)"
+  },
+  {
+   "dia": "2026-12-13",
+   "ameaca": "Chuva forte",
+   "nivel": "verde",
+   "valor": 4.7,
+   "detalhe": "5 mm no dia, pico de 1 mm/h"
+  },
+  {
+   "dia": "2026-12-13",
+   "ameaca": "Ventania",
+   "nivel": "verde",
+   "valor": 47.0,
+   "detalhe": "rajada prevista 47 km/h; escore experimental para relato de rajada ≥ 50 km/h: 13%"
+  },
+  {
+   "dia": "2026-12-13",
+   "ameaca": "Tempestade / raios",
+   "nivel": "verde",
+   "valor": 0.2199999988,
+   "detalhe": "escore experimental para relato de trovoada 22%; 0 h com codigo de trovoada; CAPE max 1340 J/kg"
+  },
+  {
+   "dia": "2026-12-13",
+   "ameaca": "Granizo",
+   "nivel": "verde",
+   "valor": 0.0,
+   "detalhe": "0 h com codigo de granizo (96/99) e CAPE max 1340 J/kg"
+  },
+  {
+   "dia": "2026-12-13",
+   "ameaca": "Calor",
+   "nivel": "verde",
+   "valor": 26.9,
+   "detalhe": "maxima 27 C"
+  },
+  {
+   "dia": "2026-12-13",
+   "ameaca": "Frio",
+   "nivel": "verde",
+   "valor": 21.1,
+   "detalhe": "minima 21 C"
+  },
+  {
+   "dia": "2026-12-13",
+   "ameaca": "Acumulado de chuva (cheias)",
+   "nivel": "verde",
+   "valor": 18.0,
+   "detalhe": "18 mm em 7 dias (95% dos periodos historicos ficam abaixo de 83 mm)"
+  },
+  {
+   "dia": "2026-12-14",
+   "ameaca": "Chuva forte",
+   "nivel": "verde",
+   "valor": 21.1,
+   "detalhe": "21 mm no dia, pico de 3 mm/h"
+  },
+  {
+   "dia": "2026-12-14",
+   "ameaca": "Ventania",
+   "nivel": "verde",
+   "valor": 45.0,
+   "detalhe": "rajada prevista 45 km/h; escore experimental para relato de rajada ≥ 50 km/h: 9%"
+  },
+  {
+   "dia": "2026-12-14",
+   "ameaca": "Tempestade / raios",
+   "nivel": "laranja",
+   "valor": 0.8000000119,
+   "detalhe": "escore experimental para relato de trovoada 80%; 9 h com codigo de trovoada; CAPE max 2250 J/kg"
+  },
+  {
+   "dia": "2026-12-14",
+   "ameaca": "Granizo",
+   "nivel": "laranja",
+   "valor": 3.0,
+   "detalhe": "3 h com codigo de granizo (96/99) e CAPE max 2250 J/kg"
+  },
+  {
+   "dia": "2026-12-14",
+   "ameaca": "Calor",
+   "nivel": "verde",
+   "valor": 29.1,
+   "detalhe": "maxima 29 C"
+  },
+  {
+   "dia": "2026-12-14",
+   "ameaca": "Frio",
+   "nivel": "verde",
+   "valor": 22.5,
+   "detalhe": "minima 22 C"
+  },
+  {
+   "dia": "2026-12-14",
+   "ameaca": "Acumulado de chuva (cheias)",
+   "nivel": "verde",
+   "valor": 36.0,
+   "detalhe": "36 mm em 7 dias (95% dos periodos historicos ficam abaixo de 83 mm)"
+  },
+  {
+   "dia": "2026-12-15",
+   "ameaca": "Chuva forte",
+   "nivel": "verde",
+   "valor": 0.9,
+   "detalhe": "1 mm no dia, pico de 0 mm/h"
+  },
+  {
+   "dia": "2026-12-15",
+   "ameaca": "Ventania",
+   "nivel": "verde",
+   "valor": 41.0,
+   "detalhe": "rajada prevista 41 km/h; escore experimental para relato de rajada ≥ 50 km/h: 9%"
+  },
+  {
+   "dia": "2026-12-15",
+   "ameaca": "Tempestade / raios",
+   "nivel": "verde",
+   "valor": 0.1099999994,
+   "detalhe": "escore experimental para relato de trovoada 11%; 0 h com codigo de trovoada; CAPE max 710 J/kg"
+  },
+  {
+   "dia": "2026-12-15",
+   "ameaca": "Granizo",
+   "nivel": "verde",
+   "valor": 0.0,
+   "detalhe": "0 h com codigo de granizo (96/99) e CAPE max 710 J/kg"
+  },
+  {
+   "dia": "2026-12-15",
+   "ameaca": "Calor",
+   "nivel": "verde",
+   "valor": 29.6,
+   "detalhe": "maxima 30 C"
+  },
+  {
+   "dia": "2026-12-15",
+   "ameaca": "Frio",
+   "nivel": "verde",
+   "valor": 20.3,
+   "detalhe": "minima 20 C"
+  },
+  {
+   "dia": "2026-12-15",
+   "ameaca": "Acumulado de chuva (cheias)",
+   "nivel": "verde",
+   "valor": 36.0,
+   "detalhe": "36 mm em 7 dias (95% dos periodos historicos ficam abaixo de 83 mm)"
+  },
+  {
+   "dia": "2026-12-16",
+   "ameaca": "Chuva forte",
+   "nivel": "verde",
+   "valor": 0.0,
+   "detalhe": "0 mm no dia, pico de 0 mm/h"
+  },
+  {
+   "dia": "2026-12-16",
+   "ameaca": "Ventania",
+   "nivel": "verde",
+   "valor": 39.0,
+   "detalhe": "rajada prevista 39 km/h; escore experimental para relato de rajada ≥ 50 km/h: 2%"
+  },
+  {
+   "dia": "2026-12-16",
+   "ameaca": "Tempestade / raios",
+   "nivel": "verde",
+   "valor": 0.0099999998,
+   "detalhe": "escore experimental para relato de trovoada 1%; 0 h com codigo de trovoada; CAPE max 100 J/kg"
+  },
+  {
+   "dia": "2026-12-16",
+   "ameaca": "Granizo",
+   "nivel": "verde",
+   "valor": 0.0,
+   "detalhe": "0 h com codigo de granizo (96/99) e CAPE max 100 J/kg"
+  },
+  {
+   "dia": "2026-12-16",
+   "ameaca": "Calor",
+   "nivel": "verde",
+   "valor": 27.2,
+   "detalhe": "maxima 27 C"
+  },
+  {
+   "dia": "2026-12-16",
+   "ameaca": "Frio",
+   "nivel": "verde",
+   "valor": 17.0,
+   "detalhe": "minima 17 C"
+  },
+  {
+   "dia": "2026-12-16",
+   "ameaca": "Acumulado de chuva (cheias)",
+   "nivel": "verde",
+   "valor": 33.0,
+   "detalhe": "33 mm em 7 dias (95% dos periodos historicos ficam abaixo de 83 mm)"
+  },
+  {
+   "dia": "2026-12-17",
+   "ameaca": "Chuva forte",
+   "nivel": "verde",
+   "valor": 0.0,
+   "detalhe": "0 mm no dia, pico de 0 mm/h"
+  },
+  {
+   "dia": "2026-12-17",
+   "ameaca": "Ventania",
+   "nivel": "verde",
+   "valor": 34.0,
+   "detalhe": "rajada prevista 34 km/h; escore experimental para relato de rajada ≥ 50 km/h: 1%"
+  },
+  {
+   "dia": "2026-12-17",
+   "ameaca": "Tempestade / raios",
+   "nivel": "verde",
+   "valor": 0.0099999998,
+   "detalhe": "escore experimental para relato de trovoada 1%; 0 h com codigo de trovoada; CAPE max 160 J/kg"
+  },
+  {
+   "dia": "2026-12-17",
+   "ameaca": "Granizo",
+   "nivel": "verde",
+   "valor": 0.0,
+   "detalhe": "0 h com codigo de granizo (96/99) e CAPE max 160 J/kg"
+  },
+  {
+   "dia": "2026-12-17",
+   "ameaca": "Calor",
+   "nivel": "verde",
+   "valor": 29.0,
+   "detalhe": "maxima 29 C"
+  },
+  {
+   "dia": "2026-12-17",
+   "ameaca": "Frio",
+   "nivel": "verde",
+   "valor": 17.2,
+   "detalhe": "minima 17 C"
+  },
+  {
+   "dia": "2026-12-17",
+   "ameaca": "Acumulado de chuva (cheias)",
+   "nivel": "verde",
+   "valor": 28.0,
+   "detalhe": "28 mm em 7 dias (95% dos periodos historicos ficam abaixo de 83 mm)"
+  },
+  {
+   "dia": "2026-12-18",
+   "ameaca": "Chuva forte",
+   "nivel": "verde",
+   "valor": 0.0,
+   "detalhe": "0 mm no dia, pico de 0 mm/h"
+  },
+  {
+   "dia": "2026-12-18",
+   "ameaca": "Ventania",
+   "nivel": "verde",
+   "valor": 30.0,
+   "detalhe": "rajada prevista 30 km/h; escore experimental para relato de rajada ≥ 50 km/h: 0%"
+  },
+  {
+   "dia": "2026-12-18",
+   "ameaca": "Tempestade / raios",
+   "nivel": "verde",
+   "valor": 0.0099999998,
+   "detalhe": "escore experimental para relato de trovoada 1%; 0 h com codigo de trovoada; CAPE max 1010 J/kg"
+  },
+  {
+   "dia": "2026-12-18",
+   "ameaca": "Granizo",
+   "nivel": "verde",
+   "valor": 0.0,
+   "detalhe": "0 h com codigo de granizo (96/99) e CAPE max 1010 J/kg"
+  },
+  {
+   "dia": "2026-12-18",
+   "ameaca": "Calor",
+   "nivel": "verde",
+   "valor": 29.9,
+   "detalhe": "maxima 30 C"
+  },
+  {
+   "dia": "2026-12-18",
+   "ameaca": "Frio",
+   "nivel": "verde",
+   "valor": 18.0,
+   "detalhe": "minima 18 C"
+  },
+  {
+   "dia": "2026-12-18",
+   "ameaca": "Acumulado de chuva (cheias)",
+   "nivel": "verde",
+   "valor": 28.0,
+   "detalhe": "28 mm em 7 dias (95% dos periodos historicos ficam abaixo de 83 mm)"
+  }
+ ],
+ "pior_nivel_por_dia": {
+  "2026-12-12": "verde",
+  "2026-12-13": "verde",
+  "2026-12-14": "laranja",
+  "2026-12-15": "verde",
+  "2026-12-16": "verde",
+  "2026-12-17": "verde",
+  "2026-12-18": "verde"
+ },
+ "enchente": {
+  "rotulo": "EXPERIMENTAL: apoio à decisão, não é alerta oficial",
+  "avisos": [],
+  "limites": [
+   "Para decidir, olhe o limite alto (p95), não o valor central: nos testes o central avisou só 15% a 25% das passagens de 2,10 m com 24 h de antecedência; o limite alto avisou todas, com alarmes falsos.",
+   "Em subidas rápidas o modelo atrasa: o nível medido ficou acima do intervalo na maior parte das horas com subida de 20 cm ou mais.",
+   "Números são CONDICIONAIS a cada cenário. Não existe probabilidade de falha de dique neste modelo.",
+   "A curva de alagamento foi calibrada em um único evento com rótulo por domicílio (maio/2024).",
+   "Não inclui alagamento por chuva fora dos compartimentos: em 2024, cerca de 5,7% das casas sem ligação com o nível também foram cadastradas.",
+   "Cenários E e F (chuva acumulada) não foram validados e tendem a superestimar: toda a água vai para a parte baixa do compartimento.",
+   "Capacidade das bombas: soma publicada pela imprensa, sem confirmação do SANEP."
+  ],
+  "calibracao_2024": {
+   "AP": 0.5556493740016732,
+   "ROC_AUC": 0.7664811750981625,
+   "previstos": 5380.0,
+   "corretos": 4967.0,
+   "falsos_alarmes": 413.0,
+   "nao_identificados": 5681.0,
+   "precisao": 0.9232342007434944,
+   "recall": 0.4664725770097671,
+   "F1": 0.6197903668579985,
+   "IoU": 0.4490552391284694,
+   "taxa_FN": 0.5335274229902329,
+   "taxa_FP": 0.0028503595732052396,
+   "Brier": 0.0373216306677722,
+   "ECE": 0.03167500891541495
+  }
+ },
+ "saturacao_chuva": {
+  "chuva_7d_mm": 31.4,
+  "chuva_30d_mm": 74.0,
+  "chuva_60d_mm": 154.0,
+  "blocos_indice_alto": 0,
+  "alerta": false,
+  "regra": "vira alerta só com a régua a partir de 2.0 m"
+ },
+ "validacao": {
+  "suscetibilidade_blocos": [
+   {
+    "teste": "pico_2505",
+    "treino": "risco_0705",
+    "modelo_AP": 0.775,
+    "modelo_antigo_AP": 0.552,
+    "motor_AP": 0.568,
+    "relevo_AP": 0.381
+   },
+   {
+    "teste": "risco_0705",
+    "treino": "pico_2505",
+    "modelo_AP": 0.867,
+    "modelo_antigo_AP": 0.839,
+    "motor_AP": 0.845,
+    "relevo_AP": 0.727
+   },
+   {
+    "teste": "pico_2505 (blocos de validação)",
+    "treino": "pico_2505 (blocos de treino)",
+    "modelo_AP": 0.929,
+    "modelo_antigo_AP": 0.923,
+    "motor_AP": 0.885,
+    "relevo_AP": 0.741
+   },
+   {
+    "teste": "risco_0705 (blocos de validação)",
+    "treino": "risco_0705 (blocos de treino)",
+    "modelo_AP": 0.967,
+    "modelo_antigo_AP": 0.967,
+    "motor_AP": 0.944,
+    "relevo_AP": 0.807
+   }
+  ],
+  "tempo_severo": [
+   {
+    "evento": "Trovoada observada",
+    "AP_rede": 0.6,
+    "AP_logistica": 0.604,
+    "AP_climatologia": 0.137,
+    "BSS_vs_clim": 0.343
+   },
+   {
+    "evento": "Rajada >= 50 km/h observada",
+    "AP_rede": 0.503,
+    "AP_logistica": 0.501,
+    "AP_climatologia": 0.09,
+    "BSS_vs_clim": 0.278
+   }
+  ],
+  "saturacao_chuva": {
+   "semanas_com_regua": 21,
+   "alarmes_falsos_sem_trava": 3,
+   "alarmes_falsos_com_trava": 0,
+   "cheias_detectadas": 8,
+   "semanas_regua_alta": 10,
+   "gatilho_regua_m": 2.0
+  },
+  "faixa_nivel": {
+   "metodo": "régua de hoje + variação observada em h dias (ANA 2024, quantis 5-95%)",
+   "1": {
+    "p05": -0.126,
+    "p50": -0.01,
+    "p95": 0.111,
+    "dias": 130
+   },
+   "2": {
+    "p05": -0.176,
+    "p50": -0.03,
+    "p95": 0.21,
+    "dias": 129
+   },
+   "3": {
+    "p05": -0.22,
+    "p50": -0.02,
+    "p95": 0.227,
+    "dias": 128
+   }
+  },
+  "comparacao_modelos": {
+   "colega": "pelotas-resiliente: U-Net (PyTorch) entregue SEM pesos treinados; aqui ela foi treinada na nossa base com 7 dos 21 canais",
+   "unet_rodadas": "treinada em risco_0705: completa; treinada em pico_2505 e mancha por pixel: não avaliado por tempo",
+   "limiar_usado": "MDT condicionado do colega (pelotas-resiliente)",
+   "unet_avaliada": true,
+   "F1_por_bloco_10_sorteios": [
+    {
+     "teste": "pico_2505",
+     "modelo": "modelo_antigo",
+     "sorteios": 10,
+     "F1_medio": 0.604,
+     "F1_min": 0.583,
+     "F1_max": 0.628,
+     "IoU_medio": 0.433
+    },
+    {
+     "teste": "pico_2505",
+     "modelo": "modelo_novo",
+     "sorteios": 10,
+     "F1_medio": 0.605,
+     "F1_min": 0.603,
+     "F1_max": 0.611,
+     "IoU_medio": 0.434
+    },
+    {
+     "teste": "pico_2505",
+     "modelo": "motor_regua",
+     "sorteios": 10,
+     "F1_medio": 0.605,
+     "F1_min": 0.605,
+     "F1_max": 0.605,
+     "IoU_medio": 0.434
+    },
+    {
+     "teste": "risco_0705",
+     "modelo": "modelo_antigo",
+     "sorteios": 10,
+     "F1_medio": 0.48,
+     "F1_min": 0.439,
+     "F1_max": 0.585,
+     "IoU_medio": 0.317
+    },
+    {
+     "teste": "risco_0705",
+     "modelo": "modelo_novo",
+     "sorteios": 10,
+     "F1_medio": 0.544,
+     "F1_min": 0.53,
+     "F1_max": 0.55,
+     "IoU_medio": 0.374
+    },
+    {
+     "teste": "risco_0705",
+     "modelo": "motor_regua",
+     "sorteios": 10,
+     "F1_medio": 0.765,
+     "F1_min": 0.765,
+     "F1_max": 0.765,
+     "IoU_medio": 0.619
+    }
+   ],
+   "blocos_128m": [
+    {
+     "protocolo": "evento cruzado",
+     "teste": "pico_2505",
+     "modelo": "modelo_antigo",
+     "AP": 0.552,
+     "F1": 0.623,
+     "IoU": 0.452
+    },
+    {
+     "protocolo": "evento cruzado",
+     "teste": "pico_2505",
+     "modelo": "modelo_novo",
+     "AP": 0.775,
+     "F1": 0.606,
+     "IoU": 0.434,
+     "IC90_delta_AP_vs_antigo": [
+      0.084,
+      0.298
+     ]
+    },
+    {
+     "protocolo": "evento cruzado",
+     "teste": "pico_2505",
+     "modelo": "motor_regua",
+     "AP": 0.568,
+     "F1": 0.605,
+     "IoU": 0.434,
+     "IC90_delta_AP_vs_antigo": [
+      -0.033,
+      0.062
+     ]
+    },
+    {
+     "protocolo": "evento cruzado",
+     "teste": "pico_2505",
+     "modelo": "teste: limiar condicionado sozinho",
+     "AP": 0.831,
+     "F1": 0.601,
+     "IoU": 0.43,
+     "IC90_delta_AP_vs_antigo": [
+      0.097,
+      0.388
+     ]
+    },
+    {
+     "protocolo": "evento cruzado",
+     "teste": "pico_2505",
+     "modelo": "teste: antigo + sementes corrigidas",
+     "AP": 0.739,
+     "F1": 0.593,
+     "IoU": 0.421,
+     "IC90_delta_AP_vs_antigo": [
+      0.084,
+      0.248
+     ]
+    },
+    {
+     "protocolo": "evento cruzado",
+     "teste": "pico_2505",
+     "modelo": "teste: antigo + hidrografia do colega",
+     "AP": 0.507,
+     "F1": 0.607,
+     "IoU": 0.435,
+     "IC90_delta_AP_vs_antigo": [
+      -0.118,
+      0.039
+     ]
+    },
+    {
+     "protocolo": "evento cruzado",
+     "teste": "pico_2505",
+     "modelo": "colega_unet",
+     "AP": 0.544,
+     "F1": 0.603,
+     "IoU": 0.432,
+     "IC90_delta_AP_vs_antigo": [
+      -0.128,
+      0.095
+     ]
+    },
+    {
+     "protocolo": "evento cruzado + espacial",
+     "teste": "pico_2505",
+     "modelo": "modelo_antigo",
+     "AP": 0.491,
+     "F1": 0.611,
+     "IoU": 0.44
+    },
+    {
+     "protocolo": "evento cruzado + espacial",
+     "teste": "pico_2505",
+     "modelo": "modelo_novo",
+     "AP": 0.782,
+     "F1": 0.6,
+     "IoU": 0.428,
+     "IC90_delta_AP_vs_antigo": [
+      0.052,
+      0.377
+     ]
+    },
+    {
+     "protocolo": "evento cruzado + espacial",
+     "teste": "pico_2505",
+     "modelo": "motor_regua",
+     "AP": 0.568,
+     "F1": 0.605,
+     "IoU": 0.434,
+     "IC90_delta_AP_vs_antigo": [
+      -0.052,
+      0.163
+     ]
+    },
+    {
+     "protocolo": "evento cruzado + espacial",
+     "teste": "pico_2505",
+     "modelo": "teste: limiar condicionado sozinho",
+     "AP": 0.831,
+     "F1": 0.601,
+     "IoU": 0.43,
+     "IC90_delta_AP_vs_antigo": [
+      0.055,
+      0.449
+     ]
+    },
+    {
+     "protocolo": "evento cruzado + espacial",
+     "teste": "pico_2505",
+     "modelo": "teste: antigo + sementes corrigidas",
+     "AP": 0.694,
+     "F1": 0.591,
+     "IoU": 0.419,
+     "IC90_delta_AP_vs_antigo": [
+      0.054,
+      0.256
+     ]
+    },
+    {
+     "protocolo": "evento cruzado + espacial",
+     "teste": "pico_2505",
+     "modelo": "teste: antigo + hidrografia do colega",
+     "AP": 0.409,
+     "F1": 0.588,
+     "IoU": 0.416,
+     "IC90_delta_AP_vs_antigo": [
+      -0.24,
+      -0.0
+     ]
+    },
+    {
+     "protocolo": "evento cruzado + espacial",
+     "teste": "pico_2505",
+     "modelo": "colega_unet",
+     "AP": 0.393,
+     "F1": 0.532,
+     "IoU": 0.363,
+     "IC90_delta_AP_vs_antigo": [
+      -0.278,
+      -0.017
+     ]
+    },
+    {
+     "protocolo": "mesmo evento, blocos de validação",
+     "teste": "pico_2505",
+     "modelo": "modelo_antigo",
+     "AP": 0.923
+    },
+    {
+     "protocolo": "mesmo evento, blocos de validação",
+     "teste": "pico_2505",
+     "modelo": "modelo_novo",
+     "AP": 0.929,
+     "IC90_delta_AP_vs_antigo": [
+      -0.0,
+      0.058
+     ]
+    },
+    {
+     "protocolo": "mesmo evento, blocos de validação",
+     "teste": "pico_2505",
+     "modelo": "motor_regua",
+     "AP": 0.885,
+     "IC90_delta_AP_vs_antigo": [
+      -0.087,
+      0.022
+     ]
+    },
+    {
+     "protocolo": "mesmo evento, blocos de validação",
+     "teste": "pico_2505",
+     "modelo": "teste: limiar condicionado sozinho",
+     "AP": 0.888,
+     "IC90_delta_AP_vs_antigo": [
+      -0.084,
+      0.029
+     ]
+    },
+    {
+     "protocolo": "mesmo evento, blocos de validação",
+     "teste": "pico_2505",
+     "modelo": "teste: antigo + sementes corrigidas",
+     "AP": 0.928,
+     "IC90_delta_AP_vs_antigo": [
+      -0.0,
+      0.074
+     ]
+    },
+    {
+     "protocolo": "mesmo evento, blocos de validação",
+     "teste": "pico_2505",
+     "modelo": "teste: antigo + hidrografia do colega",
+     "AP": 0.953,
+     "IC90_delta_AP_vs_antigo": [
+      -0.017,
+      0.208
+     ]
+    },
+    {
+     "protocolo": "mesmo evento, blocos de validação",
+     "teste": "pico_2505",
+     "modelo": "colega_unet",
+     "AP": null,
+     "situacao": "não avaliado por tempo"
+    },
+    {
+     "protocolo": "evento cruzado",
+     "teste": "risco_0705",
+     "modelo": "modelo_antigo",
+     "AP": 0.839,
+     "F1": 0.606,
+     "IoU": 0.435
+    },
+    {
+     "protocolo": "evento cruzado",
+     "teste": "risco_0705",
+     "modelo": "modelo_novo",
+     "AP": 0.867,
+     "F1": 0.529,
+     "IoU": 0.36,
+     "IC90_delta_AP_vs_antigo": [
+      0.016,
+      0.049
+     ]
+    },
+    {
+     "protocolo": "evento cruzado",
+     "teste": "risco_0705",
+     "modelo": "motor_regua",
+     "AP": 0.845,
+     "F1": 0.765,
+     "IoU": 0.619,
+     "IC90_delta_AP_vs_antigo": [
+      -0.022,
+      0.041
+     ]
+    },
+    {
+     "protocolo": "evento cruzado",
+     "teste": "risco_0705",
+     "modelo": "teste: limiar condicionado sozinho",
+     "AP": 0.844,
+     "F1": 0.567,
+     "IoU": 0.395,
+     "IC90_delta_AP_vs_antigo": [
+      -0.029,
+      0.038
+     ]
+    },
+    {
+     "protocolo": "evento cruzado",
+     "teste": "risco_0705",
+     "modelo": "teste: antigo + sementes corrigidas",
+     "AP": 0.862,
+     "F1": 0.524,
+     "IoU": 0.355,
+     "IC90_delta_AP_vs_antigo": [
+      0.013,
+      0.039
+     ]
+    },
+    {
+     "protocolo": "evento cruzado",
+     "teste": "risco_0705",
+     "modelo": "teste: antigo + hidrografia do colega",
+     "AP": 0.814,
+     "F1": 0.618,
+     "IoU": 0.447,
+     "IC90_delta_AP_vs_antigo": [
+      -0.059,
+      0.005
+     ]
+    },
+    {
+     "protocolo": "evento cruzado",
+     "teste": "risco_0705",
+     "modelo": "colega_unet",
+     "AP": null,
+     "situacao": "não avaliado por tempo"
+    },
+    {
+     "protocolo": "evento cruzado + espacial",
+     "teste": "risco_0705",
+     "modelo": "modelo_antigo",
+     "AP": 0.818,
+     "F1": 0.627,
+     "IoU": 0.457
+    },
+    {
+     "protocolo": "evento cruzado + espacial",
+     "teste": "risco_0705",
+     "modelo": "modelo_novo",
+     "AP": 0.853,
+     "F1": 0.516,
+     "IoU": 0.347,
+     "IC90_delta_AP_vs_antigo": [
+      0.018,
+      0.057
+     ]
+    },
+    {
+     "protocolo": "evento cruzado + espacial",
+     "teste": "risco_0705",
+     "modelo": "motor_regua",
+     "AP": 0.845,
+     "F1": 0.765,
+     "IoU": 0.619,
+     "IC90_delta_AP_vs_antigo": [
+      -0.005,
+      0.067
+     ]
+    },
+    {
+     "protocolo": "evento cruzado + espacial",
+     "teste": "risco_0705",
+     "modelo": "teste: limiar condicionado sozinho",
+     "AP": 0.844,
+     "F1": 0.567,
+     "IoU": 0.395,
+     "IC90_delta_AP_vs_antigo": [
+      -0.021,
+      0.072
+     ]
+    },
+    {
+     "protocolo": "evento cruzado + espacial",
+     "teste": "risco_0705",
+     "modelo": "teste: antigo + sementes corrigidas",
+     "AP": 0.848,
+     "F1": 0.584,
+     "IoU": 0.412,
+     "IC90_delta_AP_vs_antigo": [
+      0.018,
+      0.048
+     ]
+    },
+    {
+     "protocolo": "evento cruzado + espacial",
+     "teste": "risco_0705",
+     "modelo": "teste: antigo + hidrografia do colega",
+     "AP": 0.817,
+     "F1": 0.588,
+     "IoU": 0.416,
+     "IC90_delta_AP_vs_antigo": [
+      -0.036,
+      0.028
+     ]
+    },
+    {
+     "protocolo": "evento cruzado + espacial",
+     "teste": "risco_0705",
+     "modelo": "colega_unet",
+     "AP": null,
+     "situacao": "não avaliado por tempo"
+    },
+    {
+     "protocolo": "mesmo evento, blocos de validação",
+     "teste": "risco_0705",
+     "modelo": "modelo_antigo",
+     "AP": 0.967
+    },
+    {
+     "protocolo": "mesmo evento, blocos de validação",
+     "teste": "risco_0705",
+     "modelo": "modelo_novo",
+     "AP": 0.967,
+     "IC90_delta_AP_vs_antigo": [
+      -0.006,
+      0.005
+     ]
+    },
+    {
+     "protocolo": "mesmo evento, blocos de validação",
+     "teste": "risco_0705",
+     "modelo": "motor_regua",
+     "AP": 0.944,
+     "IC90_delta_AP_vs_antigo": [
+      -0.076,
+      0.006
+     ]
+    },
+    {
+     "protocolo": "mesmo evento, blocos de validação",
+     "teste": "risco_0705",
+     "modelo": "teste: limiar condicionado sozinho",
+     "AP": 0.945,
+     "IC90_delta_AP_vs_antigo": [
+      -0.081,
+      0.005
+     ]
+    },
+    {
+     "protocolo": "mesmo evento, blocos de validação",
+     "teste": "risco_0705",
+     "modelo": "teste: antigo + sementes corrigidas",
+     "AP": 0.97,
+     "IC90_delta_AP_vs_antigo": [
+      -0.001,
+      0.014
+     ]
+    },
+    {
+     "protocolo": "mesmo evento, blocos de validação",
+     "teste": "risco_0705",
+     "modelo": "teste: antigo + hidrografia do colega",
+     "AP": 0.957,
+     "IC90_delta_AP_vs_antigo": [
+      -0.036,
+      0.046
+     ]
+    },
+    {
+     "protocolo": "mesmo evento, blocos de validação",
+     "teste": "risco_0705",
+     "modelo": "colega_unet",
+     "AP": 0.707,
+     "IC90_delta_AP_vs_antigo": [
+      -0.44,
+      -0.117
+     ]
+    }
+   ],
+   "mancha_2024_por_pixel": [
+    {
+     "modelo": "modelo_antigo",
+     "F1": 0.791,
+     "IoU": 0.654,
+     "nivel_calibrado_por_dobra_m": [
+      3.1,
+      3.1,
+      3.1,
+      3.1,
+      2.9
+     ]
+    },
+    {
+     "modelo": "modelo_novo",
+     "F1": 0.844,
+     "IoU": 0.73,
+     "nivel_calibrado_por_dobra_m": [
+      2.6,
+      2.6,
+      2.6,
+      2.6,
+      2.6
+     ]
+    },
+    {
+     "modelo": "teste: MDT condicionado do colega",
+     "F1": 0.818,
+     "IoU": 0.692,
+     "nivel_calibrado_por_dobra_m": [
+      3.3,
+      3.3,
+      3.3,
+      3.35,
+      3.1
+     ]
+    },
+    {
+     "modelo": "colega_unet",
+     "F1": null,
+     "IoU": null,
+     "situacao": "não avaliado por tempo"
+    }
+   ],
+   "mancha_nota": "Aqui o nível é recalibrado em cada dobra. No painel o deslocamento continua o de 2024; ver correcao_sem_dique.",
+   "nivel": {
+    "modelo_antigo_e_novo": [
+     {
+      "horizonte_dias": 1,
+      "dias": 120,
+      "MAE_m": 0.055,
+      "erro_max_m": 0.33
+     },
+     {
+      "horizonte_dias": 2,
+      "dias": 113,
+      "MAE_m": 0.083,
+      "erro_max_m": 0.53
+     },
+     {
+      "horizonte_dias": 3,
+      "dias": 112,
+      "MAE_m": 0.097,
+      "erro_max_m": 0.63
+     }
+    ],
+    "colega": null,
+    "nota": "Persistência, só dados de 2024. O colega não prevê nível."
+   },
+   "tempo_severo": {
+    "colega": null,
+    "nota": "Treino até 2021 e teste 2022-2025 só no modelo. O colega não tem modelo de tempo severo."
+   },
+   "limites": [
+    "Os dois eventos são da mesma cheia (7 e 25/05/2024) e dividem a maior parte dos blocos positivos.",
+    "risco_0705 é um mapa de risco, não água observada.",
+    "O corte treino até 2021 / teste 2022-2025 não existe para a mancha: só há rótulo de 2024.",
+    "O MDT condicionado foi escolhido entre variantes olhando estes mesmos eventos; confirmar numa próxima cheia."
+   ]
+  }
+ }
+}
