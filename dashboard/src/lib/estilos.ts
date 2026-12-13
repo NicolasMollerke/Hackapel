@@ -12,4 +12,4 @@ export const CAMPO =
 
 export const TH = 'py-gutter-sm px-gutter-sm text-left font-headline text-label-md text-light-on-surface-variant';
 export const TD = 'py-gutter-sm px-gutter-sm font-body text-body-md text-light-on-surface align-top';
-export const NUM = 'font-mono text-mono-md tabular-nums';
+export const NUM = 'font-body text-body-md tabular-nums';

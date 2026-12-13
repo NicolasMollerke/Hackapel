@@ -1,5 +1,5 @@
 import type { Acao, Aviso } from '../services/api';
-import { fmtNivel } from './formato';
+import { fmtNivel } from './formato.ts';
 
 /** Níveis da tela, do mais leve ao mais grave (enum acao_alerta do banco). */
 export const NIVEIS: { acao: Acao; rotulo: string; descricao: string }[] = [
@@ -91,3 +91,9 @@ export function fmtHectares(m2: number): string {
   const ha = m2 / 10_000;
   return `${ha.toLocaleString('pt-BR', { maximumFractionDigits: ha < 10 ? 1 : 0 })} ha`;
 }
+
+/** Avisos no app que saem sozinhos nas próximas horas, o primeiro a vencer antes. */
+export const avisosAVencer = (avisos: Aviso[], agora: number, horas = 6): Aviso[] =>
+  avisos
+    .filter((a) => !a.rascunho && a.expira_em && situacaoDoAviso(a, agora) === 'em_vigor' && Date.parse(a.expira_em) - agora <= horas * 3_600_000)
+    .sort((a, b) => Date.parse(a.expira_em!) - Date.parse(b.expira_em!));

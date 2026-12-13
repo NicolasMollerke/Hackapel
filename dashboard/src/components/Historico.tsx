@@ -11,7 +11,7 @@ export function Historico({ entidade, id, versao }: { entidade: string; id: numb
     <ol className="flex flex-col gap-gutter-xs">
       {(dados ?? []).map((e) => (
         <li key={e.id} className="font-body text-label-md">
-          <span className="font-mono">{fmtDataHora(e.quando)}</span> · {e.agente_nome}: {descreverEvento(e)}
+          <span className="tabular-nums">{fmtDataHora(e.quando)}</span> · {e.agente_nome}: {descreverEvento(e)}
         </li>
       ))}
     </ol>

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Feature, FeatureCollection, Geometry } from 'geojson';
 
+import { Glossario } from '../components/Ajuda';
 import { CLASSE_CARTAO } from '../components/Cartao';
 import { FiltroPrevisao } from '../components/FiltroPrevisao';
 import { MapaComCamadas } from '../components/Mapa';
@@ -25,7 +26,7 @@ type Modo = 'profundidade' | 'faixa' | 'domicilios';
 type Ligavel = 'abrigos' | 'ocorrencias' | 'microrregioes' | 'infraestrutura' | 'suscetibilidade' | 'prefeitura' | 'ufpel' | 'satelite';
 type Selecionado = { titulo: string; linhas: [string, string][]; geometria: Geometry };
 
-const ROTULO_MODO: Record<Modo, string> = { profundidade: 'Profundidade', faixa: 'Chance na faixa prevista', domicilios: 'Domicílios por região' };
+const ROTULO_MODO: Record<Modo, string> = { profundidade: 'Profundidade', faixa: 'Chance na faixa prevista', domicilios: 'Casas por região' };
 const COR_2024 = { prefeitura: '#6D28D9', ufpel: '#0077A8', satelite: '#BE185D' } as const;
 const CORES_ACAO: Cor = ['match', ['get', 'acao'], 'evacuar', COR_ACAO.evacuar, 'preparar_saida', COR_ACAO.preparar_saida, COR_ACAO.atencao];
 const LEGENDA_PROFUNDIDADE = [
@@ -35,9 +36,9 @@ const LEGENDA_PROFUNDIDADE = [
 ];
 // Um tom só, do claro (menos provável) ao escuro.
 const LEGENDA_FAIXA = [
-  ['p95', '#9DB9E8', 'Só se o nível chegar perto do P95'],
-  ['p50', '#4A74B4', 'A partir da mediana'],
-  ['p05', '#0F2D52', 'Já no P05: alaga em quase toda a faixa'],
+  ['p95', '#9DB9E8', 'Só se o nível chegar perto do limite alto'],
+  ['p50', '#4A74B4', 'A partir do nível provável'],
+  ['p05', '#0F2D52', 'Mesmo no limite baixo: alaga em quase toda a faixa'],
 ] as const;
 const FAIXAS_DOMICILIOS = [[1, '#CFE0FA'], [10, '#9DB9E8'], [50, '#4A74B4'], [200, '#0F2D52']] as const;
 const COR_ABRIGO = '#006B2C';
@@ -133,7 +134,7 @@ export function MapaRisco() {
       geometria: f.geometry,
       linhas: [
         ['Região', f.properties.macrorregiao],
-        ['Domicílios atingidos (média)', id ? fmtInteiro(m?.domicilios ?? 0) : 'cenário sem mapa'],
+        ['Casas em risco (média)', id ? fmtInteiro(m?.domicilios ?? 0) : 'cenário sem mapa'],
         ['Chance média por domicílio, se este cenário valer', m?.prob_media == null ? '—' : `${fmtInteiro(m.prob_media * 100)}%`],
         ...(m?.prof_media_m == null ? [] : [['Profundidade média nas casas atingidas', fmtMetros(m.prof_media_m)] as [string, string]]),
       ],
@@ -186,6 +187,7 @@ export function MapaRisco() {
   return (
     <>
       <Cabecalho titulo="Mapa de risco" texto="O que alaga em cada prazo, se o cenário escolhido acontecer. Uso interno: previsões ainda sem revisão também aparecem aqui.">
+        <Glossario />
         {carga.dados && <FiltroPrevisao rodadas={carga.dados.rodadas} rodada={rodada} />}
       </Cabecalho>
       <Carga carga={carga} altura="h-[70vh]">
@@ -287,7 +289,7 @@ export function MapaRisco() {
               </ul>
               {resumo && (
                 <p className="font-body text-label-md text-light-on-surface-variant">
-                  Domicílios na faixa de 90%: {fmtFaixa(resumo.domicilios.p05, resumo.domicilios.p95)}
+                  Casas, 9 em cada 10 vezes: {fmtFaixa(resumo.domicilios.p05, resumo.domicilios.p95)}
                 </p>
               )}
             </section>

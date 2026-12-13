@@ -28,7 +28,7 @@ export function FilaValidacao({ horizontes, rodadaEm, className = 'lg:col-span-5
       <div className="flex flex-col gap-gutter-sm">
         {horizontes.map((h) => {
           const revisadas = CENARIOS.filter((c) => h.previsoes[c] && h.previsoes[c]?.status !== 'pendente');
-          const limite = (c: Cenario) => casas(h.domicilios_faixa[c].max);
+          const limite = (c: Cenario) => casas(h.domicilios_central[c]);
           return (
             <div
               key={h.horizonte_dias}
@@ -40,10 +40,10 @@ export function FilaValidacao({ horizontes, rodadaEm, className = 'lg:col-span-5
                 </span>
                 <span
                   className="font-body text-body-md text-light-on-surface-variant"
-                  title="No limite alto da faixa do nível"
+                  title="No nível provável"
                 >
                   <span className="block">Com a proteção: {limite('resiste')}</span>
-                  <span className="block">Se um dique falhar: até {limite('falha')}</span>
+                  <span className="block">Se um dique falhar: {limite('falha')}</span>
                 </span>
                 {revisadas.length > 0 && (
                   <span className="flex flex-wrap gap-gutter-xs">
@@ -62,7 +62,7 @@ export function FilaValidacao({ horizontes, rodadaEm, className = 'lg:col-span-5
                 href={`#validar-previsoes?h=${h.horizonte_dias * 24}&c=D`}
                 className="min-h-10 px-gutter-md rounded border border-light-primary bg-light-surface-container-lowest text-light-primary font-headline text-label-md inline-flex items-center hover:bg-light-surface-container shrink-0"
               >
-                Revisar
+                Decidir
               </a>
             </div>
           );

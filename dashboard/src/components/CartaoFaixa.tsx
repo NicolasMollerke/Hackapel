@@ -6,7 +6,7 @@ import { Cartao } from './Cartao';
 /** Nível previsto em UM prazo: os três números são do mesmo horário. */
 export function CartaoFaixa({ horizonte, cota }: { horizonte: HorizonteRodada; cota: number | null }) {
   const { p05, p50, p95 } = horizonte.nivel;
-  const colunas: [string, string][] = [['P05', fmtNivel(p05)], ['Mediana', fmtNivel(p50)], ['P95', fmtMetros(p95)]];
+  const colunas: [string, string][] = [['Limite baixo', fmtNivel(p05)], ['Provável', fmtNivel(p50)], ['Limite alto', fmtMetros(p95)]];
   return (
     <Cartao className="flex flex-col justify-between gap-gutter-xs">
       <span className="font-headline text-label-md text-light-on-surface-variant">
@@ -16,7 +16,7 @@ export function CartaoFaixa({ horizonte, cota }: { horizonte: HorizonteRodada; c
         {colunas.map(([rotulo, valor]) => (
           <div key={rotulo} className="flex flex-col">
             <span className="font-headline text-label-sm text-light-on-surface-variant">{rotulo}</span>
-            <span className="font-mono text-title-lg text-light-on-surface tabular-nums whitespace-nowrap">{valor}</span>
+            <span className="font-headline text-title-lg text-light-on-surface tabular-nums whitespace-nowrap">{valor}</span>
           </div>
         ))}
       </div>

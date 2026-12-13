@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 
+import { Glossario } from '../components/Ajuda';
 import { CLASSE_CARTAO } from '../components/Cartao';
 import { TabelaDiferencas } from '../components/Diferencas';
 import { Mapa } from '../components/Mapa';
@@ -83,7 +84,9 @@ export function Simulacoes() {
 
   return (
     <>
-      <Cabecalho titulo="Simulações" texto="Compare dois cenários no mesmo nível e com a mesma chuva. É um exercício: não entra na fila, não muda a previsão original e não pode ser publicado." />
+      <Cabecalho titulo="Simulações" texto="Compare dois cenários no mesmo nível e com a mesma chuva. É um exercício: não entra na fila, não muda a previsão original e não pode ser publicado.">
+        <Glossario />
+      </Cabecalho>
       <form onSubmit={enviar} className={`${CLASSE_CARTAO} flex flex-col gap-gutter-md`}>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-start">
           <Campo rotulo="Partir de">
@@ -91,8 +94,8 @@ export function Simulacoes() {
               <option value="">Valores livres</option>
               <option value="2024">Pico de maio de 2024 (3,12 m, Porto)</option>
               {(dados?.rodada?.horizontes ?? []).flatMap((h) => [
-                <option key={`${h.horizonte_horas}:p50`} value={`${h.horizonte_horas}:p50`}>{rotuloHoras(h.horizonte_horas)}: mediana {fmtMetros(h.nivel.p50)}</option>,
-                <option key={`${h.horizonte_horas}:p95`} value={`${h.horizonte_horas}:p95`}>{rotuloHoras(h.horizonte_horas)}: P95 {fmtMetros(h.nivel.p95)}</option>,
+                <option key={`${h.horizonte_horas}:p50`} value={`${h.horizonte_horas}:p50`}>{rotuloHoras(h.horizonte_horas)}: nível provável {fmtMetros(h.nivel.p50)}</option>,
+                <option key={`${h.horizonte_horas}:p95`} value={`${h.horizonte_horas}:p95`}>{rotuloHoras(h.horizonte_horas)}: limite alto da faixa {fmtMetros(h.nivel.p95)}</option>,
               ])}
             </select>
           </Campo>

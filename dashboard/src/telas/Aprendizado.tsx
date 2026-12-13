@@ -79,7 +79,7 @@ function Numero({ rotulo, valor, texto }: { rotulo: string; valor: string; texto
   return (
     <div className={CLASSE_CARTAO}>
       <span className="font-headline text-label-md text-light-on-surface-variant">{rotulo}</span>
-      <p className="font-mono text-title-lg break-words">{valor}</p>
+      <p className="font-headline text-title-lg break-words">{valor}</p>
       {texto && <span className="font-body text-label-sm">{texto}</span>}
     </div>
   );

@@ -46,7 +46,7 @@ export function TempoSevero() {
             <thead>
               <tr className="border-b border-light-outline-variant">
                 <th className={TH}>Ameaça</th>
-                {dias.map((d) => <th key={d.dia} className={TH}>{fmtDiaSemana(d.dia)} <span className="block font-mono text-label-sm">{d.dia.slice(8)}/{d.dia.slice(5, 7)}</span></th>)}
+                {dias.map((d) => <th key={d.dia} className={TH}>{fmtDiaSemana(d.dia)} <span className="block font-body text-label-sm">{d.dia.slice(8)}/{d.dia.slice(5, 7)}</span></th>)}
               </tr>
             </thead>
             <tbody className="divide-y divide-light-surface-variant">
