@@ -1,5 +1,7 @@
 import { Text, type TextProps } from 'react-native';
 
+import { useModoAcessivel } from '@/hooks/use-modo-acessivel';
+
 // Variantes de texto do design system (classes geradas a partir de design-tokens.js).
 const VARIANTS = {
   headline: 'font-headline text-headline-lg',
@@ -11,6 +13,20 @@ const VARIANTS = {
   labelSmall: 'font-label text-label-sm',
   mono: 'font-mono text-mono-md',
 } as const;
+
+// Modo acessível: letras bem maiores, sem fonte monoespaçada. O limite de ampliação evita que a soma com a
+// fonte máxima do sistema deixe uma palavra maior que a tela.
+const ACESSIVEIS: Record<keyof typeof VARIANTS, string> = {
+  headline: 'font-headline text-acessivel-xl',
+  title: 'font-title text-acessivel-lg',
+  titleSmall: 'font-title text-acessivel-md',
+  body: 'font-body text-acessivel-md',
+  bodyLarge: 'font-body text-acessivel-md',
+  label: 'font-label text-acessivel-md',
+  labelSmall: 'font-label text-acessivel-md',
+  mono: 'font-label text-acessivel-md',
+};
+const AMPLIACAO = { headline: 1.35, title: 1.45 } as Partial<Record<keyof typeof VARIANTS, number>>;
 
 const TONES = {
   default: 'text-light-on-surface',
@@ -31,6 +47,14 @@ export function ThemedText({
   className = '',
   ...rest
 }: ThemedTextProps) {
-  const toneClass = tone === 'none' ? '' : TONES[tone];
-  return <Text className={`${VARIANTS[variant]} ${toneClass} ${className}`} {...rest} />;
+  const { ativo } = useModoAcessivel();
+  // No modo acessível não há texto apagado: contraste máximo.
+  const toneClass = tone === 'none' ? '' : TONES[ativo && tone === 'muted' ? 'default' : tone];
+  return (
+    <Text
+      className={`${ativo ? ACESSIVEIS[variant] : VARIANTS[variant]} ${toneClass} ${className}`}
+      maxFontSizeMultiplier={ativo ? AMPLIACAO[variant] ?? 1.65 : undefined}
+      {...rest}
+    />
+  );
 }

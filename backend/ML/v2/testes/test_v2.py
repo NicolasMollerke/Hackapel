@@ -97,11 +97,11 @@ def test_faixa_que_nao_cobre_impede_a_promocao(tmp_path):
     db = banco(tmp_path); semear(db, 70, meia=.04); c = ap.comparar(db, "velho", "novo"); assert c["situacao"] == "manter ativo" and "faixa" in c["contra"][0] and c["aviso"]
 
 
-def test_treino_so_com_dados_novos_suficientes(tmp_path):
-    db = banco(tmp_path); db.execute("INSERT INTO modelo VALUES('m','x','2026-01-01 00:00:00','a','n')"); ap.definir(db, "ativo", "m")
-    db.executemany("INSERT INTO observado VALUES('88690050',?,1,'ANA','x')", [(str(pd.Timestamp("2025-12-01") + pd.Timedelta(hours=h)),) for h in range(24 * 50)]); assert 18 <= ap.dias_novos(db, "m") <= 20
+def test_treino_sem_dados_diz_o_que_falta(tmp_path, monkeypatch):
+    import retroativa as R
+    monkeypatch.setattr(R, "falta_de_dados", lambda: "Falta a telemetria da régua Porto em 2024."); db = banco(tmp_path); ap.definir(db, "ativo", "m")
     with pytest.raises(SystemExit) as e: ap.candidato(db)
-    assert e.value.code == ap.RECUSADO
+    assert e.value.code == ap.RECUSADO and ap.papel(db, "candidato") is None
 
 
 def test_uma_execucao_por_vez(tmp_path, monkeypatch):

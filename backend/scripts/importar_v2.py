@@ -14,6 +14,26 @@ def _d(valor, casas: int):
     return None if valor is None else Decimal(str(round(float(valor), casas)))
 
 
+PRAZOS_H = (0, 1, 3, 6, 12, 24, 48, 72, 168)
+CENARIOS = tuple("ABCDEFG")
+
+
+def conferir_completa(plano: dict) -> None:
+    """Uma rodada nova do v2 tem os 9 prazos x 7 cenários e diz de qual régua é. Sem isso ela entraria pela
+    metade (só A e D, sem régua) e ninguém conseguiria ajustar as previsões."""
+    from scripts.importar_motor import ErroImportacao
+
+    tem = {(p["horizonte_horas"], p["cenario"]) for p in plano["previsoes"]}
+    faltam = {(h, c) for h in PRAZOS_H for c in CENARIOS} - tem
+    sem_regua = [p for p in plano["previsoes"] if not p.get("referencia")]
+    if faltam or sem_regua or not plano["execucao"].get("referencia"):
+        raise ErroImportacao(
+            f"rodada incompleta do MARÉ v2: faltam {len(faltam)} das {len(PRAZOS_H) * len(CENARIOS)} previsões"
+            f"{' e a régua da leitura' if sem_regua or not plano['execucao'].get('referencia') else ''}. "
+            "A saída é do formato antigo: rode o modelo de novo com o código atual."
+        )
+
+
 def completar(plano: dict, v2: dict, manchas: dict, entradas_base: dict) -> None:
     """Troca as previsões do formato antigo pelas da rodada completa. Altera `plano`."""
     from scripts.importar_motor import ErroImportacao, resumo_da_execucao

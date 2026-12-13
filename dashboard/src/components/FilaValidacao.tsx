@@ -1,5 +1,6 @@
-import { fmtFaixa, fmtHora, fmtMetros, rotuloHorizonte } from '../lib/formato';
+import { fmtHora, fmtMetros, rotuloHorizonte } from '../lib/formato';
 import { CLASSE_STATUS, NOME_CENARIO, NOME_STATUS } from '../lib/risco';
+import { casas } from '../lib/situacao';
 import type { Cenario, HorizonteResumo } from '../services/api';
 import { Cartao } from './Cartao';
 
@@ -20,14 +21,14 @@ export function FilaValidacao({ horizontes, rodadaEm, className = 'lg:col-span-5
           Fila de validação{rodadaEm ? ` · Rodada ${fmtHora(rodadaEm)}` : ''}
         </h2>
         <p className="font-body text-body-md text-light-on-surface-variant">
-          Um item por horizonte para revisão antes da publicação.
+          Uma linha por dia. Cada previsão precisa de uma decisão antes de publicar.
         </p>
       </header>
 
       <div className="flex flex-col gap-gutter-sm">
         {horizontes.map((h) => {
           const revisadas = CENARIOS.filter((c) => h.previsoes[c] && h.previsoes[c]?.status !== 'pendente');
-          const faixa = (c: Cenario) => fmtFaixa(h.domicilios_faixa[c].min, h.domicilios_faixa[c].max);
+          const limite = (c: Cenario) => casas(h.domicilios_central[c]);
           return (
             <div
               key={h.horizonte_dias}
@@ -35,14 +36,14 @@ export function FilaValidacao({ horizontes, rodadaEm, className = 'lg:col-span-5
             >
               <div className="flex flex-col gap-gutter-xs">
                 <span className="font-headline text-title-md text-light-on-surface">
-                  {rotuloHorizonte(h.horizonte_dias)} · Central {fmtMetros(h.nivel_central_m)}
+                  {rotuloHorizonte(h.horizonte_dias)} · {fmtMetros(h.nivel_central_m)}
                 </span>
                 <span
-                  className="font-mono text-mono-md text-light-on-surface-variant tabular-nums"
-                  title="Domicílios do nível mínimo ao máximo da faixa"
+                  className="font-body text-body-md text-light-on-surface-variant"
+                  title="No nível provável"
                 >
-                  <span className="whitespace-nowrap">Dique: {faixa('resiste')}</span> ·{' '}
-                  <span className="whitespace-nowrap">Sem dique: {faixa('falha')}</span>
+                  <span className="block">Com a proteção: {limite('resiste')}</span>
+                  <span className="block">Se um dique falhar: {limite('falha')}</span>
                 </span>
                 {revisadas.length > 0 && (
                   <span className="flex flex-wrap gap-gutter-xs">
@@ -61,7 +62,7 @@ export function FilaValidacao({ horizontes, rodadaEm, className = 'lg:col-span-5
                 href={`#validar-previsoes?h=${h.horizonte_dias * 24}&c=D`}
                 className="min-h-10 px-gutter-md rounded border border-light-primary bg-light-surface-container-lowest text-light-primary font-headline text-label-md inline-flex items-center hover:bg-light-surface-container shrink-0"
               >
-                Revisar
+                Decidir
               </a>
             </div>
           );

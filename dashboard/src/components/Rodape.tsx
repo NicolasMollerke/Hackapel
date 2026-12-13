@@ -7,7 +7,7 @@ export function Rodape({ versaoModelo }: { versaoModelo: string | null }) {
       <span className="font-body text-label-sm text-light-on-surface-variant">
         Dados meteorológicos: Open-Meteo.com (CC BY 4.0)
       </span>
-      <span className="font-mono text-label-sm text-light-on-surface-variant tabular-nums">
+      <span className="font-body text-label-sm text-light-on-surface-variant tabular-nums">
         {versao ? `MARÉ v${versao} • ` : ''}Pelotas/RS
       </span>
     </footer>

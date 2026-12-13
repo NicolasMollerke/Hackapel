@@ -1,7 +1,7 @@
 {
- "gerado_em": "2026-12-13T00:57:43-03:00",
+ "gerado_em": "2026-12-13T10:24:27-03:00",
  "ativo": "a6d2c3639083",
- "candidato": null,
+ "candidato": "546f56948cac",
  "previsoes_gravadas": 16,
  "pares": 2,
  "desempenho": {
@@ -45,7 +45,11 @@
  "entradas_fora_da_faixa_de_treino": [
   0.022988505747126436
  ],
- "comparacao": null,
+ "comparacao": {
+  "situacao": "coletando",
+  "dias": 0,
+  "minimo": 60
+ },
  "modelos": {
   "ativo": {
    "id": "a6d2c3639083",
@@ -95,7 +99,17 @@
     }
    }
   },
-  "candidato": null
+  "candidato": {
+   "id": "546f56948cac",
+   "criado": "2026-12-13T10:24:27-03:00",
+   "treinado_ate": "2026-12-13 09:00:00",
+   "desde": "2026-12-13T10:24:27-03:00",
+   "previsoes": 0,
+   "primeira_emissao": null,
+   "ultima_emissao": null,
+   "pares": 0,
+   "desempenho": {}
+  }
  },
  "observacoes": {
   "total": 1105,
@@ -106,6 +120,22 @@
  "treino": {
   "dias_novos": 0,
   "minimo": 30
+ },
+ "promocao": {
+  "pode": false,
+  "base": "retroativa",
+  "motivos": [
+   "na cheia de 2024, com o nível alto, errou 11% mais que o modelo ativo",
+   "na cheia de 2024, com o nível alto, errou 4% mais que repetir a leitura atual",
+   "na cheia de 2024, deixou de prever nível alto 30 vezes, contra 23 do ativo",
+   "na cheia de 2024, a faixa acertou só 84% das vezes, e deveria acertar 90%",
+   "na cheia de 2026, com o nível alto, errou 24% mais que repetir a leitura atual"
+  ],
+  "operacao": {
+   "situacao": "coletando",
+   "dias": 0,
+   "minimo": 60
+  }
  },
  "nivel_alto_m": 1.5,
  "regua": "eclusa"

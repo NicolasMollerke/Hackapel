@@ -1,4 +1,5 @@
-import { fmtInteiro, rotuloHorizonte } from '../lib/formato';
+import { casas } from '../lib/situacao';
+import { rotuloHorizonte } from '../lib/formato';
 import type { PainelResumo } from '../services/api';
 
 type Props = { aviso: PainelResumo['aviso_dique'] };
@@ -19,8 +20,8 @@ export function AvisoDique({ aviso }: Props) {
       <div className="flex flex-col gap-gutter-xs">
         {aviso.ativo && (
           <span className="font-headline text-title-md text-on-risk-attention-container">
-            Atenção: a maior parte das casas atingidas depende do dique — {fmtInteiro(aviso.domicilios_falha)} domicílios
-            sem dique contra {fmtInteiro(aviso.domicilios_resiste)} com o dique funcionando{quando}.
+            Atenção: a maior parte das casas depende dos diques: se um dique falhar,
+            {' '}{casas(aviso.domicilios_falha)}; com a proteção funcionando, {casas(aviso.domicilios_resiste)}{quando}.
           </span>
         )}
         {aviso.nota_modelo && <span className="font-body text-label-sm">{aviso.nota_modelo}</span>}

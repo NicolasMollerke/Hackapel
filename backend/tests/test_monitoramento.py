@@ -113,14 +113,14 @@ def test_rodada_recebe_o_estado_registrado(monkeypatch, tmp_path):
     """rodar_mare entrega ao modelo o que a central registrou, e limpa a variável depois."""
     import json
     import os
-    import subprocess
 
     from scripts import rodar_mare
 
     visto = []
     monkeypatch.setattr(rodar_mare, "estado_protecao_do_banco", lambda: {"diques": "parcial"})
     monkeypatch.setattr(rodar_mare, "PASTAS_CACHE", [])
-    monkeypatch.setattr(subprocess, "run", lambda *a, **k: (
-        visto.append(json.load(open(os.environ["MARE_ESTADO_PROTECAO"]))), type("R", (), {"returncode": 0}))[1])
+    monkeypatch.setattr(rodar_mare, "conferir_ambiente_v2", lambda python: None)
+    monkeypatch.setattr(rodar_mare, "_rodar_etapa", lambda cmd: (
+        visto.append(json.load(open(os.environ["MARE_ESTADO_PROTECAO"]))), (0, ""))[1])
     rodar_mare.rodar_modelo_v2(None)
     assert visto == [{"diques": "parcial"}] * 2 and "MARE_ESTADO_PROTECAO" not in os.environ

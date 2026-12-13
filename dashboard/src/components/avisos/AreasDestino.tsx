@@ -37,7 +37,7 @@ function Item({ nome, detalhe, marcado, onAlternar, extra }: {
       <input type="checkbox" checked={marcado} onChange={onAlternar} className="mt-1 accent-light-primary" />
       <span className="flex flex-col gap-gutter-xs min-w-0">
         <span className="font-headline text-title-md text-light-on-surface">{nome}</span>
-        <span className="font-mono text-label-sm text-light-on-surface-variant tabular-nums">{detalhe}</span>
+        <span className="font-body text-label-sm text-light-on-surface-variant tabular-nums">{detalhe}</span>
         {extra}
       </span>
     </label>

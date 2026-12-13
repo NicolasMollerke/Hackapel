@@ -17,7 +17,7 @@ export function LocateButton({ onPress, disabled }: LocateButtonProps) {
       accessibilityLabel="Centralizar minha localização"
       accessibilityHint={disabled ? 'Permita o acesso à localização para usar' : undefined}
       accessibilityState={{ disabled }}
-      className={`h-12 w-12 items-center justify-center rounded border-2 border-light-outline bg-light-surface-container-lowest active:bg-light-surface-container-low ${
+      className={`h-[56px] w-[56px] items-center justify-center rounded border-2 border-light-outline bg-light-surface-container-lowest active:bg-light-surface-container-low ${
         disabled ? 'opacity-50' : ''
       }`}>
       <Icon name="my-location" className="text-headline-md text-light-primary" />

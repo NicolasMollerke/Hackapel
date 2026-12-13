@@ -6,6 +6,7 @@ import { Cabecalho, Campo, Carga, Recado, Selo } from '../components/ui';
 import { useCarregar } from '../hooks/useCarregar';
 import { selecionar } from '../hooks/useSelecao';
 import { NOME_REFERENCIA } from '../lib/cenarios';
+import { formatoAntigo } from '../lib/ajuste';
 import { baixarCsv } from '../lib/csv';
 import { BOTAO, CAMPO, TD, TH } from '../lib/estilos';
 import { detalhesDoEvento, nomeDaAcao } from '../lib/eventos';
@@ -107,6 +108,7 @@ function Rodadas() {
                   <td className={`${TD} whitespace-nowrap`}>{fmtDataHora(r.iniciada_em)}</td>
                   <td className={TD}>
                     <Selo className={r.status === 'erro' ? 'bg-risk-evacuate-container text-on-risk-evacuate-container' : 'bg-risk-normal-container text-on-risk-normal-container'}>{r.status === 'erro' ? `Erro${r.etapa_erro ? ` em ${r.etapa_erro}` : ''}` : 'Sucesso'}</Selo>
+                    {formatoAntigo(r) && <span className="block text-label-md text-light-on-surface-variant pt-gutter-xs">Formato antigo: só A e D, sem ajuste</span>}
                     {r.status === 'erro' && <span className="block text-label-md">{r.mensagem}</span>}
                   </td>
                   <td className={TD}>{r.regua_m ? `${fmtMetros(r.regua_m)}${r.referencia ? ` (${NOME_REFERENCIA[r.referencia]})` : ''}` : '—'}</td>

@@ -37,8 +37,8 @@ export function ShelterSheet({ posicao }: { posicao: Coordenada | null }) {
         accessibilityLabel={`${titulo}. ${detalhe}`}
         accessibilityHint={estado.tipo === 'erro' ? 'Tenta buscar de novo' : 'Abre ou fecha a lista'}
         accessibilityState={{ expanded: aberto }}
-        className="min-h-12 flex-row items-center gap-gutter-md">
-        <View className="h-12 w-12 items-center justify-center rounded-full bg-light-surface-container">
+        className="min-h-[56px] flex-row items-center gap-gutter-md">
+        <View className="h-[56px] w-[56px] items-center justify-center rounded-full bg-light-surface-container">
           <Icon name="home-work" className="text-headline-md text-light-primary" />
         </View>
         <View className="flex-1 gap-gutter-xs">

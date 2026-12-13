@@ -32,7 +32,7 @@ export function PreviaApp({ acao, titulo, mensagem, orientacoes, areas, regua }:
       <div className="rounded-md border border-light-outline bg-light-surface p-gutter-md flex flex-col gap-gutter-md">
         <div className="flex items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-sm">
           <span className="font-headline text-label-md text-light-primary">Defesa Civil Pelotas</span>
-          <span className="font-mono text-label-sm text-light-on-surface-variant tabular-nums">Agora · {fmtHora(agora.toISOString())}</span>
+          <span className="font-body text-label-sm text-light-on-surface-variant tabular-nums">Agora · {fmtHora(agora.toISOString())}</span>
         </div>
 
         <div className={`rounded-md border-2 p-gutter-md flex flex-col gap-gutter-sm ${estilo.cartao}`}>
@@ -41,7 +41,7 @@ export function PreviaApp({ acao, titulo, mensagem, orientacoes, areas, regua }:
               <span className="material-symbols-outlined text-label-md" aria-hidden="true">warning</span>
               {rotulo}
             </span>
-            {regua && <span className="font-mono text-label-sm text-light-on-surface tabular-nums">Canal: {fmtNivel(regua)} m</span>}
+            {regua && <span className="font-body text-label-sm text-light-on-surface tabular-nums">Canal: {fmtNivel(regua)} m</span>}
           </div>
           <h3 className={`font-headline text-title-lg ${estilo.texto}`}>{titulo || 'Título do aviso'}</h3>
           <p className={`font-body text-body-md whitespace-pre-line ${estilo.texto}`}>{mensagem || 'Orientação à população'}</p>

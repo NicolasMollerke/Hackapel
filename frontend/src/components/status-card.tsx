@@ -45,7 +45,7 @@ export function MessageCard({ icon, titulo, texto, onTentarDeNovo }: MessageCard
           onPress={onTentarDeNovo}
           accessibilityRole="button"
           accessibilityLabel="Tentar de novo"
-          className="min-h-[52px] flex-row items-center justify-center gap-gutter-sm rounded bg-light-primary px-gutter-xl py-gutter-md active:bg-light-primary-container">
+          className="min-h-[56px] flex-row items-center justify-center gap-gutter-sm rounded bg-light-primary px-gutter-xl py-gutter-md active:bg-light-primary-container">
           <Icon name="refresh" className="text-headline-md text-light-on-primary" />
           <ThemedText variant="title" tone="onPrimary">
             Tentar de novo

@@ -27,7 +27,7 @@ export function OfflineBanner({ descricao, salvoEm, motivo = 'Offline', onAtuali
         onPress={onAtualizar}
         accessibilityRole="button"
         accessibilityLabel="Tentar atualizar"
-        className="min-h-12 justify-center rounded px-gutter-sm active:bg-light-secondary">
+        className="min-h-[56px] justify-center rounded px-gutter-sm active:bg-light-secondary">
         <ThemedText variant="label" tone="none" className="text-light-inverse-primary">
           Atualizar
         </ThemedText>

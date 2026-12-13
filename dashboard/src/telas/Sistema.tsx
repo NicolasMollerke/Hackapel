@@ -58,7 +58,7 @@ function ListaAgentes({ eu }: { eu: number }) {
             {(carga.dados ?? []).map((a) => (
               <tr key={a.id}>
                 <td className={TD}>{a.nome}{a.id === eu && ' (você)'}</td>
-                <td className={`${TD} font-mono`}>{a.usuario}</td>
+                <td className={`${TD}`}>{a.usuario}</td>
                 <td className={TD}><select aria-label={`Perfil de ${a.nome}`} disabled={ocupado || a.id === eu} value={a.perfil} onChange={(e) => void executar(() => mudarAgente(a.id, { perfil: e.target.value as Perfil }), 'Perfil mudado.')} className={CAMPO}>{opcoes}</select></td>
                 <td className={TD}><input type="checkbox" aria-label={`${a.nome} ativo`} disabled={ocupado || a.id === eu} checked={a.ativo} onChange={(e) => void executar(() => mudarAgente(a.id, { ativo: e.target.checked }), e.target.checked ? 'Agente ativado.' : 'Agente desativado e sessões encerradas.')} className="w-5 h-5 mt-gutter-sm" /></td>
                 <td className={TD}>

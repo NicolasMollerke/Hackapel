@@ -2,6 +2,7 @@ import { Linking, Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
+import { useModoAcessivel } from '@/hooks/use-modo-acessivel';
 import { AVISO_DEMONSTRACAO } from '@/lib/pedidos';
 
 const TELEFONES = [
@@ -11,6 +12,7 @@ const TELEFONES = [
 
 /** Fica acima de qualquer botão de envio: a pessoa sabe que é um teste antes de tocar. */
 export function AvisoDemonstracao() {
+  const { ativo: acessivel } = useModoAcessivel();
   return (
     <View className="gap-gutter-md rounded-md border-2 border-risk-attention bg-risk-attention-container p-gutter-lg">
       <View className="flex-row items-center gap-gutter-sm">
@@ -27,7 +29,7 @@ export function AvisoDemonstracao() {
             onPress={() => void Linking.openURL(`tel:${numero}`).catch(() => {})}
             accessibilityRole="button"
             accessibilityLabel={`Ligar para ${nome}, ${numero.split('').join(' ')}`}
-            className="min-h-[52px] flex-1 flex-row items-center justify-center gap-gutter-sm rounded border-2 border-light-outline bg-light-surface-container-lowest px-gutter-md active:bg-light-surface-container-low">
+            className={`min-h-[56px] flex-row items-center justify-center gap-gutter-sm rounded border-2 border-light-outline bg-light-surface-container-lowest px-gutter-md active:bg-light-surface-container-low ${acessivel ? 'w-full' : 'grow'}`}>
             <Icon name="call" className="text-title-lg text-light-primary" />
             <ThemedText variant="titleSmall" tone="primary">
               {numero} {nome}

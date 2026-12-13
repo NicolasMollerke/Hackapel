@@ -32,7 +32,7 @@ export function ZoneDetailCard({ acao, onFechar }: ZoneDetailCardProps) {
           onPress={onFechar}
           accessibilityRole="button"
           accessibilityLabel="Fechar detalhes da área"
-          className="h-12 w-12 items-center justify-center rounded active:bg-light-surface-container-low">
+          className="h-[56px] w-[56px] items-center justify-center rounded active:bg-light-surface-container-low">
           <Icon name="close" className="text-headline-md text-light-on-surface" />
         </Pressable>
       </View>

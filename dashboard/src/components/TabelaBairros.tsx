@@ -47,7 +47,7 @@ export function TabelaBairros({ horizontes, rodadaEm }: { horizontes: HorizonteR
           <thead>
             <tr className="border-b border-light-outline-variant text-light-on-surface-variant">
               <th className="py-gutter-sm pr-gutter-md font-headline text-label-md">Bairro</th>
-              <th className="py-gutter-sm px-gutter-md font-headline text-label-md">Domicílios atingidos</th>
+              <th className="py-gutter-sm px-gutter-md font-headline text-label-md">Casas em risco</th>
               <th className="py-gutter-sm px-gutter-md font-headline text-label-md">Profundidade média</th>
               <th className="py-gutter-sm pl-gutter-md font-headline text-label-md">Ação recomendada</th>
             </tr>
@@ -82,10 +82,10 @@ export function TabelaBairros({ horizontes, rodadaEm }: { horizontes: HorizonteR
                 return (
                   <tr key={b.bairro}>
                     <td className="py-gutter-md pr-gutter-md font-headline text-title-md text-light-on-surface">{b.bairro}</td>
-                    <td className="py-gutter-md px-gutter-md font-mono text-mono-md text-light-on-surface tabular-nums">
+                    <td className="py-gutter-md px-gutter-md font-body text-body-md text-light-on-surface tabular-nums">
                       {fmtInteiro(b.domicilios)}
                     </td>
-                    <td className="py-gutter-md px-gutter-md font-mono text-mono-md text-light-on-surface tabular-nums">
+                    <td className="py-gutter-md px-gutter-md font-body text-body-md text-light-on-surface tabular-nums">
                       {fmtMetros(prof)}
                     </td>
                     <td className="py-gutter-md pl-gutter-md">

@@ -5,7 +5,7 @@ import { Cartao } from './Cartao';
 
 type Props = { dias: DiaTempo[]; alertas: AlertaTempo[] };
 
-const CLASSE_PILULA = 'px-gutter-sm py-gutter-xs rounded-full font-mono text-label-sm tabular-nums';
+const CLASSE_PILULA = 'px-gutter-sm py-gutter-xs rounded-full font-body text-label-sm tabular-nums';
 
 /** Cada coluna usa o nível da ameaça correspondente em /tempo/alertas. */
 function Celula({ texto, nivel, ultima = false }: { texto: string; nivel: NivelTempo | undefined; ultima?: boolean }) {
@@ -14,7 +14,7 @@ function Celula({ texto, nivel, ultima = false }: { texto: string; nivel: NivelT
       {nivel && texto !== '—' ? (
         <span className={`${CLASSE_PILULA} ${CLASSE_NIVEL_TEMPO[nivel]}`}>{texto}</span>
       ) : (
-        <span className="font-mono text-label-sm text-light-on-surface-variant tabular-nums">{texto}</span>
+        <span className="font-body text-label-sm text-light-on-surface-variant tabular-nums">{texto}</span>
       )}
     </td>
   );
@@ -64,7 +64,7 @@ export function TabelaTempo({ dias, alertas }: Props) {
                   <Celula texto={com(d.chuva_mm, ' mm')} nivel={nivel(d.dia, 'Chuva forte')} />
                   <Celula texto={com(d.chuva_max_1h_mm, ' mm')} nivel={nivel(d.dia, 'Chuva forte')} />
                   <Celula texto={com(d.rajada_kmh, ' km/h')} nivel={nivel(d.dia, 'Ventania')} />
-                  <td className="py-gutter-sm px-gutter-sm font-mono text-label-sm text-light-on-surface tabular-nums">
+                  <td className="py-gutter-sm px-gutter-sm font-body text-label-sm text-light-on-surface tabular-nums">
                     {com(d.temp_max_c, '°')} / {com(d.temp_min_c, '°')}
                   </td>
                   <Celula
