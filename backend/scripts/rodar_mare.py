@@ -11,16 +11,18 @@ Uso (na pasta backend, com o .venv ativo):
     python -m scripts.rodar_mare --modelo v1 --regua 2.35 --sem-download
 
 Nos dois modelos:
-- Sem --regua: usa a leitura mais recente de leituras_nivel (estação canal_sao_goncalo).
-  Sem nenhuma leitura, para com mensagem clara.
-- Se a previsão ou a importação falharem: grava a execução com status erro e a mensagem
-  (fora do --dry-run) e sai com código 1.
+- Sem --regua: usa a leitura mais recente de leituras_nivel (estação canal_sao_goncalo), na régua
+  em que ela foi registrada. Leitura sem régua conhecida, suspeita ou com mais de
+  MARE_IDADE_MAX_LEITURA_H horas (padrão 12) não serve.
+- Toda tentativa que falha fica registrada (fora do --dry-run) com a versão, a etapa do erro
+  (aquisicao, meteorologia, inferencia, exportacao ou importacao) e a fonte. Sem nível conhecido,
+  a régua fica nula. A última rodada com sucesso continua no painel, identificada como anterior.
 - --dry-run: roda o modelo e mostra o resumo da importação, sem gravar nada.
 
 --telemetria (só v2, usado pelo workflow diário):
 - O v2 busca sozinho o nível na telemetria da ANA (Eclusa, estação 88690050), na régua da Eclusa.
-- Se a telemetria falhar, cai na leitura mais recente do banco (régua de --referencia); sem
-  nenhuma leitura, para com erro.
+- Só quando a AQUISIÇÃO falha (ANA fora do ar, sem leituras ou leitura velha) tenta a leitura mais
+  recente do banco. Erro de meteorologia, inferência ou exportação não troca a régua: para ali.
 - Cria antes as pastas de cache do v1 que ficam fora do git (ML/dados/real e
   ML/ml_chuva/cache_chuva): o v1 precisa delas, e o v2 usa o v1 para tempo severo e bairros.
 
@@ -29,7 +31,8 @@ v2 (padrão):
   (ou o de MARE_V2_PYTHON, ou o atual) e importa ML/v2/resultados/app.
   O ambiente do v2 é separado: veja ML/v2/README.md.
 - --referencia diz em qual régua está o nível (porto, eclusa ou laranjal). Cada uma tem
-  seu zero: não troque uma pela outra. O padrão é porto, a régua usada pelo v1.
+  seu zero: não troque uma pela outra. Com --regua, o padrão é porto, a régua usada pelo v1; com a
+  leitura do banco, vale a régua registrada nela.
 - Sempre baixa a previsão do tempo.
 
 v1 (--modelo v1):
@@ -41,9 +44,11 @@ import argparse
 import os
 import subprocess
 import sys
+import tempfile
 import time
 import traceback
-from datetime import datetime, timezone
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 
@@ -53,46 +58,96 @@ PASTA_ML = Path(__file__).resolve().parents[1] / "ML"
 # Pastas onde o prever() grava ou lê cache e que ficam fora do git (ML/.gitignore).
 PASTAS_CACHE = [PASTA_ML / "dados" / "real", PASTA_ML / "ml_chuva" / "cache_chuva"]
 FONTE_PADRAO = "informada pela Defesa Civil"
+FONTE_ANA = "ANA, telemetria 88690050"
 PASTA_V2 = PASTA_ML / "v2"
 SAIDA_V2 = PASTA_V2 / "resultados" / "app"
 REFERENCIAS_V2 = ("porto", "eclusa", "laranjal")
 
 
-def regua_mais_recente():
-    """(nivel_m, fonte) da leitura mais recente do Canal São Gonçalo, ou None."""
+IDADE_MAX_LEITURA_H = float(os.environ.get("MARE_IDADE_MAX_LEITURA_H", "12"))
+VERSOES = {"v1": "MARÉ modelo 1", "v2": "MARÉ v2.0 (experimental)"}
+# Códigos de saída de ML/v2/src/etapas.py.
+ETAPA_POR_CODIGO = {10: "aquisicao", 11: "meteorologia", 12: "inferencia", 13: "exportacao"}
+
+
+class ErroEtapa(RuntimeError):
+    def __init__(self, etapa: str, mensagem: str):
+        super().__init__(mensagem)
+        self.etapa = etapa
+
+
+class LeituraInvalida(Exception):
+    """A leitura do banco existe, mas não pode alimentar o modelo."""
+
+
+@dataclass
+class Leitura:
+    nivel_m: float
+    fonte: str
+    referencia: str
+    medido_em: datetime
+
+
+def validar_leitura(leitura, agora: datetime, referencia: str | None = None) -> Leitura:
+    """Confere régua, qualidade e idade de uma LeituraNivel. Não presume que seja a do Porto."""
+    quando = leitura.medido_em.astimezone().strftime("%d/%m/%Y %H:%M")
+    registrada = leitura.referencia or referencia
+    if registrada is None:
+        raise LeituraInvalida(f"a leitura de {quando} não diz em qual régua foi feita; informe --referencia")
+    if leitura.referencia and referencia and leitura.referencia != referencia:
+        raise LeituraInvalida(f"a leitura de {quando} é da régua {leitura.referencia}, não de {referencia}")
+    if leitura.qualidade == "suspeita":
+        raise LeituraInvalida(f"a leitura de {quando} está marcada como suspeita")
+    idade = agora - leitura.medido_em
+    if idade > timedelta(hours=IDADE_MAX_LEITURA_H):
+        raise LeituraInvalida(f"a leitura de {quando} está vencida ({idade.total_seconds() / 3600:.0f} h; "
+                              f"limite {IDADE_MAX_LEITURA_H:g} h)")
+    if idade < -timedelta(minutes=10):
+        raise LeituraInvalida(f"a leitura de {quando} tem horário no futuro")
+    return Leitura(float(leitura.nivel_m), f"{leitura.fonte} (leitura de {quando})", registrada, leitura.medido_em)
+
+
+def regua_mais_recente(referencia: str | None = None) -> Leitura | None:
+    """Leitura mais recente do Canal São Gonçalo que pode ser usada, ou None se não há nenhuma."""
     from sqlalchemy import select
 
     from app.config.database import SessionLocal
     from app.models.leitura import EstacaoNivel, LeituraNivel
 
+    consulta = select(LeituraNivel).where(LeituraNivel.estacao == EstacaoNivel.canal_sao_goncalo)
+    if referencia:
+        consulta = consulta.where((LeituraNivel.referencia == referencia) | LeituraNivel.referencia.is_(None))
     with SessionLocal() as db:
         leitura = db.scalars(
-            select(LeituraNivel)
-            .where(LeituraNivel.estacao == EstacaoNivel.canal_sao_goncalo)
-            .order_by(LeituraNivel.medido_em.desc(), LeituraNivel.id.desc())
-            .limit(1)
+            consulta.order_by(LeituraNivel.medido_em.desc(), LeituraNivel.id.desc()).limit(1)
         ).first()
-    if leitura is None:
-        return None
-    quando = leitura.medido_em.astimezone().strftime("%d/%m/%Y %H:%M")
-    return float(leitura.nivel_m), f"{leitura.fonte} (leitura de {quando})"
+        return None if leitura is None else validar_leitura(leitura, datetime.now(timezone.utc), referencia)
 
 
-def registrar_erro(regua: float, fonte: str, iniciada_em: datetime, mensagem: str) -> None:
+def registrar_erro(versao: str, iniciada_em: datetime, etapa: str, mensagem: str,
+                   leitura: Leitura | None = None, fonte: str | None = None) -> None:
+    """Grava a tentativa que falhou. Sem nível conhecido, regua_m fica nula (nunca zero)."""
     from app.config.database import SessionLocal
+    from app.models.agente import EventoAuditoria
     from app.models.execucao import ExecucaoModelo, StatusExecucao
 
     with SessionLocal() as db:
-        db.add(
-            ExecucaoModelo(
-                iniciada_em=iniciada_em,
-                finalizada_em=datetime.now(timezone.utc),
-                regua_m=Decimal(str(round(regua, 2))),
-                fonte_regua=fonte,
-                status=StatusExecucao.erro,
-                mensagem=mensagem[:4000],
-            )
+        execucao = ExecucaoModelo(
+            iniciada_em=iniciada_em,
+            finalizada_em=datetime.now(timezone.utc),
+            versao_modelo=versao,
+            regua_m=Decimal(str(round(leitura.nivel_m, 3))) if leitura else None,
+            referencia=leitura.referencia if leitura else None,
+            regua_medida_em=leitura.medido_em if leitura else None,
+            fonte_regua=leitura.fonte if leitura else fonte,
+            etapa_erro=etapa,
+            status=StatusExecucao.erro,
+            mensagem=mensagem[:4000],
         )
+        db.add(execucao)
+        db.flush()
+        db.add(EventoAuditoria(agente_nome="sistema", acao="rodada_falhou", entidade="execucao",
+                               entidade_id=str(execucao.id), detalhes={"etapa": etapa, "mensagem": mensagem[:500]}))
         db.commit()
 
 
@@ -120,40 +175,56 @@ def python_v2() -> str:
     return sys.executable
 
 
-def comandos_v2(regua: float | None, referencia: str, fonte: str | None, python: str) -> list[list[str]]:
+def comandos_v2(leitura: Leitura | None, python: str) -> list[list[str]]:
     """Os dois passos do v2, na ordem: prever e exportar no formato do importar_motor.
 
-    Sem régua (None), o prever.py usa a telemetria da ANA na régua da Eclusa.
+    Sem leitura (None), o prever.py usa a telemetria da ANA na régua da Eclusa.
     """
     prever = [python, "src/prever.py"]
-    if regua is not None:
-        prever += ["--nivel", f"{regua:.3f}", "--regua", referencia, "--fonte", fonte]
+    if leitura is not None:
+        prever += ["--nivel", f"{leitura.nivel_m:.3f}", "--regua", leitura.referencia, "--fonte", leitura.fonte,
+                   "--medido-em", leitura.medido_em.isoformat(timespec="seconds")]
     return [prever, [python, "src/exportar_app.py"]]
 
 
-def rodar_modelo_v2(regua: float | None, referencia: str, fonte: str | None) -> None:
+def rodar_modelo_v2(leitura: Leitura | None) -> None:
+    """Roda prever e exportar. Erro: ErroEtapa, com a etapa que falhou e o motivo."""
     for pasta in PASTAS_CACHE:  # o exportar_app usa o v1 para tempo severo e bairros
         pasta.mkdir(parents=True, exist_ok=True)
     python = python_v2()
-    for cmd in comandos_v2(regua, referencia, fonte, python):
-        r = subprocess.run(cmd, cwd=PASTA_V2)
-        if r.returncode != 0:
-            raise RuntimeError(f"{cmd[1]} saiu com código {r.returncode} (Python: {python}).")
+    with tempfile.TemporaryDirectory() as tmp:
+        aviso = Path(tmp) / "erro.txt"
+        os.environ["MARE_ERRO"] = str(aviso)
+        try:
+            for cmd, padrao in zip(comandos_v2(leitura, python), ("inferencia", "exportacao")):
+                r = subprocess.run(cmd, cwd=PASTA_V2)
+                if r.returncode != 0:
+                    motivo = aviso.read_text(encoding="utf-8") if aviso.exists() else f"saiu com código {r.returncode}"
+                    raise ErroEtapa(ETAPA_POR_CODIGO.get(r.returncode, padrao), f"{cmd[1]}: {motivo}")
+        finally:
+            os.environ.pop("MARE_ERRO", None)
 
 
 def parse_args(argv=None):
     ap = argparse.ArgumentParser(description="Roda o modelo MARÉ e importa a saída para o banco.")
     ap.add_argument("--modelo", choices=("v2", "v1"), default="v2", help="Versão do modelo (padrão: v2).")
     ap.add_argument("--regua", type=float, help="Nível da régua do Canal São Gonçalo em metros (ex.: 2.35).")
-    ap.add_argument("--referencia", choices=REFERENCIAS_V2, default="porto",
-                    help="v2: em qual régua está o nível (padrão: porto).")
+    ap.add_argument("--referencia", choices=REFERENCIAS_V2,
+                    help="v2: em qual régua está o nível (padrão: porto com --regua; senão, a da leitura do banco).")
+    ap.add_argument("--medido-em", type=datetime.fromisoformat,
+                    help="Horário da medição informada em --regua, com fuso (padrão: agora).")
     ap.add_argument("--fonte", help=f"Quem informou a régua (padrão: '{FONTE_PADRAO}').")
     ap.add_argument("--telemetria", action="store_true",
                     help="Só v2: nível da telemetria da ANA (Eclusa); se falhar, a leitura mais recente do banco.")
     ap.add_argument("--sem-download", action="store_true",
                     help="Só v1: não baixa a previsão do tempo; usa a última salva em ML/dados/real.")
     ap.add_argument("--dry-run", action="store_true", help="Roda o modelo, mas não grava nada no banco.")
-    return ap.parse_args(argv)
+    args = ap.parse_args(argv)
+    if args.medido_em and args.medido_em.tzinfo is None:
+        ap.error("--medido-em precisa do fuso (ex.: 2026-12-12T21:00-03:00)")
+    if args.regua is not None and args.referencia is None:
+        args.referencia = "porto"
+    return args
 
 
 def main(argv=None) -> int:
@@ -167,68 +238,83 @@ def main(argv=None) -> int:
     if args.telemetria and (args.modelo != "v2" or args.regua is not None):
         print("ERRO: --telemetria só vale para o v2 e sem --regua.", file=sys.stderr)
         return 1
+
+    def falhar(etapa: str, mensagem: str, leitura: Leitura | None = None, fonte: str | None = None) -> int:
+        print(f"ERRO ({etapa}): {mensagem}", file=sys.stderr, flush=True)
+        if not args.dry_run:
+            try:
+                registrar_erro(VERSOES[args.modelo], iniciada_em, etapa, mensagem, leitura, fonte)
+                print("Tentativa registrada com status erro.", file=sys.stderr)
+            except Exception as erro:  # sem banco, o erro original continua sendo o que importa
+                print(f"Não consegui registrar a tentativa: {type(erro).__name__}", file=sys.stderr)
+        return 1
+
+    motivo_telemetria = None
     if args.telemetria:
         print("Rodando o MARÉ v2 com o nível da telemetria da ANA (Eclusa)...", flush=True)
         t0 = time.time()
         try:
-            rodar_modelo_v2(None, "eclusa", None)
-        except Exception as erro:
-            print(f"Telemetria/modelo falhou ({type(erro).__name__}: {erro}). "
-                  "Tentando com a leitura mais recente do banco.", file=sys.stderr, flush=True)
+            rodar_modelo_v2(None)
+        except ErroEtapa as erro:
+            if erro.etapa != "aquisicao":
+                return falhar(erro.etapa, str(erro), fonte=FONTE_ANA)
+            motivo_telemetria = str(erro)
+            print(f"Telemetria indisponível ({erro}). Tentando a leitura mais recente do banco.",
+                  file=sys.stderr, flush=True)
         else:
             print(f"Modelo pronto em {time.time() - t0:.0f} s.\n", flush=True)
-            return importar(args, iniciada_em, regua=None, fonte="ANA, telemetria 88690050")
+            return importar(args, iniciada_em, falhar, None)
 
     if args.regua is not None:
-        regua, fonte = args.regua, args.fonte or FONTE_PADRAO
+        leitura = Leitura(args.regua, args.fonte or FONTE_PADRAO, args.referencia,
+                          args.medido_em or iniciada_em)
     else:
+        antes = f"telemetria: {motivo_telemetria}; " if motivo_telemetria else ""
         try:
-            encontrada = regua_mais_recente()
+            leitura = regua_mais_recente(args.referencia)
+        except LeituraInvalida as erro:
+            return falhar("aquisicao", f"{antes}banco: {erro}")
         except Exception as erro:
-            print(f"ERRO: não consegui ler a régua mais recente no banco ({type(erro).__name__}: "
-                  f"{str(erro).splitlines()[0][:200]}). Informe --regua.", file=sys.stderr)
-            return 1
-        if encontrada is None:
-            print("ERRO: nenhuma leitura da régua do Canal São Gonçalo em leituras_nivel. "
-                  "Informe --regua ou cadastre uma leitura (POST /regua).", file=sys.stderr)
-            return 1
-        regua, fonte = encontrada
-        fonte = args.fonte or fonte
-    if not 0 < regua < 10:
-        print(f"ERRO: régua fora da faixa plausível: {regua} m.", file=sys.stderr)
-        return 1
+            return falhar("aquisicao", f"{antes}não consegui ler a régua no banco ({type(erro).__name__}: "
+                                       f"{str(erro).splitlines()[0][:200]})")
+        if leitura is not None and args.modelo == "v1" and leitura.referencia != "porto":
+            return falhar("aquisicao", f"{antes}o v1 usa a régua do Porto e a leitura é da régua {leitura.referencia}")
+        if leitura is None:
+            return falhar("aquisicao", f"{antes}nenhuma leitura da régua do Canal São Gonçalo no banco; "
+                                       "informe --regua ou cadastre uma leitura (POST /regua)")
+        if args.fonte:
+            leitura.fonte = args.fonte
+        if motivo_telemetria:
+            leitura.fonte = f"{leitura.fonte}, no lugar da telemetria da ANA"[:200]
+    if not 0 < leitura.nivel_m < 10:
+        return falhar("aquisicao", f"régua fora da faixa plausível: {leitura.nivel_m} m", None, leitura.fonte)
 
-    ref = f", régua {args.referencia}" if args.modelo == "v2" else ""
-    print(f"Rodando o MARÉ {args.modelo} com a régua em {regua:.2f} m{ref} ({fonte})...", flush=True)
+    ref = f", régua {leitura.referencia}" if args.modelo == "v2" else ""
+    print(f"Rodando o MARÉ {args.modelo} com a régua em {leitura.nivel_m:.2f} m{ref} ({leitura.fonte})...", flush=True)
     t0 = time.time()
     try:
         if args.modelo == "v2":
-            rodar_modelo_v2(regua, args.referencia, fonte)
+            rodar_modelo_v2(leitura)
         else:
-            rodar_modelo(regua, fonte, baixar=not args.sem_download)
+            rodar_modelo(leitura.nivel_m, leitura.fonte, baixar=not args.sem_download)
+    except ErroEtapa as erro:
+        return falhar(erro.etapa, str(erro), leitura)
     except Exception as erro:
         traceback.print_exc()
-        mensagem = f"{args.modelo}: prever falhou: {type(erro).__name__}: {erro}"
-        if not args.dry_run:
-            registrar_erro(regua, fonte, iniciada_em, mensagem)
-            print("Execução registrada com status erro.", file=sys.stderr)
-        return 1
+        return falhar("inferencia", f"prever falhou: {type(erro).__name__}: {erro}", leitura)
     print(f"Modelo pronto em {time.time() - t0:.0f} s.\n", flush=True)
-    return importar(args, iniciada_em, regua, fonte)
+    return importar(args, iniciada_em, falhar, leitura)
 
 
-def importar(args, iniciada_em: datetime, regua: float | None, fonte: str) -> int:
-    """Importa a saída do modelo. Sem régua (telemetria), o erro não é gravado: a execução
-    precisa do nível, que só o modelo conhecia."""
+def importar(args, iniciada_em: datetime, falhar, leitura: Leitura | None) -> int:
+    """Importa a saída do modelo. Na telemetria (leitura None), a tentativa que falha fica sem nível."""
+    pasta = SAIDA_V2 if args.modelo == "v2" else importar_motor.SAIDA_PADRAO
     try:
-        pasta = SAIDA_V2 if args.modelo == "v2" else importar_motor.SAIDA_PADRAO
         importar_motor.importar(pasta, dry_run=args.dry_run, iniciada_em=iniciada_em)
     except Exception as erro:
         traceback.print_exc()
-        if not args.dry_run and regua is not None:
-            registrar_erro(regua, fonte, iniciada_em, f"importação falhou: {type(erro).__name__}: {erro}")
-            print("Execução registrada com status erro.", file=sys.stderr)
-        return 1
+        return falhar("importacao", f"importação falhou: {type(erro).__name__}: {erro}", leitura,
+                      FONTE_ANA if leitura is None else None)
     return 0
 
 

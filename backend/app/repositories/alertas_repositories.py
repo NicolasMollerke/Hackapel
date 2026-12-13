@@ -1,13 +1,15 @@
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import and_, case, func, not_, or_, select, text
+from sqlalchemy import and_, case, func, not_, or_, select, text, update
 from sqlalchemy.orm import Session, selectinload
 from sqlalchemy.sql.elements import ColumnElement
 
 from app.models.alerta import Alerta, AlertaMicrorregiao, OrigemAlerta, TipoAlerta
 from app.models.microrregiao import Microrregiao
+from app.models.agente import Agente
 from app.models.previsao import Acao, Previsao, StatusPrevisao
 from app.schemas.alerta import AlertaEntrada
+from app.services.acesso import auditar
 
 # Tipo do alerta (ícone e rótulo no app) a partir do nível escolhido no painel.
 TIPO_POR_ACAO = {
@@ -34,6 +36,10 @@ class JaEncerrado(Exception):
     pass
 
 
+class JaPublicado(Exception):
+    """O aviso já saiu: um rascunho publicado não muda nem se publica de novo."""
+
+
 def _gravidade(acao) -> ColumnElement[int]:
     """evacuar = 3, preparar_saida = 2, atencao = 1 (alerta sem ação = 0)."""
     return case(
@@ -45,15 +51,17 @@ def _gravidade(acao) -> ColumnElement[int]:
 
 
 def em_vigor() -> ColumnElement[bool]:
-    """Não encerrado e sem expiração (ou expiração no futuro)."""
+    """Publicado, não encerrado e sem expiração (ou expiração no futuro)."""
     return and_(
+        Alerta.rascunho.is_(False),
         Alerta.encerrado.is_(False),
         or_(Alerta.expira_em.is_(None), Alerta.expira_em > func.now()),
     )
 
 
 def listar(
-    db: Session, apenas_em_vigor: bool | None = None, microrregiao_id: int | None = None
+    db: Session, apenas_em_vigor: bool | None = None, microrregiao_id: int | None = None,
+    com_rascunhos: bool = False,
 ) -> list[Alerta]:
     """Alertas por gravidade (evacuar > preparar_saida > atencao > sem ação) e depois
     do mais recente para o mais antigo. Com microrregiao_id, só os alertas que cobrem
@@ -76,6 +84,8 @@ def listar(
             Alerta.id.desc(),
         )
     )
+    if not com_rascunhos:
+        consulta = consulta.where(Alerta.rascunho.is_(False))
     if microrregiao_id is not None:
         consulta = consulta.where(gravidades.c.alerta_id.is_not(None))
     if apenas_em_vigor is True:
@@ -116,44 +126,85 @@ def ids_existentes(db: Session, ids: list[int]) -> set[int]:
     return set(db.scalars(select(Microrregiao.id).where(Microrregiao.id.in_(ids))))
 
 
-def criar(db: Session, entrada: AlertaEntrada) -> Alerta:
-    """Grava o alerta já em vigor. Erros: MicrorregioesInexistentes, PrevisaoNaoValidada."""
+def _preencher(db: Session, alerta: Alerta, entrada: AlertaEntrada, agente: Agente) -> None:
+    """Confere a entrada e copia para o rascunho. Erros: MicrorregioesInexistentes, PrevisaoNaoValidada."""
     existentes = ids_existentes(db, entrada.microrregiao_ids)
     faltando = [i for i in entrada.microrregiao_ids if i not in existentes]
     if faltando:
         raise MicrorregioesInexistentes(faltando)
-
     if entrada.previsao_id is not None:
         previsao = db.get(Previsao, entrada.previsao_id)
-        if previsao is None or previsao.status not in (StatusPrevisao.aprovada, StatusPrevisao.ajustada):
+        # "ajustada" é a original: quem vale é a versão derivada, que já nasce aprovada.
+        if previsao is None or previsao.status != StatusPrevisao.aprovada:
             raise PrevisaoNaoValidada
 
     agora = datetime.now(timezone.utc)
-    alerta = Alerta(
-        tipo=TIPO_POR_ACAO[entrada.acao],
-        titulo=entrada.titulo,
-        mensagem=entrada.mensagem,
-        orientacoes=entrada.orientacoes,
-        abrigo_indicado=None,
-        origem=OrigemAlerta.previsao_aprovada if entrada.previsao_id else OrigemAlerta.defesa_civil,
-        previsao_id=entrada.previsao_id,
-        publicado_em=agora,
-        expira_em=agora + timedelta(hours=entrada.vigencia_horas) if entrada.vigencia_horas else None,
-        encerrado=False,
-        microrregioes=[
-            AlertaMicrorregiao(microrregiao_id=i, acao=entrada.acao) for i in entrada.microrregiao_ids
-        ],
-    )
+    alerta.tipo = TIPO_POR_ACAO[entrada.acao]
+    alerta.titulo, alerta.mensagem, alerta.orientacoes = entrada.titulo, entrada.mensagem, entrada.orientacoes
+    alerta.origem = OrigemAlerta.previsao_aprovada if entrada.previsao_id else OrigemAlerta.defesa_civil
+    alerta.previsao_id, alerta.justificativa = entrada.previsao_id, entrada.justificativa
+    # No rascunho as duas datas só guardam a duração da vigência; publicar() refaz as duas.
+    alerta.publicado_em = agora
+    alerta.expira_em = agora + timedelta(hours=entrada.vigencia_horas) if entrada.vigencia_horas else None
+    alerta.agente_id, alerta.autor_nome = agente.id, agente.nome
+    alerta.microrregioes = [AlertaMicrorregiao(microrregiao_id=i, acao=entrada.acao) for i in entrada.microrregiao_ids]
+
+
+def criar(db: Session, entrada: AlertaEntrada, agente: Agente) -> Alerta:
+    """Grava um rascunho. Ele não aparece para a população até publicar()."""
+    alerta = Alerta(rascunho=True, encerrado=False, abrigo_indicado=None)
+    _preencher(db, alerta, entrada, agente)
     db.add(alerta)
+    db.flush()
+    auditar(db, agente, "aviso_rascunho", "alerta", alerta.id, titulo=alerta.titulo, previsao_id=alerta.previsao_id,
+            justificativa=alerta.justificativa)
     db.commit()
     return alerta
 
 
-def encerrar(db: Session, alerta: Alerta) -> None:
+def editar(db: Session, alerta: Alerta, entrada: AlertaEntrada, agente: Agente) -> None:
+    if not alerta.rascunho:
+        raise JaPublicado
+    alerta.microrregioes.clear()
+    db.flush()
+    _preencher(db, alerta, entrada, agente)
+    auditar(db, agente, "aviso_rascunho_editado", "alerta", alerta.id, titulo=alerta.titulo)
+    db.commit()
+
+
+def descartar(db: Session, alerta: Alerta, agente: Agente) -> None:
+    if not alerta.rascunho:
+        raise JaPublicado
+    auditar(db, agente, "aviso_rascunho_descartado", "alerta", alerta.id, titulo=alerta.titulo)
+    db.delete(alerta)
+    db.commit()
+
+
+def publicar(db: Session, alerta: Alerta, agente: Agente, envio: dict) -> None:
+    """Confirma o rascunho: passa a aparecer no app. Condicional, para dois cliques não publicarem duas vezes."""
+    if alerta.previsao_id is not None and db.get(Previsao, alerta.previsao_id).status != StatusPrevisao.aprovada:
+        raise PrevisaoNaoValidada
+    agora = datetime.now(timezone.utc)
+    vigencia = alerta.expira_em - alerta.publicado_em if alerta.expira_em else None
+    mudou = db.execute(
+        update(Alerta).where(Alerta.id == alerta.id, Alerta.rascunho.is_(True))
+        .values(rascunho=False, publicado_em=agora, expira_em=agora + vigencia if vigencia else None, envio=envio)
+        .execution_options(synchronize_session=False)
+    ).rowcount
+    if mudou != 1:
+        db.rollback()
+        raise JaPublicado
+    auditar(db, agente, "aviso_publicado", "alerta", alerta.id, titulo=alerta.titulo, envio=envio)
+    db.commit()
+    db.refresh(alerta)
+
+
+def encerrar(db: Session, alerta: Alerta, agente: Agente) -> None:
     """Tira o alerta do app. Erro: JaEncerrado."""
     if alerta.encerrado:
         raise JaEncerrado
-    alerta.encerrado = True
+    alerta.encerrado, alerta.encerrado_em, alerta.encerrado_por = True, datetime.now(timezone.utc), agente.nome
+    auditar(db, agente, "aviso_encerrado", "alerta", alerta.id, titulo=alerta.titulo)
     db.commit()
 
 
@@ -192,6 +243,10 @@ _ACAO_POR_GRAVIDADE = {3: Acao.evacuar, 2: Acao.preparar_saida, 1: Acao.atencao}
 
 def areas_sugeridas(db: Session, previsao_id: int) -> list[dict]:
     """Microrregiões atingidas pela mancha da previsão, da mais grave para a menos grave."""
+    if db.get_bind().dialect.name == "sqlite":
+        from app.config.sqlite_geo import areas_sugeridas as em_python
+
+        return em_python(db, previsao_id, AREA_MINIMA_SUGESTAO_M2)
     linhas = db.execute(
         _SQL_AREAS_SUGERIDAS, {"previsao_id": previsao_id, "area_minima": AREA_MINIMA_SUGESTAO_M2}
     ).all()

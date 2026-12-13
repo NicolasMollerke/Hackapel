@@ -1,5 +1,6 @@
 import { fmtHora, fmtMetros, fmtNivel } from '../lib/formato';
 import { GATILHO_SATURACAO_M } from '../lib/risco';
+import { NOME_REFERENCIA } from '../lib/cenarios';
 import type { PainelResumo } from '../services/api';
 import { Cartao } from './Cartao';
 
@@ -13,12 +14,13 @@ export function CartaoRegua({ regua, referencia }: Props) {
       </div>
       <div className="flex items-baseline gap-gutter-sm">
         <span className="font-mono text-display-lg-mobile text-light-on-surface tabular-nums">{fmtMetros(regua.valor_m)}</span>
-        <span className="font-mono text-mono-md text-light-on-surface-variant tabular-nums">{fmtHora(regua.medido_em)}</span>
+        <span className="font-mono text-mono-md text-light-on-surface-variant tabular-nums">{regua.medido_em ? fmtHora(regua.medido_em) : 'horário não registrado'}</span>
       </div>
       <span className="font-body text-label-sm text-light-on-surface-variant">
         {regua.origem === 'leitura'
           ? regua.fonte ?? 'Fonte não informada'
-          : `Régua da última rodada (${regua.fonte ?? 'fonte não informada'}); nenhuma leitura registrada`}
+          : `${regua.fonte ?? 'Fonte não informada'} (leitura usada na previsão)`}
+        {regua.referencia ? ` · régua ${NOME_REFERENCIA[regua.referencia]}` : ' · régua não informada'}
       </span>
       <div className="pt-gutter-xs border-t border-light-surface-variant flex flex-col gap-gutter-xs">
         <span className="font-mono text-label-sm text-light-on-surface tabular-nums whitespace-nowrap tracking-tight">

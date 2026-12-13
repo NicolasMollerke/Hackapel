@@ -89,3 +89,34 @@ def test_enchimento_fica_entre_nada_e_o_cenario_D():
 def test_mapa_abre_a_comparacao_no_A_e_avisa_em_C_e_D():
     h = (Path(nu.__file__).parent / "mapa_modelo.html").read_text(); assert "pico('A')" in h and "'CD'.includes(cen)" in h
     assert "limite alto: supõe que a área protegida enche por inteiro e na hora; em 2024 o satélite viu 0,9% do pôlder central alagado" in h
+
+
+def test_chave_da_mancha_separa_niveis_vizinhos():
+    """1,02 e 1,03 m (e 1,04 e 1,05 m) caíam na mesma chave da grade de 2,5 cm do v1."""
+    import manchas
+    k = lambda n, r="eclusa", c="D", ch=0, b=None: manchas.chave(manchas.parametros(n, r, c, ch, b))
+    assert len({k(n) for n in (1.02, 1.021, 1.03, 1.04, 1.05)}) == 5
+    assert len({k(1.04), k(1.04, "porto"), k(1.04, c="B"), k(1.04, ch=50, b=.5), k(1.04, ch=50, b=.2), k(1.04, ch=60, b=.5), k(1.04, c="F", ch=50)}) == 7
+    assert k(1.04) == k(1.04, ch=50)                     # sem capacidade informada, a chuva não entra em D
+    with pytest.raises(ValueError): manchas.parametros(1.04, "eclusa", "G")
+
+
+def test_mancha_muda_com_o_nivel_e_com_o_cenario():
+    import manchas
+    area = lambda n, c, ch=0: sum(m["area_km2"] for m in manchas.calcular(P, n, "eclusa", c, ch, _mapa=MAPA)["mancha"]); MAPA = P.mapa()
+    v = [area(n, "D") for n in (1.02, 1.03, 1.04, 1.05)]; assert v == sorted(v) and len(set(v)) == 4
+    assert area(1.04, "A") <= area(1.04, "B") <= area(1.04, "D") and area(1.04, "E", 60) > area(1.04, "A")
+
+
+def test_manchas_bate_com_prever():
+    import manchas, prever
+    pk = P.mapa(); a = prever.poligonos(P, pk, 3.12 + np.mean(prever.DESLOC["porto"]), "D", {}); b = manchas.calcular(P, 3.12, "porto", "D", _mapa=pk)["mancha"]
+    assert sum(x["area_km2"] for x in a) == pytest.approx(sum(x["area_km2"] for x in b), rel=1e-3)
+
+
+def test_etapa_diz_onde_falhou(tmp_path, monkeypatch):
+    from etapas import CODIGOS, etapa
+    monkeypatch.setenv("MARE_ERRO", str(tmp_path / "e"))
+    with pytest.raises(SystemExit) as e:
+        with etapa("exportacao"): raise RuntimeError("disco cheio")
+    assert e.value.code == CODIGOS["exportacao"] and "disco cheio" in (tmp_path / "e").read_text()

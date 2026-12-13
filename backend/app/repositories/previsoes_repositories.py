@@ -3,10 +3,8 @@ import json
 from sqlalchemy import func, literal, select
 from sqlalchemy.orm import Session
 
-from app.models.execucao import ExecucaoModelo
 from app.models.mare import Mancha, previsoes_manchas
 from app.models.previsao import Acao, CenarioDique, OrigemPrevisao, Previsao, PrevisaoArea, StatusPrevisao
-from app.repositories.mare_repositories import da_versao_exibida
 from app.schemas.previsao import PrevisaoEntrada  # noqa: F401  (usado no POST, mais tarde)
 
 
@@ -16,8 +14,18 @@ def listar(
     origem: OrigemPrevisao | None = None,
     cenario_dique: CenarioDique | None = None,
     horizonte_dias: int | None = None,
+    horizonte_horas: int | None = None,
+    cenario: str | None = None,
+    execucao_id: int | None = None,
+    limite: int = 200,
 ) -> list[Previsao]:
-    consulta = select(Previsao).order_by(Previsao.criada_em.desc(), Previsao.id)
+    consulta = select(Previsao).order_by(Previsao.criada_em.desc(), Previsao.id).limit(limite)
+    if horizonte_horas is not None:
+        consulta = consulta.where(Previsao.horizonte_horas == horizonte_horas)
+    if cenario is not None:
+        consulta = consulta.where(Previsao.cenario == cenario)
+    if execucao_id is not None:
+        consulta = consulta.where(Previsao.execucao_id == execucao_id)
     if status is not None:
         consulta = consulta.where(Previsao.status == status)
     if origem is not None:
@@ -89,17 +97,3 @@ def buscar_area_geojson(db: Session, area_id: int) -> dict | None:
         ).where(PrevisaoArea.id == area_id)
     ).first()
     return _feature(*linha) if linha else None
-
-
-def ultima(db: Session, status: StatusPrevisao | None = None) -> Previsao | None:
-    """A previsão do MARÉ mais recente na versão exibida (opcionalmente só de um status)."""
-    consulta = (
-        select(Previsao)
-        .join(ExecucaoModelo, ExecucaoModelo.id == Previsao.execucao_id)
-        .where(Previsao.origem == OrigemPrevisao.modelo_mare, da_versao_exibida())
-        .order_by(Previsao.criada_em.desc(), Previsao.horizonte_dias, Previsao.id)
-        .limit(1)
-    )
-    if status is not None:
-        consulta = consulta.where(Previsao.status == status)
-    return db.scalars(consulta).first()

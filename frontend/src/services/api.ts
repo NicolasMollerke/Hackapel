@@ -36,55 +36,48 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
 }
 
-// ---- Previsões (backend/app/routes/previsoes.py) ----
+// ---- Mapa publicado (backend/app/routes/publico.py) ----
 
 export type Acao = 'evacuar' | 'preparar_saida' | 'atencao';
-export type StatusPrevisao = 'pendente' | 'aprovada' | 'ajustada' | 'rejeitada';
 
 /** Campos Decimal do backend chegam como string no JSON (ex.: "2.60"). */
 type Decimal = string | number;
 
-export type Previsao = {
+/** O que a Defesa Civil liberou para a população. Previsões em análise nunca chegam ao app. */
+export type PublicacaoMapa = {
   id: number;
-  criada_em: string;
+  previsao_id: number;
+  versao_modelo: string | null;
+  cenario: string; // A a F
+  nome_cenario: string;
   horizonte_horas: number;
-  nivel_canal_m: Decimal;
+  emitida_em: string | null;
+  alvo_em: string | null;
+  referencia: string | null;
+  nivel_m: Decimal | null;
   nivel_min_m: Decimal | null;
   nivel_max_m: Decimal | null;
-  cenario_dique: 'resiste' | 'falha';
-  domicilios_atingidos: number | null;
-  status: StatusPrevisao;
-  previsao_origem_id: number | null;
-  areas: { id: number; acao: Acao }[];
+  domicilios: number | null;
+  publicada_em: string;
+  valida_ate: string;
 };
 
 export type AreaProps = { area_id: number; previsao_id: number; acao: Acao };
 export type AreaFeature = Feature<Polygon | MultiPolygon, AreaProps>;
 export type AreasGeoJSON = FeatureCollection<Polygon | MultiPolygon, AreaProps>;
 
-/** GET /previsoes — da mais recente para a mais antiga. */
-export function listarPrevisoes(status?: StatusPrevisao) {
-  const query = status ? `?status=${status}` : '';
-  return request<Previsao[]>(`/previsoes${query}`);
-}
-
-export type PrevisaoAtual = {
-  previsao: Previsao;
-  /** true quando esta previsão foi aprovada ou ajustada pela Defesa Civil. */
-  validada: boolean;
+/** "sem_publicacao" é uma resposta do servidor: diferente de erro e de falta de conexão. */
+export type MapaPublico = {
+  estado: 'vigente' | 'sem_publicacao';
+  motivo: 'nenhuma' | 'expirada' | 'retirada' | null;
+  consultado_em: string;
+  publicacao: PublicacaoMapa | null;
+  areas: AreasGeoJSON | null;
 };
 
-/**
- * GET /previsoes/atual — previsão do modelo exibido (MARÉ v2) para o cenário e horizonte
- * pedidos: a da rodada mais recente com previsão validada; se não houver, a mais recente.
- */
-export function buscarPrevisaoAtual(cenario: 'resiste' | 'falha' = 'resiste', horizonteDias = 0) {
-  return request<PrevisaoAtual>(`/previsoes/atual?cenario_dique=${cenario}&horizonte_dias=${horizonteDias}`);
-}
-
-/** GET /previsoes/{id}/areas — áreas da previsão em GeoJSON. */
-export function buscarAreasDaPrevisao(previsaoId: number) {
-  return request<AreasGeoJSON>(`/previsoes/${previsaoId}/areas`);
+/** GET /publico/mapa — a publicação em vigor, com as áreas na mesma resposta. */
+export function buscarMapaPublico() {
+  return request<MapaPublico>('/publico/mapa');
 }
 
 // ---- Alertas e situação (backend/app/routes/alertas.py e situacao.py) ----
@@ -133,6 +126,10 @@ export type Situacao = {
     horizonte_horas: number | null;
     /** null quando a cota não está configurada no backend: o app esconde a linha. */
     cota_atencao_m: Decimal | null;
+    /** Régua de cada nível: só dá para comparar se forem a mesma. */
+    referencia_atual: string | null;
+    referencia_previsto: string | null;
+    alvo_em: string | null;
   };
 };
 

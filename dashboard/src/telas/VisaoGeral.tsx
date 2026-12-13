@@ -15,23 +15,19 @@ import {
   getAlertasTempo,
   getHistoricoRegua,
   getPrevisaoTempo,
-  type HorizonteResumo,
   type PainelResumo,
 } from '../services/api';
 
-type Props = {
-  resumo: PainelResumo;
-  onRevisar?: (horizonte: HorizonteResumo) => void;
-};
+type Props = { resumo: PainelResumo };
 
 function Falha({ texto, className = '' }: { texto: string; className?: string }) {
   return <div className={`${CLASSE_CARTAO} ${className} font-body text-body-md text-light-on-surface-variant`}>{texto}</div>;
 }
 
-export function VisaoGeral({ resumo, onRevisar }: Props) {
+export function VisaoGeral({ resumo }: Props) {
   // `agora` é fixado quando o histórico chega (o gráfico não chama Date durante o render).
   const historico = useCarregar(
-    async () => ({ leituras: await getHistoricoRegua(30), agora: new Date() }),
+    async () => ({ leituras: await getHistoricoRegua(30, resumo.regua_previsao.referencia), agora: new Date() }),
     [resumo.dados_execucao_id],
   );
   const tempo = useCarregar(
@@ -72,11 +68,11 @@ export function VisaoGeral({ resumo, onRevisar }: Props) {
             referencia2024={resumo.referencia_2024.regua_m}
           />
         )}
-        <FilaValidacao horizontes={resumo.horizontes} rodadaEm={rodadaDoResumo(resumo)} onRevisar={onRevisar} />
+        <FilaValidacao horizontes={resumo.horizontes} rodadaEm={rodadaDoResumo(resumo)} />
       </section>
 
       <section className="grid grid-cols-12 gap-gutter-lg items-start">
-        <TabelaBairros atualizacao={resumo.pendentes} />
+        <TabelaBairros horizontes={resumo.horizontes} rodadaEm={rodadaDoResumo(resumo)} />
         <div className="col-span-6 flex flex-col gap-gutter-lg">
           {tempo.erro ? (
             <Falha texto={`Não foi possível carregar o tempo severo: ${tempo.erro.message}`} />

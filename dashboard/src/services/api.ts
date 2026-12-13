@@ -1,5 +1,7 @@
 import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 
+import { cabecalhoDaSessao } from '../lib/sessao';
+
 /*
  * Chamadas ao backend (FastAPI). Os tipos seguem os schemas de backend/app/schemas/.
  * Campos Decimal do Pydantic chegam como texto ("2.35"); os float, como número.
@@ -30,8 +32,23 @@ export type HorizonteResumo = {
   previsoes: { resiste: PrevisaoCurta | null; falha: PrevisaoCurta | null };
 };
 
+export type Referencia = 'porto' | 'eclusa' | 'laranjal';
+
+export type ReguaAtual = {
+  valor_m: Decimal | null;
+  /** Horário da medição; nulo se não foi registrado. */
+  medido_em: string | null;
+  fonte: string | null;
+  referencia: Referencia | null;
+  qualidade: 'bruta' | 'informada' | 'suspeita' | null;
+  origem: 'leitura' | 'execucao';
+};
+
 export type PainelResumo = {
-  regua: { valor_m: Decimal; medido_em: string | null; fonte: string | null; origem: 'leitura' | 'execucao' };
+  /** Leitura mais recente na mesma régua da previsão. */
+  regua: ReguaAtual;
+  /** A leitura que alimentou a previsão. */
+  regua_previsao: ReguaAtual;
   execucao: {
     id: number;
     iniciada_em: string;
@@ -39,6 +56,7 @@ export type PainelResumo = {
     status: StatusExecucao;
     mensagem: string | null;
     versao_modelo: string | null;
+    etapa_erro: string | null;
   };
   dados_execucao_id: number;
   versao_modelo: string | null;
@@ -74,28 +92,20 @@ export type Leitura = {
   medido_em: string;
   fonte: string;
   observacao: string | null;
+  referencia: Referencia | null;
+  recebida_em: string | null;
+  qualidade: 'bruta' | 'informada' | 'suspeita' | null;
 };
 
 export type ReguaEntrada = {
   nivel_m: number;
+  referencia: Referencia;
   fonte: string;
   medido_em?: string;
   observacao?: string;
 };
 
 // ---- Previsões (app/schemas/previsao.py: PrevisaoSaida; app/schemas/painel.py: PrevisaoAtual)
-export type Execucao = {
-  id: number;
-  iniciada_em: string;
-  finalizada_em: string | null;
-  versao_modelo: string | null;
-  regua_m: Decimal;
-  fonte_regua: string | null;
-  status: StatusExecucao;
-  mensagem: string | null;
-  previsao_tempo_baixada_em: string | null;
-};
-
 /** O que o importar_motor grava em previsoes.entradas (modelo MARÉ). */
 export type EntradasMare = {
   regua_m?: number;
@@ -112,8 +122,12 @@ export type EntradasMare = {
   } | null;
   cenario_modelo?: string;
   nivel_mancha_m?: number;
-  domicilios_faixa?: Faixa;
+  domicilios_faixa?: Faixa | null;
+  bombas?: number | null;
+  ajuste?: { por: string; em: string; motivo: string };
 };
+
+export type CodigoCenario = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G';
 
 export type Previsao = {
   id: number;
@@ -122,8 +136,18 @@ export type Previsao = {
   nivel_canal_m: Decimal | null;
   nivel_min_m: Decimal | null;
   nivel_max_m: Decimal | null;
-  cenario_dique: Cenario;
+  /** A a G (v2). cenario_dique é o nome antigo de A e D. */
+  cenario: CodigoCenario | null;
+  cenario_dique: Cenario | null;
+  /** Mediana. A média fica em domicilios_esperado. */
   domicilios_atingidos: number | null;
+  domicilios_p05: number | null;
+  domicilios_p95: number | null;
+  domicilios_esperado: Decimal | null;
+  tipo_impacto: 'distribuicao' | 'condicional' | null;
+  referencia: Referencia | null;
+  emitida_em: string | null;
+  alvo_em: string | null;
   entradas: EntradasMare;
   status: StatusPrevisao;
   previsao_origem_id: number | null;
@@ -134,41 +158,12 @@ export type Previsao = {
   areas: { id: number; acao: Acao }[];
 };
 
-export type PrevisaoAtual = {
-  previsao: Previsao;
-  validada: boolean;
-  execucao: Execucao;
-  domicilios: PorCenario;
-  cenarios: { id: number; cenario_dique: Cenario; status: StatusPrevisao; domicilios_atingidos: number | null }[];
-};
-
 export type ImpactoBairro = { bairro: string; domicilios: number; prof_media_m: Decimal | null };
 
 export type AreasGeoJSON = FeatureCollection<
   Polygon | MultiPolygon,
   { area_id: number; previsao_id: number; acao: Acao }
 >;
-
-// ---- Revisão (app/schemas/revisao.py)
-export type RevisaoEntrada = {
-  decisao: Decisao;
-  justificativa: string;
-  revisor_nome: string;
-  nivel_ajustado_m?: number;
-  cenario_dique?: Cenario;
-};
-
-export type RevisaoSaida = {
-  id: number;
-  previsao_id: number;
-  decisao: Decisao;
-  nivel_ajustado_m: Decimal | null;
-  cenario_dique: Cenario | null;
-  justificativa: string;
-  revisor_nome: string;
-  revisada_em: string;
-  status_previsao: StatusPrevisao;
-};
 
 // ---- Tempo (app/schemas/painel.py: DiaTempo; app/schemas/mare.py: AlertaTempoSaida)
 export type DiaTempo = {
@@ -210,6 +205,13 @@ export type Aviso = {
   encerrado: boolean;
   microrregioes: (Microrregiao & { acao: Acao })[];
   acao_mais_grave: Acao | null;
+  /** Só na visão da central (GET /central/alertas). */
+  rascunho: boolean;
+  autor_nome: string | null;
+  justificativa: string | null;
+  encerrado_em: string | null;
+  encerrado_por: string | null;
+  envio: { simulado: boolean; em: string; microrregioes: number; nota: string } | null;
 };
 
 export type AvisoEntrada = {
@@ -220,7 +222,9 @@ export type AvisoEntrada = {
   microrregiao_ids: number[];
   /** null: fica em vigor até ser encerrado no painel. */
   vigencia_horas: number | null;
+  /** Previsão aprovada. Sem ela o aviso é manual e exige justificativa. */
   previsao_id?: number;
+  justificativa?: string;
 };
 
 export type AreaSugerida = Microrregiao & { acao: Acao; area_atingida_m2: number };
@@ -247,30 +251,32 @@ function mensagemDoErro(corpo: unknown, status: number): string {
   return `Erro ${status}`;
 }
 
-async function pedir<T>(caminho: string, init?: RequestInit): Promise<T> {
+/** Disparado quando a API recusa a sessão: o App volta para a tela de entrada. */
+export const EVENTO_SESSAO = 'pluvigia:sessao-encerrada';
+
+export async function pedir<T>(caminho: string, init?: RequestInit): Promise<T> {
   let resposta: Response;
   try {
     resposta = await fetch(`${API_URL}${caminho}`, {
       ...init,
-      headers: { 'Content-Type': 'application/json', ...init?.headers },
+      headers: { 'Content-Type': 'application/json', ...cabecalhoDaSessao(), ...init?.headers },
     });
   } catch {
     throw new ErroApi(0, 'Sem conexão com o servidor');
   }
   const corpo: unknown = await resposta.json().catch(() => null);
+  if (resposta.status === 401 && caminho !== '/sessao') window.dispatchEvent(new Event(EVENTO_SESSAO));
   if (!resposta.ok) throw new ErroApi(resposta.status, mensagemDoErro(corpo, resposta.status));
   return corpo as T;
 }
 
 export const getPainelResumo = () => pedir<PainelResumo>('/painel/resumo');
 
-export const getHistoricoRegua = (dias = 30) => pedir<Leitura[]>(`/regua/historico?dias=${dias}`);
+export const getHistoricoRegua = (dias = 30, referencia?: Referencia | null) =>
+  pedir<Leitura[]>(`/regua/historico?dias=${dias}${referencia ? `&referencia=${referencia}` : ''}`);
 
 export const informarRegua = (entrada: ReguaEntrada) =>
   pedir<Leitura>('/regua', { method: 'POST', body: JSON.stringify(entrada) });
-
-export const getPrevisaoAtual = (cenario: Cenario = 'resiste', horizonteDias = 0) =>
-  pedir<PrevisaoAtual>(`/previsoes/atual?cenario_dique=${cenario}&horizonte_dias=${horizonteDias}`);
 
 export const getPrevisao = (id: number) => pedir<Previsao>(`/previsoes/${id}`);
 
@@ -278,17 +284,20 @@ export const getAreasPrevisao = (id: number) => pedir<AreasGeoJSON>(`/previsoes/
 
 export const getImpactosBairro = (id: number) => pedir<ImpactoBairro[]>(`/previsoes/${id}/impactos-bairro`);
 
-export const revisarPrevisao = (id: number, entrada: RevisaoEntrada) =>
-  pedir<RevisaoSaida>(`/previsoes/${id}/revisao`, { method: 'POST', body: JSON.stringify(entrada) });
-
 export const getPrevisaoTempo = (dias = 7) => pedir<DiaTempo[]>(`/tempo/previsao?dias=${dias}`);
 
 export const getAlertasTempo = (dias = 7) => pedir<AlertaTempo[]>(`/tempo/alertas?dias=${dias}`);
 
-export const getAvisos = () => pedir<Aviso[]>('/alertas');
+export const getAvisos = () => pedir<Aviso[]>('/central/alertas');
 
-export const emitirAviso = (entrada: AvisoEntrada) =>
-  pedir<Aviso>('/alertas', { method: 'POST', body: JSON.stringify(entrada) });
+/** Cria ou atualiza um RASCUNHO. Nada aparece no app até publicarAviso. */
+export const salvarRascunho = (entrada: AvisoEntrada, id?: number) =>
+  pedir<Aviso>(id ? `/alertas/${id}` : '/alertas', { method: id ? 'PUT' : 'POST', body: JSON.stringify(entrada) });
+
+export const publicarAviso = (id: number) =>
+  pedir<Aviso>(`/alertas/${id}/publicar`, { method: 'POST', body: JSON.stringify({ confirmar: true }) });
+
+export const descartarRascunho = (id: number) => pedir<null>(`/alertas/${id}`, { method: 'DELETE' });
 
 export const encerrarAviso = (id: number) => pedir<Aviso>(`/alertas/${id}/encerrar`, { method: 'POST' });
 

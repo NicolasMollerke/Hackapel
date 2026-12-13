@@ -1,19 +1,6 @@
-"""POST /alertas, POST /alertas/{id}/encerrar e GET /alertas/areas-sugeridas."""
-
-from datetime import datetime, timedelta, timezone
+"""Avisos: rascunho, publicação com confirmação, encerramento e áreas sugeridas (banco real)."""
 
 import pytest
-
-import dados
-from app.models.alerta import Alerta, AlertaMicrorregiao, OrigemAlerta, TipoAlerta
-from app.models.microrregiao import Microrregiao
-from app.models.previsao import Acao, StatusPrevisao
-from app.repositories import alertas_repositories as repo
-
-MICRORREGIOES = {
-    1: Microrregiao(id=1, codigo="1.1", nome="Laranjal", codigo_macro="1", macrorregiao="Laranjal"),
-    2: Microrregiao(id=2, codigo="2.1", nome="Porto", codigo_macro="2", macrorregiao="Centro"),
-}
 
 ALERTA = {
     "titulo": "Preparar saída – Laranjal e Porto",
@@ -22,100 +9,95 @@ ALERTA = {
     "acao": "preparar_saida",
     "microrregiao_ids": [1, 2, 2],
     "vigencia_horas": 24,
+    "justificativa": "Vistoria de campo às 18h.",
 }
+SIM = {"confirmar": True}
 
 
 @pytest.fixture
-def banco(db, monkeypatch):
-    """Microrregiões 1 e 2 existem; buscar devolve o alerta gravado na sessão falsa."""
-    monkeypatch.setattr(repo, "ids_existentes", lambda d, ids: {i for i in ids if i in MICRORREGIOES})
-
-    def buscar(d, alerta_id):
-        alerta = next((a for a in db.adicionados if isinstance(a, Alerta) and a.id == alerta_id), None)
-        alerta = alerta or db.get(Alerta, alerta_id)
-        if alerta is not None:
-            for m in alerta.microrregioes:
-                m.microrregiao = MICRORREGIOES[m.microrregiao_id]
-        return alerta
-
-    monkeypatch.setattr(repo, "buscar", buscar)
-    return db
-
-
-def test_emitir(client, banco):
-    r = client.post("/alertas", json=ALERTA)
+def rascunho(api, como):
+    r = api.post("/alertas", json=ALERTA, headers=como("revisao"))
     assert r.status_code == 201, r.text
-    j = r.json()
-    assert j["tipo"] == "alerta_cheia" and j["origem"] == "defesa_civil"
-    assert j["orientacoes"] == ["Separe documentos e remédios"]
-    assert [m["id"] for m in j["microrregioes"]] == [1, 2]
-    assert j["acao_mais_grave"] == "preparar_saida" and j["encerrado"] is False
-    alerta = banco.adicionados[0]
-    assert alerta.expira_em - alerta.publicado_em == timedelta(hours=24)
-    assert banco.commits == 1
+    return r.json()
 
 
-def test_evacuar_sem_vigencia(client, banco):
-    r = client.post("/alertas", json={**ALERTA, "acao": "evacuar", "vigencia_horas": None})
-    assert r.status_code == 201, r.text
-    assert r.json()["tipo"] == "evacuacao" and r.json()["expira_em"] is None
+def test_rascunho_nao_aparece_para_a_populacao(api, como, rascunho):
+    assert rascunho["rascunho"] is True and rascunho["tipo"] == "alerta_cheia"
+    assert rascunho["orientacoes"] == ["Separe documentos e remédios"]
+    assert [m["id"] for m in rascunho["microrregioes"]] == [1, 2]
+    assert rascunho["autor_nome"] == "Agente de revisão (demo)"  # da sessão, não do formulário
+    assert api.get("/alertas").json() == []
+    assert api.get(f"/alertas/{rascunho['id']}").status_code == 404
+    assert [a["id"] for a in api.get("/central/alertas", headers=como("consulta")).json()] == [rascunho["id"]]
 
 
-@pytest.mark.parametrize("corpo", [
-    {**ALERTA, "titulo": "   "},
-    {**ALERTA, "mensagem": ""},
-    {**ALERTA, "microrregiao_ids": []},
-    {**ALERTA, "acao": "normal"},
-    {**ALERTA, "vigencia_horas": 0},
-    {k: v for k, v in ALERTA.items() if k != "titulo"},
-])
-def test_entrada_invalida(client, banco, corpo):
-    assert client.post("/alertas", json=corpo).status_code == 422
-    assert banco.commits == 0
-
-
-def test_microrregiao_inexistente(client, banco):
-    r = client.post("/alertas", json={**ALERTA, "microrregiao_ids": [1, 99]})
-    assert r.status_code == 422 and r.json()["detail"] == "Microrregiões inexistentes: 99"
-
-
-def test_previsao_de_referencia(client, banco):
-    previsoes = dados.previsoes()
-    banco.guardar(*previsoes)
-    r = client.post("/alertas", json={**ALERTA, "previsao_id": 10})
-    assert r.status_code == 409  # pendente
-    previsoes[0].status = StatusPrevisao.aprovada
-    r = client.post("/alertas", json={**ALERTA, "previsao_id": 10})
-    assert r.status_code == 201, r.text
-    assert r.json()["origem"] == "previsao_aprovada" and r.json()["previsao_id"] == 10
-
-
-def _alerta_gravado(encerrado=False) -> Alerta:
-    agora = datetime.now(timezone.utc)
-    return Alerta(
-        id=7, tipo=TipoAlerta.alerta_cheia, titulo="Atenção", mensagem="Acompanhe a régua.",
-        orientacoes=[], abrigo_indicado=None, origem=OrigemAlerta.defesa_civil, previsao_id=None,
-        publicado_em=agora, expira_em=None, encerrado=encerrado,
-        microrregioes=[AlertaMicrorregiao(microrregiao_id=1, acao=Acao.atencao)],
-    )
-
-
-def test_encerrar(client, banco):
-    banco.guardar(_alerta_gravado())
-    r = client.post("/alertas/7/encerrar")
+def test_publicar_pede_confirmacao_e_perfil(api, como, rascunho):
+    url = f"/alertas/{rascunho['id']}/publicar"
+    assert api.post(url, json=SIM).status_code == 401
+    assert api.post(url, json=SIM, headers=como("revisao")).status_code == 403
+    assert api.post(url, json={}, headers=como("publicacao")).status_code == 422
+    r = api.post(url, json=SIM, headers=como("publicacao"))
     assert r.status_code == 200, r.text
-    assert r.json()["encerrado"] is True and banco.commits == 1
-    assert client.post("/alertas/7/encerrar").status_code == 409
-    assert client.post("/alertas/8/encerrar").status_code == 404
+    assert r.json()["envio"]["simulado"] is True and r.json()["rascunho"] is False
+    publico = api.get("/alertas?em_vigor=true").json()
+    assert [a["id"] for a in publico] == [rascunho["id"]]
+    assert not {"justificativa", "autor_nome", "envio"} & set(publico[0])
+    assert api.post(url, json=SIM, headers=como("publicacao")).status_code == 409  # sem publicação dupla
+    assert api.put(f"/alertas/{rascunho['id']}", json=ALERTA, headers=como("revisao")).status_code == 409
 
 
-def test_areas_sugeridas(client, banco, monkeypatch):
-    banco.guardar(*dados.previsoes())
-    monkeypatch.setattr(repo, "areas_sugeridas", lambda d, pid: [
-        {"id": 1, "codigo": "1.1", "nome": "Laranjal", "macrorregiao": "Laranjal",
-         "acao": Acao.evacuar, "area_atingida_m2": 125000},
-    ])
-    r = client.get("/alertas/areas-sugeridas?previsao_id=10")
-    assert r.status_code == 200 and r.json()[0]["acao"] == "evacuar"
-    assert client.get("/alertas/areas-sugeridas?previsao_id=999").status_code == 404
-    assert client.get("/alertas/areas-sugeridas").status_code == 422
+def test_editar_e_descartar_rascunho(api, como, rascunho):
+    url = f"/alertas/{rascunho['id']}"
+    r = api.put(url, json={**ALERTA, "titulo": "Novo", "microrregiao_ids": [2, 3], "vigencia_horas": None},
+                headers=como("revisao"))
+    assert r.status_code == 200, r.text
+    assert r.json()["titulo"] == "Novo" and r.json()["expira_em"] is None
+    assert [m["id"] for m in r.json()["microrregioes"]] == [2, 3]
+    assert api.post(f"{url}/encerrar", headers=como("publicacao")).status_code == 409
+    assert api.delete(url, headers=como("revisao")).status_code == 204
+    assert api.get("/central/alertas", headers=como("consulta")).json() == []
+
+
+@pytest.mark.parametrize("troca", [
+    {"titulo": "   "}, {"mensagem": ""}, {"microrregiao_ids": []}, {"acao": "normal"}, {"vigencia_horas": 0},
+    {"titulo": None}, {"justificativa": "  "},  # aviso manual sem justificativa
+])
+def test_entrada_invalida(api, como, troca):
+    assert api.post("/alertas", json={**ALERTA, **troca}, headers=como("revisao")).status_code == 422
+    assert api.get("/central/alertas", headers=como("consulta")).json() == []
+
+
+def test_microrregiao_inexistente(api, como):
+    r = api.post("/alertas", json={**ALERTA, "microrregiao_ids": [1, 9999]}, headers=como("revisao"))
+    assert r.status_code == 422 and r.json()["detail"] == "Microrregiões inexistentes: 9999"
+
+
+def test_sugestoes_so_de_previsao_aprovada(api, como, previsao):
+    pid, h = previsao(72, "F"), como("revisao")
+    url = f"/alertas/areas-sugeridas?previsao_id={pid}"
+    assert api.get(url).status_code == 401
+    assert api.get(url, headers=h).status_code == 409  # pendente
+    assert api.post("/alertas", json={**ALERTA, "previsao_id": pid}, headers=h).status_code == 409
+    api.post(f"/previsoes/{pid}/revisao", json={"decisao": "aprovar", "justificativa": "Conferido"}, headers=h)
+    areas = api.get(url, headers=h).json()
+    assert areas and areas[0]["area_atingida_m2"] >= 2000
+    r = api.post("/alertas", json={**ALERTA, "previsao_id": pid, "justificativa": None,
+                                   "microrregiao_ids": [areas[0]["id"]]}, headers=h)
+    assert r.status_code == 201 and r.json()["origem"] == "previsao_aprovada"
+    # Rejeitada também não sugere nada.
+    outra = previsao(72, "D")
+    api.post(f"/previsoes/{outra}/revisao", json={"decisao": "rejeitar", "justificativa": "Não confere"}, headers=h)
+    assert api.get(f"/alertas/areas-sugeridas?previsao_id={outra}", headers=h).status_code == 409
+    assert api.get("/alertas/areas-sugeridas?previsao_id=999999", headers=h).status_code == 404
+
+
+def test_encerrar(api, como, rascunho):
+    h, url = como("publicacao"), f"/alertas/{rascunho['id']}"
+    api.post(f"{url}/publicar", json=SIM, headers=h)
+    situacao = api.get("/situacao").json()
+    assert situacao["canal"]["nivel_previsto_m"] is None  # nada publicado no mapa
+    r = api.post(f"{url}/encerrar", headers=h)
+    assert r.status_code == 200 and r.json()["encerrado_por"] == "Agente de publicação (demo)"
+    assert api.get("/alertas?em_vigor=true").json() == []
+    assert api.post(f"{url}/encerrar", headers=h).status_code == 409
+    assert api.post("/alertas/9999/encerrar", headers=h).status_code == 404

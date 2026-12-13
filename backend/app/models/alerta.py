@@ -1,10 +1,11 @@
 import enum
 from datetime import datetime
 
-from sqlalchemy import ARRAY, DateTime, Enum, ForeignKey, String, Text, false, func, text
+from sqlalchemy import Enum, ForeignKey, String, Text, false, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.config.database import Base
+from app.config.tipos import DataHora, Json, ListaTexto
 from app.models.microrregiao import Microrregiao
 from app.models.previsao import Acao
 
@@ -35,15 +36,25 @@ class Alerta(Base):
     mensagem: Mapped[str] = mapped_column(Text)
     # Lista "o que fazer" mostrada no app.
     orientacoes: Mapped[list[str]] = mapped_column(
-        ARRAY(Text), server_default=text("'{}'::text[]"), default=list
+        ListaTexto, default=list
     )
     abrigo_indicado: Mapped[str | None] = mapped_column(String(200))
     origem: Mapped[OrigemAlerta] = mapped_column(Enum(OrigemAlerta, name="origem_alerta"))
     publicado_em: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now()
+        DataHora, server_default=func.now()
     )
-    expira_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    expira_em: Mapped[datetime | None] = mapped_column(DataHora)
     encerrado: Mapped[bool] = mapped_column(server_default=false(), default=False)
+    encerrado_em: Mapped[datetime | None] = mapped_column(DataHora)
+    encerrado_por: Mapped[str | None] = mapped_column(String(120))
+    # Rascunho: preparado no painel e ainda não confirmado. Nunca aparece para a população.
+    rascunho: Mapped[bool] = mapped_column(server_default=false(), default=False)
+    agente_id: Mapped[int | None] = mapped_column(ForeignKey("agentes.id", name="fk_alertas_agente_id_agentes"))
+    autor_nome: Mapped[str | None] = mapped_column(String(120))
+    # Obrigatória quando o aviso não parte de uma previsão aprovada.
+    justificativa: Mapped[str | None] = mapped_column(Text)
+    # Resultado do envio. Hoje é sempre simulado: nada sai desta máquina.
+    envio: Mapped[dict | None] = mapped_column(Json)
 
     microrregioes: Mapped[list["AlertaMicrorregiao"]] = relationship(
         back_populates="alerta", cascade="all, delete-orphan", passive_deletes=True

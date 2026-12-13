@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import type { FeatureCollection, Position } from 'geojson';
+import type { FeatureCollection, MultiPolygon, Polygon, Position } from 'geojson';
 import {
   GeoJSONSource,
   LngLatBounds,
@@ -15,7 +15,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import urlDoWorker from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 
 import { COR_ACAO } from '../lib/risco';
-import type { Acao, AreasGeoJSON } from '../services/api';
+import type { Acao } from '../services/api';
 
 setWorkerUrl(urlDoWorker);
 
@@ -23,6 +23,9 @@ const PELOTAS: [number, number] = [-52.3376, -31.7654];
 const VAZIO: FeatureCollection = { type: 'FeatureCollection', features: [] };
 // Desenha da menos grave para a mais grave (a mais grave fica por cima).
 const ORDEM: Acao[] = ['atencao', 'preparar_saida', 'evacuar'];
+
+/** Qualquer mancha com a ação por polígono: da previsão, do ajuste ou da simulação. */
+type AreasGeoJSON = FeatureCollection<Polygon | MultiPolygon, { acao: Acao }>;
 
 type Props = {
   areas?: AreasGeoJSON | null;
@@ -97,7 +100,11 @@ export function FloodMap({ areas, className = 'h-full w-full' }: Props) {
             attribution: '© OpenStreetMap',
           },
         },
-        layers: [{ id: 'osm', type: 'raster', source: 'osm' }],
+        // O fundo aparece quando o OpenStreetMap não carrega (sem internet): a mancha continua visível.
+        layers: [
+          { id: 'fundo', type: 'background', paint: { 'background-color': '#eff4ff' } },
+          { id: 'osm', type: 'raster', source: 'osm' },
+        ],
       },
     });
 

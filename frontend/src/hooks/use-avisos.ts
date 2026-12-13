@@ -1,16 +1,18 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useState } from 'react';
 
+import { useAtualizacao } from '@/hooks/use-atualizacao';
 import type { Coordenada } from '@/lib/geo';
-import { buscarSituacao, listarAlertas, type Alerta, type Situacao } from '@/services/api';
+import { avisosEmVigor } from '@/lib/mapa-publico';
+import { ErroHttp, buscarSituacao, listarAlertas, type Alerta, type Situacao } from '@/services/api';
 
-const CHAVE_CACHE = 'avisos:ultimos:v1';
+const CHAVE_CACHE = 'avisos:ultimos:v2';
 
 type Cache = { alertas: Alerta[]; situacao: Situacao; salvoEm: string };
 
 export type EstadoAvisos =
   | { tipo: 'carregando' }
-  | { tipo: 'erro' }
+  | { tipo: 'erro'; semConexao: boolean }
   | {
       tipo: 'pronto';
       /** Alertas em vigor, do mais grave para o menos grave. */
@@ -18,6 +20,8 @@ export type EstadoAvisos =
       situacao: Situacao;
       /** true quando os dados vieram do aparelho, sem conexão. */
       offline: boolean;
+      /** Com offline: true, se foi falta de conexão; false, se o servidor respondeu com erro. */
+      semConexao: boolean;
       /** Horário da última atualização (online) ou de quando os avisos foram salvos (offline). */
       atualizadoEm: Date;
     };
@@ -41,15 +45,22 @@ async function carregarAvisos(posicao: Coordenada | null): Promise<EstadoAvisos>
     const agora = new Date();
     const cache: Cache = { alertas, situacao, salvoEm: agora.toISOString() };
     AsyncStorage.setItem(CHAVE_CACHE, JSON.stringify(cache)).catch(() => {});
-    return { tipo: 'pronto', alertas, situacao, offline: false, atualizadoEm: agora };
-  } catch {
+    return { tipo: 'pronto', alertas, situacao, offline: false, semConexao: false, atualizadoEm: agora };
+  } catch (erro) {
+    const semConexao = !(erro instanceof ErroHttp);
     const cache = await lerCache();
-    if (!cache) return { tipo: 'erro' };
+    if (!cache) return { tipo: 'erro', semConexao };
+    // Avisos vencidos desde que foram salvos deixam de valer, e a situação da região junto.
+    const alertas = avisosEmVigor(cache.alertas, new Date());
+    const situacao = alertas.some((a) => a.id === cache.situacao.alerta_id)
+      ? cache.situacao
+      : { ...cache.situacao, acao: null, alerta_id: null };
     return {
       tipo: 'pronto',
-      alertas: cache.alertas,
-      situacao: cache.situacao,
+      alertas,
+      situacao,
       offline: true,
+      semConexao,
       atualizadoEm: new Date(cache.salvoEm),
     };
   }
@@ -90,6 +101,13 @@ export function useAvisos(posicao: Coordenada | null) {
       .then(setEstado)
       .finally(() => setAtualizando(false));
   }, [posicao]);
+
+  /** Atualização automática: não mexe no indicador de "puxar para atualizar". */
+  const buscar = useCallback(() => {
+    carregarAvisos(posicao).then(setEstado);
+  }, [posicao]);
+  const comFalha = estado.tipo === 'erro' || (estado.tipo === 'pronto' && estado.offline);
+  useAtualizacao(buscar, comFalha ? 15_000 : 60_000);
 
   return { estado, recarregar, atualizar, atualizando };
 }

@@ -45,20 +45,32 @@ def _numero(valor) -> float | None:
     return None if numero != numero else numero  # NaN -> None
 
 
+def regua_da_execucao(execucao: ExecucaoModelo) -> dict:
+    """A leitura que alimentou a previsão. Sem o horário da medição, fica nulo: o início da execução não serve."""
+    return {"valor_m": execucao.regua_m, "medido_em": execucao.regua_medida_em, "fonte": execucao.fonte_regua,
+            "referencia": execucao.referencia, "qualidade": execucao.qualidade_regua, "origem": "execucao"}
+
+
 def regua_atual(leitura: LeituraNivel | None, execucao: ExecucaoModelo) -> dict:
-    if leitura is not None:
-        return {"valor_m": leitura.nivel_m, "medido_em": leitura.medido_em, "fonte": leitura.fonte,
-                "origem": "leitura"}
-    return {"valor_m": execucao.regua_m, "medido_em": execucao.iniciada_em, "fonte": execucao.fonte_regua,
-            "origem": "execucao"}
+    """A leitura mais recente na mesma régua da previsão; se a da previsão for mais nova (ou a única), ela."""
+    if leitura is None or (execucao.regua_medida_em and leitura.medido_em < execucao.regua_medida_em):
+        return regua_da_execucao(execucao)
+    return {"valor_m": leitura.nivel_m, "medido_em": leitura.medido_em, "fonte": leitura.fonte,
+            "referencia": leitura.referencia, "qualidade": leitura.qualidade, "origem": "leitura"}
 
 
 def _por_cenario(previsoes: list[Previsao], horizonte: int) -> dict:
-    achadas = {p.cenario_dique.value: p for p in previsoes if p.horizonte_dias == horizonte}
+    achadas = {p.cenario_dique.value: p for p in previsoes
+               if p.horizonte_dias == horizonte and p.cenario_dique and not p.previsao_origem_id}
     return {
         c.value: ({"id": achadas[c.value].id, "status": achadas[c.value].status} if c.value in achadas else None)
         for c in CenarioDique
     }
+
+
+def esta_pendente(p: Previsao) -> bool:
+    """G é só a faixa entre A e D: não se revisa, então não conta na fila."""
+    return p.status == StatusPrevisao.pendente and p.cenario != "G"
 
 
 def aviso_dique(horizontes: list[dict], painel: dict) -> dict:
@@ -118,9 +130,11 @@ def montar_resumo(
 
     return {
         "regua": regua_atual(leitura, dados),
+        "regua_previsao": regua_da_execucao(dados),
         "execucao": {
             "id": ultima.id, "iniciada_em": ultima.iniciada_em, "finalizada_em": ultima.finalizada_em,
             "status": ultima.status, "mensagem": ultima.mensagem, "versao_modelo": ultima.versao_modelo,
+            "etapa_erro": ultima.etapa_erro,
         },
         "dados_execucao_id": dados.id,
         "versao_modelo": dados.versao_modelo or painel.get("modelo"),
@@ -132,7 +146,7 @@ def montar_resumo(
             "regua_m": ref.get("regua_m", REFERENCIA_2024["regua_m"]),
             "domicilios": ref.get("domicilios_cadastrados", REFERENCIA_2024["domicilios"]),
         },
-        "pendentes": sum(1 for p in previsoes if p.status == StatusPrevisao.pendente),
+        "pendentes": sum(1 for p in previsoes if esta_pendente(p)),
         "saturacao": saturacao,
         "aviso_dique": aviso_dique(horizontes, painel),
     }

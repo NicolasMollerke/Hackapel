@@ -9,6 +9,7 @@ from nivel_dados import H, FUT, uv, tabela, futuro_tab
 from modulo_a import xh
 from baixar_meteo import PONTOS, HORA
 import series as S, estado
+from etapas import etapa
 from nucleo import *
 from pacote import *
 warnings.filterwarnings("ignore")
@@ -117,21 +118,38 @@ def poligonos(P, pk, agua, cen, props):
 
 
 def main(argv=None):
-    a = argparse.ArgumentParser(); a.add_argument("--nivel", type=float); a.add_argument("--regua", choices=list(DESLOC), default="eclusa"); a.add_argument("--fonte"); a.add_argument("--sem-mapas", action="store_true"); a = a.parse_args(argv); t0 = time.time(); RES.mkdir(exist_ok=True); av = []
+    a = argparse.ArgumentParser(); a.add_argument("--nivel", type=float); a.add_argument("--regua", choices=list(DESLOC), default="eclusa"); a.add_argument("--fonte"); a.add_argument("--medido-em", help="horário da leitura informada, com fuso"); a.add_argument("--idade-max", type=float, default=12, help="telemetria mais velha que isto (h) conta como falha de aquisição"); a.add_argument("--sem-mapas", action="store_true"); a = a.parse_args(argv); t0 = time.time(); RES.mkdir(exist_ok=True); av = []
     if a.nivel is not None and not a.fonte: raise SystemExit("Leitura manual exige --fonte (quem informou).")
     if a.nivel is not None and not -1 < a.nivel < 5: raise SystemExit("Nível fora da faixa física (-1 a 5 m).")
-    at = MODELOS / "ativo.json"; M = joblib.load(MODELOS / (json.loads(at.read_text())["arquivo"] if at.exists() else "nivel_canal_v2.joblib")); met, x = clima_vivo(); av += x
-    try: s = eclusa_viva()
+    at = MODELOS / "ativo.json"; M = joblib.load(MODELOS / (json.loads(at.read_text())["arquivo"] if at.exists() else "nivel_canal_v2.joblib")); medido = datetime.fromisoformat(a.medido_em) if a.medido_em else datetime.now(TZ)
+    if medido.tzinfo is None: raise SystemExit("--medido-em precisa do fuso (ex.: 2026-12-12T21:00-03:00).")
+    with etapa("meteorologia"): met, x = clima_vivo(); av += x
+    try: s = eclusa_viva(); guardar_leituras(s)
     except Exception as e:
-        if a.nivel is None: raise SystemExit(f"Sem telemetria e sem leitura manual: {e}")
+        if a.nivel is None:
+            with etapa("aquisicao"): raise
         av.append("telemetria indisponível: previsão só com a leitura informada, sem tendência recente"); s = pd.Series([a.nivel], index=[pd.Timestamp(datetime.now(TZ).replace(tzinfo=None)).floor("h")])
-    t, n0, nv, F = prever_nivel(s, met, M); idade = (pd.Timestamp(datetime.now(TZ).replace(tzinfo=None)) - t) / pd.Timedelta("1h"); nivel = a.nivel if a.nivel is not None else n0
+    if a.nivel is None and (velha := horas_desde(s.last_valid_index())) > a.idade_max:
+        with etapa("aquisicao"): raise ValueError(f"a última leitura da Eclusa tem {velha:.0f} h (limite {a.idade_max:.0f} h)")
+    with etapa("inferencia"): return concluir(a, av, M, met, s, medido, t0)
+
+
+def horas_desde(t): return (pd.Timestamp(datetime.now(TZ).replace(tzinfo=None)) - t) / pd.Timedelta("1h")
+
+
+def guardar_leituras(s):
+    """Série horária da Eclusa (mediana da hora, sem valores removidos pela limpeza), para o histórico do painel."""
+    (RES / "leituras_ana.json").write_text(json.dumps(dict(estacao="88690050", referencia="eclusa", fonte="ANA, telemetria 88690050", qualidade="bruta", recebida_em=datetime.now(TZ).isoformat(timespec="seconds"), leituras=[[t.replace(tzinfo=TZ).isoformat(), round(float(v), 3)] for t, v in s.dropna().items() if t <= pd.Timestamp(datetime.now(TZ).replace(tzinfo=None))])))
+
+
+def concluir(a, av, M, met, s, medido, t0):
+    t, n0, nv, F = prever_nivel(s, met, M); idade = horas_desde(t); nivel = a.nivel if a.nivel is not None else n0
     if idade > 6: av.append(f"última leitura da telemetria tem {idade:.0f} h")
     if a.nivel is not None and a.regua != "eclusa": av.append("a MUDANÇA de nível é prevista na Eclusa e aplicada à régua informada")
     est = estado.ler(); av += est["avisos"]; P, out, b = rodar(nivel, a.regua, nv, F, est); conf = json.loads((V2 / "config/horizontes.json").read_text()); val = {int(k): v for k, v in conf["horizontes"].items()}
     for d in out: d["situacao"] = "leitura atual" if d["h"] == 0 else val[d["h"]]
     h_at = [d["h"] for d in out if d["prob_acima_atencao"] >= .5]; pub = datetime.now(TZ).isoformat(timespec="seconds")
-    doc = dict(versao=VERSAO, rotulo="EXPERIMENTAL: apoio à decisão, não é alerta oficial", gerado_em=pub, modelo_nivel=M["mistura"], leitura=dict(nivel_m=round(nivel, 3), regua=a.regua, hora=str(t) if a.nivel is None else pub, fonte=a.fonte or "ANA, telemetria 88690050", idade_h=round(idade, 1) if a.nivel is None else 0), cota_atencao_m=ATENCAO, primeiro_horizonte_com_50pct_de_atencao_h=min(h_at) if h_at else None, primeiro_horizonte_em_que_o_limite_alto_atinge_atencao_h=min([d["h"] for d in out if d["nivel"]["p95"] >= ATENCAO], default=None), estado_protecao=est, cenario_informado=est["cenario"], horizontes=out, avisos=av,
+    doc = dict(versao=VERSAO, rotulo="EXPERIMENTAL: apoio à decisão, não é alerta oficial", gerado_em=pub, modelo_nivel=M["mistura"], leitura=dict(nivel_m=round(nivel, 3), regua=a.regua, hora=str(t) if a.nivel is None else medido.isoformat(timespec="seconds"), fonte=a.fonte or "ANA, telemetria 88690050", idade_h=round(idade, 1) if a.nivel is None else round((datetime.now(TZ) - medido).total_seconds() / 3600, 1)), cota_atencao_m=ATENCAO, primeiro_horizonte_com_50pct_de_atencao_h=min(h_at) if h_at else None, primeiro_horizonte_em_que_o_limite_alto_atinge_atencao_h=min([d["h"] for d in out if d["nivel"]["p95"] >= ATENCAO], default=None), estado_protecao=est, cenario_informado=est["cenario"], horizontes=out, avisos=av,
         limites=["Para decidir, olhe o limite alto (p95), não o valor central: nos testes o central avisou só 15% a 25% das passagens de 2,10 m com 24 h de antecedência; o limite alto avisou todas, com alarmes falsos.", "Em subidas rápidas o modelo atrasa: o nível medido ficou acima do intervalo na maior parte das horas com subida de 20 cm ou mais.", "Números são CONDICIONAIS a cada cenário. Não existe probabilidade de falha de dique neste modelo.", "A curva de alagamento foi calibrada em um único evento com rótulo por domicílio (maio/2024).", "Não inclui alagamento por chuva fora dos compartimentos: em 2024, cerca de 5,7% das casas sem ligação com o nível também foram cadastradas.", "Cenários E e F (chuva acumulada) não foram validados e tendem a superestimar: toda a água vai para a parte baixa do compartimento.", "Capacidade das bombas: soma publicada pela imprensa, sem confirmação do SANEP."])
     (RES / "previsao_enchentes.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1)); b.to_csv(RES / "risco_por_bairro.csv", index=False)
     (RES / "cenarios_diques.json").write_text(json.dumps(dict(rotulo=doc["rotulo"], gerado_em=pub, estado_informado=est, definicoes=CENARIOS, probabilidade_dos_cenarios=None, motivo="Sem dados de engenharia não há probabilidade calibrada de cada estado; os cenários ficam separados.", por_horizonte={d["h"]: {k: v["domicilios"] for k, v in d["cenarios"].items()} for d in out}), ensure_ascii=False, indent=1))

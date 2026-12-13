@@ -4,7 +4,9 @@
  "previsao_baixada_em": "2026-12-12T21:23-03:00",
  "regua_atual": {
   "valor_m": 1.04,
-  "fonte": "ANA, telemetria 88690050"
+  "fonte": "ANA, telemetria 88690050",
+  "medido_em": "2026-12-12T21:00:00-03:00",
+  "referencia": "eclusa"
  },
  "horizontes": [
   {
@@ -1117,5 +1119,44 @@
     "O MDT condicionado foi escolhido entre variantes olhando estes mesmos eventos; confirmar numa próxima cheia."
    ]
   }
+ },
+ "v2": {
+  "versao": "MARÉ v2.0 (experimental)",
+  "rotulo": "EXPERIMENTAL: apoio à decisão, não é alerta oficial",
+  "gerado_em": "2026-12-12T21:22:45-03:00",
+  "terreno": "aad53e9c3344",
+  "modelo_nivel": "1 h: hgb+ridge; 3 h: hgb+ridge; 6 h: hgb+rede; 12 h: hgb+rede; 24 h: hgb+rede; 48 h: hgb+rede; 72 h: hgb+rede; 168 h: hgb+ridge+rede",
+  "cota_atencao_m": 2.1,
+  "leitura": {
+   "nivel_m": 1.04,
+   "regua": "eclusa",
+   "hora": "2026-12-12T21:00:00-03:00",
+   "fonte": "ANA, telemetria 88690050",
+   "idade_h": 0.4
+  },
+  "estado_protecao": {
+   "diques": "desconhecido",
+   "cenario": "G",
+   "bombas_fracao_disponivel": null,
+   "fonte": null,
+   "registrado_em": null,
+   "avisos": []
+  },
+  "avisos": [],
+  "limites": [
+   "Para decidir, olhe o limite alto (p95), não o valor central: nos testes o central avisou só 15% a 25% das passagens de 2,10 m com 24 h de antecedência; o limite alto avisou todas, com alarmes falsos.",
+   "Em subidas rápidas o modelo atrasa: o nível medido ficou acima do intervalo na maior parte das horas com subida de 20 cm ou mais.",
+   "Números são CONDICIONAIS a cada cenário. Não existe probabilidade de falha de dique neste modelo.",
+   "A curva de alagamento foi calibrada em um único evento com rótulo por domicílio (maio/2024).",
+   "Não inclui alagamento por chuva fora dos compartimentos: em 2024, cerca de 5,7% das casas sem ligação com o nível também foram cadastradas.",
+   "Cenários E e F (chuva acumulada) não foram validados e tendem a superestimar: toda a água vai para a parte baixa do compartimento.",
+   "Capacidade das bombas: soma publicada pela imprensa, sem confirmação do SANEP."
+  ],
+  "do_v1": [
+   "tempo severo",
+   "suscetibilidade por bloco",
+   "saturação do solo",
+   "domicílios por bairro"
+  ]
  }
 }

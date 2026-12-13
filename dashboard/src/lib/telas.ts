@@ -9,6 +9,7 @@ type Item = { tela: string; rotulo: string; icone: string; grupo: Grupo };
 export const ITENS_MENU = [
   { tela: 'visao-geral', rotulo: 'Visão geral', icone: 'dashboard', grupo: 'Monitoramento' },
   { tela: 'validar-previsoes', rotulo: 'Validar previsões', icone: 'fact_check', grupo: 'Operações' },
+  { tela: 'mapa-publico', rotulo: 'Mapa público', icone: 'public', grupo: 'Operações' },
   { tela: 'avisos-publicados', rotulo: 'Avisos publicados', icone: 'campaign', grupo: 'Operações' },
 ] as const satisfies readonly Item[];
 

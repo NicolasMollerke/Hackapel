@@ -77,7 +77,8 @@ def previsoes(execucao_id=1, primeiro_id=10) -> list[Previsao]:
             saida.append(Previsao(
                 id=primeiro_id + 2 * h + j, criada_em=AGORA, horizonte_horas=24 * h, horizonte_dias=h,
                 nivel_canal_m=Decimal("2.00"), nivel_min_m=Decimal("1.87"), nivel_max_m=Decimal("2.11"),
-                cenario_dique=cenario, domicilios_atingidos=1725 if cenario == CenarioDique.resiste else 1800,
+                cenario_dique=cenario, cenario="A" if cenario == CenarioDique.resiste else "D",
+                tipo_impacto="distribuicao", domicilios_atingidos=1725 if cenario == CenarioDique.resiste else 1800,
                 entradas={"regua_m": 2.0}, status=StatusPrevisao.pendente, previsao_origem_id=None,
                 origem=OrigemPrevisao.modelo_mare, execucao_id=execucao_id, simulacao=False,
             ))
@@ -86,4 +87,5 @@ def previsoes(execucao_id=1, primeiro_id=10) -> list[Previsao]:
 
 def leitura(nivel="2.35", medido_em=AGORA) -> LeituraNivel:
     return LeituraNivel(id=7, estacao=EstacaoNivel.canal_sao_goncalo, nivel_m=Decimal(nivel),
-                        medido_em=medido_em, fonte="Defesa Civil", observacao=None)
+                        medido_em=medido_em, fonte="Defesa Civil", observacao=None, referencia="porto",
+                        qualidade="informada")

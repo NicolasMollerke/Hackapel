@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import { TELAS, type Tela } from '../lib/telas';
 
 function telaDoHash(): Tela {
-  const hash = window.location.hash.replace('#', '') as Tela;
+  // "#mapa-de-risco?h=24&c=D": depois do "?" vem a seleção (useSelecao).
+  const hash = window.location.hash.slice(1).split('?')[0] as Tela;
   return TELAS.includes(hash) ? hash : 'visao-geral';
 }
 

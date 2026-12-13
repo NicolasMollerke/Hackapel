@@ -39,7 +39,7 @@ jobs:
       - name: Testes
         run: |
           if ls tests/test_*.py >/dev/null 2>&1; then
-            pip install pytest httpx  # httpx: TestClient
+            pip install pytest httpx shapely  # httpx: TestClient; shapely: banco SQLite dos testes
             pytest
           else
             echo "Nenhum teste ainda em backend/tests"

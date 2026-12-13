@@ -39,8 +39,16 @@ class PrevisaoSaida(BaseModel):
     nivel_canal_m: Decimal | None
     nivel_min_m: Decimal | None
     nivel_max_m: Decimal | None
-    cenario_dique: CenarioDique
+    cenario: str | None = None  # A a G; cenario_dique é o nome antigo de A e D
+    cenario_dique: CenarioDique | None
     domicilios_atingidos: int | None
+    domicilios_p05: int | None = None
+    domicilios_p95: int | None = None
+    domicilios_esperado: Decimal | None = None  # média (domicilios_atingidos é a mediana)
+    tipo_impacto: str | None = None
+    referencia: str | None = None
+    emitida_em: datetime | None = None
+    alvo_em: datetime | None = None
     entradas: dict[str, Any]
     status: StatusPrevisao
     previsao_origem_id: int | None

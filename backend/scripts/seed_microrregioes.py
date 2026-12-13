@@ -11,7 +11,7 @@ Uso (na pasta backend, com o .venv ativo e as migrations aplicadas):
 import json
 from pathlib import Path
 
-from sqlalchemy import literal_column
+from sqlalchemy import literal_column, text
 from sqlalchemy.dialects.postgresql import insert
 
 from app.config.database import SessionLocal
@@ -19,6 +19,26 @@ from app.models.microrregiao import Microrregiao
 from scripts.seed_previsao import geometria_sql
 
 ENTRADA = Path(__file__).resolve().parents[1] / "seed" / "microrregioes.geojson"
+
+
+def semear_sqlite(db) -> int:
+    """Banco de demonstração: insere as que faltam. Sem commit."""
+    from shapely import to_wkb
+    from shapely.geometry import MultiPolygon, shape
+    from sqlalchemy import select
+
+    existentes = set(db.scalars(select(Microrregiao.codigo)))
+    novas = []
+    for f in json.loads(ENTRADA.read_text(encoding="utf-8"))["features"]:
+        p, g = f["properties"], shape(f["geometry"])
+        if p["codigo"] not in existentes:
+            g = g if g.geom_type == "MultiPolygon" else MultiPolygon([g])
+            novas.append({"codigo": p["codigo"], "nome": p["nome"], "codigo_macro": p["codigo_macro"],
+                          "macro": p["macrorregiao"], "geom": to_wkb(g)})
+    if novas:
+        db.execute(text("INSERT INTO microrregioes (codigo, nome, codigo_macro, macrorregiao, geom) "
+                        "VALUES (:codigo, :nome, :codigo_macro, :macro, :geom)"), novas)
+    return len(novas)
 
 
 def main() -> None:

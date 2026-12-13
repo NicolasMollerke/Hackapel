@@ -2,12 +2,12 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.config.database import get_db
-from app.models.leitura import EstacaoNivel
 from app.repositories import leituras_repositories, mare_repositories
 from app.schemas.painel import PainelResumo
+from app.services import acesso
 from app.services.painel import montar_resumo
 
-router = APIRouter(tags=["painel"])
+router = APIRouter(tags=["painel"], dependencies=[Depends(acesso.consulta)])
 
 
 @router.get("/painel/resumo", response_model=PainelResumo)
@@ -27,5 +27,5 @@ def resumo_do_painel(db: Session = Depends(get_db)):
         dados,
         painel,
         mare_repositories.previsoes_da_execucao(db, dados.id),
-        leituras_repositories.ultima(db, EstacaoNivel.canal_sao_goncalo),
+        leituras_repositories.ultima_compativel(db, dados.referencia),
     )

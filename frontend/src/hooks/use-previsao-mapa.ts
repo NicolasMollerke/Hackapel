@@ -1,111 +1,63 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-import {
-  ErroHttp,
-  buscarAreasDaPrevisao,
-  buscarPrevisaoAtual,
-  type AreasGeoJSON,
-  type Previsao,
-} from '@/services/api';
+import { useAtualizacao } from '@/hooks/use-atualizacao';
+import { CHAVES_ANTIGAS, CHAVE_CACHE, lerSalvo, resolver, type EstadoMapa, type Falha } from '@/lib/mapa-publico';
+import { ErroHttp, buscarMapaPublico, type MapaPublico } from '@/services/api';
 
-// :v2 = zonas do MARÉ v2 (o cache antigo, do v1, deixa de ser lido).
-const CHAVE_CACHE = 'mapa:ultima-previsao:v2';
+// Modelo aceito no mapa salvo. O servidor decide o que publica; isto só evita reaproveitar no
+// aparelho um mapa salvo de outra versão.
+const MODELO = process.env.EXPO_PUBLIC_MARE_VERSAO ?? 'MARÉ v2';
+const ATUALIZA_MS = 60_000;
+const TENTA_DE_NOVO_MS = 15_000; // enquanto estiver sem conexão
 
-type Cache = {
-  previsao: Previsao;
-  areas: AreasGeoJSON;
-  validada: boolean;
-  salvoEm: string; // ISO
-};
+export type { EstadoMapa };
 
-export type EstadoMapa =
-  | { tipo: 'carregando' }
-  | { tipo: 'erro' }
-  | { tipo: 'sem-previsao'; atualizadoEm: Date }
-  | {
-      tipo: 'pronto';
-      previsao: Previsao;
-      areas: AreasGeoJSON;
-      /** false quando nenhuma previsão foi aprovada pela Defesa Civil. */
-      validada: boolean;
-      /** true quando os dados vieram do aparelho, sem conexão. */
-      offline: boolean;
-      /** Horário da última atualização (online) ou de quando o mapa foi salvo (offline). */
-      atualizadoEm: Date;
-    };
-
-async function buscarDoServidor(): Promise<Omit<Cache, 'salvoEm'> | null> {
-  // Previsão de hoje (dique funcionando) do MARÉ v2: o backend escolhe a rodada mais recente
-  // com previsão validada pela Defesa Civil ou, se não houver, a mais recente.
-  let atual;
+async function consultar(): Promise<MapaPublico | Falha> {
   try {
-    atual = await buscarPrevisaoAtual('resiste', 0);
+    return await buscarMapaPublico();
   } catch (erro) {
-    if (erro instanceof ErroHttp && erro.status === 404) return null; // nenhuma rodada do v2
-    throw erro;
-  }
-  const { previsao, validada } = atual;
-
-  const areas = await buscarAreasDaPrevisao(previsao.id);
-  return { previsao, areas, validada };
-}
-
-async function lerCache(): Promise<Cache | null> {
-  try {
-    const texto = await AsyncStorage.getItem(CHAVE_CACHE);
-    return texto ? (JSON.parse(texto) as Cache) : null;
-  } catch {
-    return null;
+    return erro instanceof ErroHttp ? 'servidor' : erro instanceof SyntaxError ? 'geometria' : 'sem-conexao';
   }
 }
 
-/** Busca o estado do mapa: servidor primeiro; sem conexão, o último mapa salvo. */
 async function carregarEstado(): Promise<EstadoMapa> {
-  try {
-    const dados = await buscarDoServidor();
-    const agora = new Date();
-    if (!dados) {
-      return { tipo: 'sem-previsao', atualizadoEm: agora };
-    }
-    const cache: Cache = { ...dados, salvoEm: agora.toISOString() };
-    AsyncStorage.setItem(CHAVE_CACHE, JSON.stringify(cache)).catch(() => {});
-    return { tipo: 'pronto', ...dados, offline: false, atualizadoEm: agora };
-  } catch {
-    // Sem conexão (ou servidor fora do ar): usa o último mapa salvo, se houver.
-    const cache = await lerCache();
-    if (!cache) {
-      return { tipo: 'erro' };
-    }
-    return {
-      tipo: 'pronto',
-      previsao: cache.previsao,
-      areas: cache.areas,
-      validada: cache.validada,
-      offline: true,
-      atualizadoEm: new Date(cache.salvoEm),
-    };
-  }
+  const resposta = await consultar();
+  const agora = new Date();
+  const texto = await AsyncStorage.getItem(CHAVE_CACHE).catch(() => null);
+  const { estado, cache } = resolver(resposta, lerSalvo(texto, agora, MODELO), agora);
+  if (cache === 'apagar') AsyncStorage.removeItem(CHAVE_CACHE).catch(() => {});
+  else if (cache !== 'manter') AsyncStorage.setItem(CHAVE_CACHE, JSON.stringify(cache)).catch(() => {});
+  return estado;
 }
 
-/** Carrega a previsão do mapa e guarda a última no aparelho para uso offline. */
+/** Mapa publicado pela Defesa Civil, com a última publicação ainda válida guardada para uso offline. */
 export function usePrevisaoMapa() {
   const [estado, setEstado] = useState<EstadoMapa>({ tipo: 'carregando' });
+  const pedido = useRef(0); // só a resposta do pedido mais novo vale
+
+  const atualizar = useCallback(() => {
+    const meu = ++pedido.current;
+    carregarEstado().then((novo) => {
+      if (meu === pedido.current) setEstado(novo);
+    });
+  }, []);
 
   useEffect(() => {
-    let ativo = true;
-    carregarEstado().then((novo) => {
-      if (ativo) setEstado(novo);
-    });
+    CHAVES_ANTIGAS.forEach((chave) => AsyncStorage.removeItem(chave).catch(() => {}));
+    atualizar();
     return () => {
-      ativo = false;
+      pedido.current += 1;
     };
-  }, []);
+  }, [atualizar]);
+
+  const comFalha = estado.tipo === 'erro' || (estado.tipo === 'pronto' && estado.offline !== null);
+  useAtualizacao(atualizar, comFalha ? TENTA_DE_NOVO_MS : ATUALIZA_MS);
 
   const recarregar = useCallback(() => {
     setEstado({ tipo: 'carregando' });
-    carregarEstado().then(setEstado);
-  }, []);
+    atualizar();
+  }, [atualizar]);
 
   return { estado, recarregar };
 }

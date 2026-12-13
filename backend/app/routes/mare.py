@@ -8,6 +8,7 @@ from app.config.database import get_db
 from app.repositories import mare_repositories as repo
 from app.schemas.mare import AlertaTempoSaida, ExecucaoSaida
 from app.schemas.painel import DiaTempo
+from app.services import acesso
 from app.services.painel import dias_de_tempo
 
 # Estas rotas só LEEM o que scripts/rodar_mare.py gravou: nenhuma importa o modelo.
@@ -16,7 +17,7 @@ router = APIRouter(tags=["modelo MARÉ"])
 FUSO = ZoneInfo("America/Sao_Paulo")
 
 
-@router.get("/execucoes/ultima", response_model=ExecucaoSaida)
+@router.get("/execucoes/ultima", response_model=ExecucaoSaida, dependencies=[Depends(acesso.consulta)])
 def ultima_execucao(db: Session = Depends(get_db)):
     """A execução mais recente do modelo (sucesso ou erro), sem o painel completo."""
     execucao = repo.ultima_execucao(db)
@@ -25,7 +26,7 @@ def ultima_execucao(db: Session = Depends(get_db)):
     return execucao
 
 
-@router.get("/execucoes/{execucao_id}/painel")
+@router.get("/execucoes/{execucao_id}/painel", dependencies=[Depends(acesso.consulta)])
 def painel_da_execucao(execucao_id: int, db: Session = Depends(get_db)):
     """O painel.json gerado pelo modelo nesta execução."""
     painel = repo.painel(db, execucao_id)

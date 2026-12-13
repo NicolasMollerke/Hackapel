@@ -11,7 +11,9 @@ revisada (aprovada, ajustada ou rejeitada) nem é usada por algum alerta:
   2. apaga as previsões da execução (os impactos_bairro, previsoes_manchas e
      previsoes_areas saem por ON DELETE CASCADE) e os alertas_tempo;
   3. apaga o painel (jsonb) e marca limpa_em.
-A linha da execução fica (é pequena e guarda o histórico). As manchas ficam: são
+A linha da execução fica (é pequena e guarda o histórico), com os níveis previstos que o
+aprendizado compara com a medição posterior (resumo.nivel_previsto). Leituras, revisões,
+publicações, avisos e eventos de auditoria nunca são apagados aqui. As manchas ficam: são
 reaproveitadas por outras previsões com o mesmo cenário e nível.
 Tudo numa transação.
 """
@@ -21,7 +23,7 @@ import sys
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import delete, exists, func, select, text, update
+from sqlalchemy import delete, exists, func, select, text
 
 from app.config.database import SessionLocal
 from app.models.alerta import Alerta
@@ -60,7 +62,8 @@ def resumo_do_banco(db, execucao_id: int) -> dict:
     alertas = db.scalars(select(AlertaTempo).where(AlertaTempo.execucao_id == execucao_id)).all()
     return {
         "previsoes": [
-            {"horizonte_dias": p.horizonte_dias, "cenario_dique": p.cenario_dique.value,
+            {"horizonte_horas": p.horizonte_horas, "horizonte_dias": p.horizonte_dias, "cenario": p.cenario,
+             "cenario_dique": p.cenario_dique.value if p.cenario_dique else None,  # só A e D têm
              "nivel_canal_m": float(p.nivel_canal_m) if p.nivel_canal_m is not None else None,
              "nivel_min_m": float(p.nivel_min_m) if p.nivel_min_m is not None else None,
              "nivel_max_m": float(p.nivel_max_m) if p.nivel_max_m is not None else None,
@@ -104,8 +107,6 @@ def limpar(dias: int, dry_run: bool) -> int:
             )
             if dry_run:
                 continue
-            # Previsões que vieram de uma destas como origem perdem só o vínculo.
-            db.execute(update(Previsao).where(Previsao.previsao_origem_id.in_(ids)).values(previsao_origem_id=None))
             db.execute(delete(Previsao).where(Previsao.id.in_(ids)))
             db.execute(delete(AlertaTempo).where(AlertaTempo.execucao_id == ex.id))
             ex.painel = None
@@ -123,6 +124,8 @@ def limpar(dias: int, dry_run: bool) -> int:
 
 def tamanhos() -> int:
     with SessionLocal() as db:
+        if db.get_bind().dialect.name != "postgresql":
+            sys.exit("--tamanhos só existe no PostgreSQL.")
         linhas = db.execute(text(SQL_TAMANHOS)).all()
     total = sum(b for _, _, b, _ in linhas)
     for tabela, tamanho, _, aprox in linhas:

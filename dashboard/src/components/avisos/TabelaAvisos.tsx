@@ -16,10 +16,11 @@ type Props = {
   avisos: Aviso[];
   encerrando: number | null;
   onEncerrar: (id: number) => void;
+  podeEncerrar: boolean;
 };
 
 /** Avisos em vigor no app e os publicados hoje (GET /alertas). */
-export function TabelaAvisos({ avisos, encerrando, onEncerrar }: Props) {
+export function TabelaAvisos({ avisos, encerrando, onEncerrar, podeEncerrar }: Props) {
   const [confirmar, setConfirmar] = useState<number | null>(null);
   const emVigor = avisos.filter((a) => situacaoDoAviso(a) === 'em_vigor').length;
 
@@ -81,7 +82,7 @@ export function TabelaAvisos({ avisos, encerrando, onEncerrar }: Props) {
                     </td>
                     <td className={`py-gutter-md px-gutter-md font-headline text-label-md ${SITUACAO[situacao].classe}`}>{SITUACAO[situacao].rotulo}</td>
                     <td className="py-gutter-md pl-gutter-md text-right whitespace-nowrap">
-                      {situacao === 'em_vigor' &&
+                      {podeEncerrar && situacao === 'em_vigor' &&
                         (confirmar === a.id ? (
                           <span className="inline-flex gap-gutter-xs">
                             <button type="button" disabled={encerrando === a.id} onClick={() => onEncerrar(a.id)} className="min-h-10 px-gutter-md rounded bg-risk-evacuate text-on-risk-evacuate font-headline text-label-md disabled:opacity-60">
