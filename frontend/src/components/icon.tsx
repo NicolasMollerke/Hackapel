@@ -18,7 +18,7 @@ type IconProps = { name: IconName; className?: string };
 // Na web, o tamanho padrão da biblioteca (12) vence o className: o tamanho vai também como prop.
 function tamanhoNaWeb(className: string): { size?: number } {
   if (Platform.OS !== 'web') return {};
-  const nome = /text-((?:display|headline|title|body|label|mono)-\w+)/.exec(className)?.[1] as keyof typeof fontSize | undefined;
+  const nome = /text-((?:display|headline|title|body|label|mono|acessivel)-[\w-]+)/.exec(className)?.[1] as keyof typeof fontSize | undefined;
   const valor = nome && fontSize[nome];
   return valor ? { size: parseFloat(valor[0] as string) } : {};
 }

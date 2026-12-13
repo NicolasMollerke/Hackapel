@@ -104,6 +104,10 @@ const fontSize = {
   'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
   'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
   'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+  // Modo acessível: cada variante do ThemedText usa um destes no lugar do seu.
+  'acessivel-xl': ['34px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '700' }],
+  'acessivel-lg': ['26px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+  'acessivel-md': ['22px', { lineHeight: '31px', letterSpacing: '0px', fontWeight: '400' }],
   'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
 };
 

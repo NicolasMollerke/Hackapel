@@ -5,6 +5,7 @@ import MapView, { Polygon } from 'react-native-maps';
 import { ORDEM_GRAVIDADE, ACOES } from '@/constants/acoes';
 import { mapFillOpacity } from '@/constants/design-tokens';
 import { PELOTAS, ZOOM_USUARIO } from '@/constants/mapa';
+import { useModoAcessivel } from '@/hooks/use-modo-acessivel';
 import { corTranslucida, poligonosDaArea } from '@/lib/geo';
 
 import type { MapCanvasProps } from './types';
@@ -20,10 +21,11 @@ export function MapCanvas({
   mostrarUsuario,
   onSelecionarArea,
 }: MapCanvasProps) {
+  const { menosMovimento } = useModoAcessivel();
   const mapRef = useRef<MapView>(null);
 
   useImperativeHandle(ref, () => ({
-    centralizar: (ponto) => mapRef.current?.animateToRegion({ ...ponto, ...ZOOM_USUARIO }, 600),
+    centralizar: (ponto) => mapRef.current?.animateToRegion({ ...ponto, ...ZOOM_USUARIO }, menosMovimento ? 0 : 600),
   }));
 
   // As mais graves por último, para ficarem por cima.
