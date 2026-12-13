@@ -8,7 +8,7 @@ import os
 import uuid
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Response
 from pydantic import AwareDatetime, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -18,9 +18,9 @@ from app.models.agente import Agente, Perfil
 from app.models.operacoes import Abrigo, ItemEstoque, MovimentoEstoque, Ocorrencia, Transporte, Voluntario
 from app.repositories import operacoes_repositories as repo
 from app.schemas import operacoes as s
-from app.services import acesso
+from app.services import acesso, limite, triagem
 
-publico = APIRouter(prefix="/publico", tags=["público"])
+publico = APIRouter(prefix="/publico", tags=["público"], dependencies=[Depends(limite.consulta_publica)])
 router = APIRouter(tags=["operações"], dependencies=[Depends(acesso.consulta)])
 
 
@@ -57,27 +57,43 @@ def _sem_contato(agente: Agente, saida):
 
 
 @publico.post("/ocorrencias", response_model=s.OcorrenciaPublica, status_code=201)
-def enviar_ocorrencia(entrada: s.OcorrenciaEntrada, resposta: Response, db: Session = Depends(get_db)):
-    """Recebe do app. Idempotente pela `chave_cliente`: reenviar devolve 200 com o mesmo registro."""
+def enviar_ocorrencia(
+    entrada: s.OcorrenciaEntrada, request: Request, resposta: Response, db: Session = Depends(get_db)
+):
+    """Recebe do app. Idempotente pela `chave_cliente`: reenviar devolve 200 com o mesmo registro.
+
+    SOS do mesmo aparelho com um pedido aberto vira toque nesse pedido (200). Passou do limite: relato recebe
+    429 e fica na fila do app; SOS é gravado assim mesmo, marcado, e a resposta é 429 com o recibo e Retry-After.
+    """
     if not recepcao_ligada():
         raise HTTPException(status_code=503, detail="Este servidor não está recebendo pedidos. Ligue 199 ou 193")
-    o, nova = repo.receber(db, entrada, "app")
-    if not nova:
+    espera = limite.envio_publico(request, entrada.aparelho)
+    if espera and entrada.tipo not in triagem.URGENTES:
+        raise limite.recusar(espera, "Muitos envios seguidos deste aparelho ou rede. O app tenta de novo sozinho")
+    try:
+        o, nova = repo.receber(db, entrada, "app", acima_do_limite=bool(espera))
+    except repo.ForaDaRegiao as erro:
+        raise HTTPException(status_code=422, detail=str(erro)) from erro
+    if espera:
+        resposta.status_code = 429
+        resposta.headers["Retry-After"] = str(espera)
+    elif not nova:
         resposta.status_code = 200
-    return _recibo(o)
+    return _recibo(o, entrada.chave_cliente)
 
 
 @publico.get("/ocorrencias/{chave}", response_model=s.OcorrenciaPublica)
-def acompanhar_ocorrencia(chave: str, db: Session = Depends(get_db)):
-    """Situação do pedido, só para quem tem a chave gerada no aparelho que enviou."""
-    o = db.scalars(select(Ocorrencia).where(Ocorrencia.chave_cliente == chave)).first()
-    if o is None:
+def acompanhar_ocorrencia(chave: str = Path(max_length=64), db: Session = Depends(get_db)):
+    """Situação do pedido, só para quem tem uma das chaves geradas no aparelho que enviou."""
+    achado = repo.por_chave(db, chave)
+    if achado is None:
         raise HTTPException(status_code=404, detail="Pedido não encontrado")
-    return _recibo(o)
+    return _recibo(achado[0], chave)
 
 
-def _recibo(o: Ocorrencia) -> dict:
-    return {"chave_cliente": o.chave_cliente, "protocolo": o.id, "situacao": o.situacao, "recebida_em": o.recebida_em}
+def _recibo(o: Ocorrencia, chave: str) -> dict:
+    return {"chave_cliente": chave, "protocolo": o.id, "situacao": o.situacao, "recebida_em": o.recebida_em,
+            "toques": o.toques or 1}
 
 
 @publico.get("/abrigos", response_model=list[s.AbrigoPublico])

@@ -68,7 +68,7 @@ def test_fora_da_demonstracao_a_recepcao_vem_desligada(api, monkeypatch):
 def test_recibo_publico_nao_expoe_dados(api):
     api.post("/publico/ocorrencias", json=SOS)
     recibo = api.get(f"/publico/ocorrencias/{SOS['chave_cliente']}").json()
-    assert set(recibo) == {"chave_cliente", "protocolo", "situacao", "recebida_em"}
+    assert set(recibo) == {"chave_cliente", "protocolo", "situacao", "recebida_em", "toques"}
     assert api.get("/publico/ocorrencias/outra-chave-qualquer").status_code == 404
     assert api.get("/ocorrencias").status_code == 401
 

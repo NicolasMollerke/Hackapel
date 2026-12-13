@@ -147,7 +147,10 @@ def api(banco):
         with banco() as s:
             yield s
 
+    from app.services import limite
+
     acesso._falhas.clear()
+    limite.zerar()
     app.dependency_overrides[get_db] = sessao
     yield TestClient(app)
     app.dependency_overrides.clear()

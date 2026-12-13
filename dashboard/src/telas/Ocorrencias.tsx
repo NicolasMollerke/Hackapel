@@ -15,6 +15,7 @@ import { fmtDataHora, fmtInteiro } from '../lib/formato';
 import { pontos, semAcento, type Caixa } from '../lib/geo';
 import { CLASSE_PRIORIDADE, COR_PRIORIDADE, NOME_PRIORIDADE, NOME_SITUACAO, NOME_TIPO, aberta, ehSos, haQuanto } from '../lib/operacoes';
 import { pode, useAgente } from '../lib/sessao';
+import { NOME_MARCA, resumoToques } from '../lib/sos';
 import {
   getOcorrencias, getResponsaveis, mudarOcorrencia, registrarOcorrencia, type MudancaOcorrencia, type Ocorrencia, type Prioridade, type TipoOcorrencia,
 } from '../services/operacoes';
@@ -127,6 +128,9 @@ export function Ocorrencias({ onMudou }: { onMudou: () => void }) {
                       <Selo className={CLASSE_PRIORIDADE[o.prioridade]}>{NOME_PRIORIDADE[o.prioridade]}</Selo>
                       <strong className="font-headline text-title-md">{NOME_TIPO[o.tipo]}</strong>
                       {o.ficticia && <Selo className={SIMULADO}>Fictícia</Selo>}
+                      {o.toques > 1 && <Selo className="bg-light-surface-container text-light-on-surface">{o.toques} toques</Selo>}
+                      {o.marcas.map((m) => <Selo key={m} className={SIMULADO}>{NOME_MARCA[m] ?? m}</Selo>)}
+                      {aberta(o) && o.proximas.length > 0 && <Selo className={SIMULADO}>Possível repetição</Selo>}
                     </span>
                     <span className="font-body text-body-md line-clamp-2">{o.descricao ?? 'Sem texto'}</span>
                     <span className="font-body text-label-md text-light-on-surface-variant">
@@ -195,9 +199,23 @@ function Ficha({ o, equipe, onMudou, onAbrir }: { o: Ocorrencia; equipe: { id: n
         {o.triagem.tipo_sugerido !== o.tipo_original && `, tratar como “${NOME_TIPO[o.triagem.tipo_sugerido]}”`}. Motivos: {o.triagem.motivos.join('; ')}.
         {o.triagem_revisada ? ' Conferida por uma pessoa.' : ' Ainda não conferida.'}
       </p>
+      {(o.toques > 1 || o.marcas.length > 0) && (
+        <section aria-label="Toques e marcas" className="flex flex-col gap-gutter-xs font-body text-body-md">
+          {resumoToques(o) && <p><strong>{resumoToques(o)}.</strong> Os toques do mesmo aparelho foram somados neste pedido, sem criar outros.</p>}
+          {o.marcas.length > 0 && <p>Para conferir: {o.marcas.map((m) => NOME_MARCA[m] ?? m).join('; ')}. Nenhuma marca tira o pedido da fila.</p>}
+          {o.historico.length > 1 && (
+            <details>
+              <summary className="font-headline text-label-md min-h-11 flex items-center cursor-pointer underline">Posição a cada toque</summary>
+              <ol className="text-label-md text-light-on-surface-variant">
+                {o.historico.map((h) => <li key={`${h.em}-${h.toques}`}>{fmtDataHora(h.em)} · {h.toques} {h.toques === 1 ? 'toque' : 'toques'} · {h.lat === null ? 'sem posição' : `${h.lat.toFixed(5)}, ${h.lon!.toFixed(5)}`}</li>)}
+              </ol>
+            </details>
+          )}
+        </section>
+      )}
       {o.proximas.length > 0 && (
         <Recado>
-          Pode ser repetida. Abertas por perto:{' '}
+          Possível repetição de outro aparelho no mesmo lugar (até 200 m e 3 h). Confira antes de unir:{' '}
           {o.proximas.map((id) => <button key={id} type="button" className="underline min-h-11 px-gutter-xs" onClick={() => onAbrir(id)}>#{id}</button>)}
         </Recado>
       )}

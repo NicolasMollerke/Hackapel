@@ -1,5 +1,7 @@
 """Regras de ocorrências, abrigos, estoque e transportes. Cada mudança grava o evento na mesma transação."""
 
+import os
+import threading
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
@@ -9,7 +11,9 @@ from sqlalchemy.orm import Session
 
 from app.models.agente import Agente, Perfil
 from app.models.mare import Mancha, previsoes_manchas
-from app.models.operacoes import Abrigo, ItemEstoque, MovimentoEstoque, Ocorrencia, Transporte, Voluntario
+from app.models.operacoes import (
+    Abrigo, ItemEstoque, MovimentoEstoque, Ocorrencia, OcorrenciaChave, Transporte, Voluntario,
+)
 from app.models.previsao import Previsao
 from app.repositories import mare_repositories, microrregioes_repositories
 from app.schemas import operacoes as s
@@ -30,27 +34,136 @@ def _agora() -> datetime:
 # ---- Ocorrências
 
 
+# Caixa da região atendida (sul, oeste, norte, leste), com folga em volta de Pelotas. REGIAO_CAIXA troca.
+REGIAO_PADRAO = (-32.2, -52.8, -31.2, -51.9)
+JANELA_AGRUPAR = timedelta(hours=6)  # toques do mesmo aparelho num SOS aberto há menos que isso: mesmo registro
+GUARDAR_HISTORICO = 50
+RELOGIO_ATRASADO = timedelta(days=1)
+_recepcao = threading.Lock()  # agrupar é ler e depois gravar: dois toques ao mesmo tempo não abrem dois pedidos
+
+
+def regiao() -> tuple[float, float, float, float]:
+    try:
+        caixa = tuple(float(x) for x in os.environ["REGIAO_CAIXA"].split(","))
+        return caixa if len(caixa) == 4 else REGIAO_PADRAO
+    except (KeyError, ValueError):
+        return REGIAO_PADRAO
+
+
+def na_regiao(lat: float | None, lon: float | None) -> bool:
+    if lat is None or lon is None:
+        return True
+    sul, oeste, norte, leste = regiao()
+    return sul <= lat <= norte and oeste <= lon <= leste
+
+
+class ForaDaRegiao(Recusado):
+    pass
+
+
+def _marcar(o: Ocorrencia, *marcas: str) -> None:
+    novas = [m for m in marcas if m and m not in (o.marcas or [])]
+    if novas:
+        o.marcas = [*(o.marcas or []), *novas]  # lista nova: o JSON só é regravado se o objeto mudar
+
+
+def _ponto(e: s.OcorrenciaEntrada, agora: datetime, toques: int) -> dict:
+    return {"em": agora.isoformat(), "lat": e.lat, "lon": e.lon, "toques": toques}
+
+
+def _tocar(db: Session, o: Ocorrencia, e: s.OcorrenciaEntrada, novos: int, agora: datetime) -> None:
+    """Mais toques no mesmo pedido: soma, guarda a posição nova e o horário. O que a central decidiu não muda."""
+    o.toques = (o.toques or 1) + novos
+    o.ultima_em = agora
+    if e.lat is not None:
+        o.lat, o.lon, o.precisao_m = e.lat, e.lon, e.precisao_m
+        regiao_ = microrregioes_repositories.na_posicao(db, e.lat, e.lon)
+        o.microrregiao_id = regiao_.id if regiao_ else None
+        _marcar(o, None if na_regiao(e.lat, e.lon) else "fora_da_regiao")
+    o.historico = [*(o.historico or []), _ponto(e, agora, o.toques)][-GUARDAR_HISTORICO:]
+
+
+def por_chave(db: Session, chave: str) -> tuple[Ocorrencia, OcorrenciaChave | None] | None:
+    registro = db.get(OcorrenciaChave, chave)
+    if registro is not None:
+        return db.get(Ocorrencia, registro.ocorrencia_id), registro
+    # Pedidos anteriores à fase 9 só têm a chave na própria ocorrência.
+    o = db.scalars(select(Ocorrencia).where(Ocorrencia.chave_cliente == chave)).first()
+    return (o, None) if o else None
+
+
 def receber(db: Session, e: s.OcorrenciaEntrada, origem: str, agente: Agente | None = None,
-            ficticia: bool = False) -> tuple[Ocorrencia, bool]:
-    """Grava uma vez só por `chave_cliente`. Devolve (registro, é novo?)."""
-    existente = select(Ocorrencia).where(Ocorrencia.chave_cliente == e.chave_cliente)
-    if o := db.scalars(existente).first():
-        return o, False
+            ficticia: bool = False, acima_do_limite: bool = False) -> tuple[Ocorrencia, bool]:
+    """Devolve (registro, é novo?). Nunca descarta um SOS: repetição vira toque no mesmo registro, e o que passou
+    do limite entra marcado. Relato fora da região é recusado (ForaDaRegiao); SOS fora dela entra marcado."""
+    sos = e.tipo in triagem.URGENTES
+    if not sos and origem == "app" and not na_regiao(e.lat, e.lon):
+        raise ForaDaRegiao("A posição está fora da região atendida")
+    with _recepcao:
+        return _receber(db, e, origem, agente, ficticia, acima_do_limite, sos)
+
+
+def _receber(db, e, origem, agente, ficticia, acima_do_limite, sos) -> tuple[Ocorrencia, bool]:
     agora = _agora()
+    marca_limite = "acima_do_limite" if acima_do_limite else None
+    if achado := por_chave(db, e.chave_cliente):
+        o, registro = achado
+        anteriores = registro.toques if registro else 1
+        if sos and e.toques > anteriores:  # "Ainda preciso de ajuda"
+            if registro is None:
+                registro = OcorrenciaChave(chave=e.chave_cliente, ocorrencia_id=o.id)
+                db.add(registro)
+            registro.toques = e.toques
+            _tocar(db, o, e, e.toques - anteriores, agora)
+            _marcar(o, marca_limite)
+            auditar(db, agente, "ocorrencia_toque", "ocorrencia", o.id, toques=o.toques)
+            db.commit()
+        elif marca_limite and marca_limite not in (o.marcas or []):
+            _marcar(o, marca_limite)
+            db.commit()
+        return o, False
+
+    if sos and e.aparelho:
+        aberta = db.scalars(
+            select(Ocorrencia).where(
+                Ocorrencia.aparelho == e.aparelho, Ocorrencia.tipo_original.in_(triagem.URGENTES),
+                Ocorrencia.situacao.in_(ABERTAS),
+                func.coalesce(Ocorrencia.ultima_em, Ocorrencia.recebida_em) >= agora - JANELA_AGRUPAR,
+            ).order_by(Ocorrencia.id.desc()).limit(1)
+        ).first()
+        if aberta is not None:
+            db.add(OcorrenciaChave(chave=e.chave_cliente, ocorrencia_id=aberta.id, toques=e.toques))
+            _tocar(db, aberta, e, e.toques, agora)
+            _marcar(aberta, "agrupado", marca_limite)
+            try:
+                db.flush()
+            except IntegrityError:  # a mesma chave chegou duas vezes ao mesmo tempo
+                db.rollback()
+                return por_chave(db, e.chave_cliente)[0], False
+            auditar(db, agente, "ocorrencia_toque", "ocorrencia", aberta.id, toques=aberta.toques, chave_nova=True)
+            db.commit()
+            return aberta, False
+
     sugestao = triagem.sugerir(e.tipo, e.descricao, e.pessoas)
-    regiao = microrregioes_repositories.na_posicao(db, e.lat, e.lon) if e.lat is not None else None
-    dados = e.model_dump(exclude={"tipo"})
-    # Relógio do aparelho adiantado: vale a hora de chegada.
-    dados["criada_em"] = min(e.criada_em, agora)
+    regiao_ = microrregioes_repositories.na_posicao(db, e.lat, e.lon) if e.lat is not None else None
+    dados = e.model_dump(exclude={"tipo", "toques", "atualizada_em"})
+    # Relógio do aparelho adiantado: vale a hora de chegada. Muito atrasado também (bateria trocada, 1970).
+    atrasado = e.criada_em < agora - RELOGIO_ATRASADO
+    dados["criada_em"] = agora if atrasado else min(e.criada_em, agora)
     o = Ocorrencia(**dados, origem=origem, tipo_original=e.tipo, tipo=e.tipo, prioridade=sugestao["prioridade"],
-                   triagem=sugestao, situacao="recebida", microrregiao_id=regiao.id if regiao else None,
-                   recebida_em=agora, ficticia=ficticia)
+                   triagem=sugestao, situacao="recebida", microrregiao_id=regiao_.id if regiao_ else None,
+                   recebida_em=agora, ultima_em=agora, ficticia=ficticia, toques=e.toques,
+                   historico=[_ponto(e, agora, e.toques)] if origem == "app" else None, marcas=[])
+    _marcar(o, marca_limite, None if na_regiao(e.lat, e.lon) else "fora_da_regiao",
+            "relogio_do_aparelho" if atrasado and origem == "app" else None)
     db.add(o)
     try:
         db.flush()
+        db.add(OcorrenciaChave(chave=e.chave_cliente, ocorrencia_id=o.id, toques=e.toques))
+        db.flush()
     except IntegrityError:  # a mesma chave chegou duas vezes ao mesmo tempo
         db.rollback()
-        return db.scalars(existente).one(), False
+        return por_chave(db, e.chave_cliente)[0], False
     auditar(db, agente, "ocorrencia_recebida", "ocorrencia", o.id, tipo=e.tipo, prioridade=o.prioridade, origem=origem)
     db.commit()
     return o, True

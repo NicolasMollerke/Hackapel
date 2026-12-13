@@ -9,7 +9,7 @@ from app.models.alerta import Alerta
 from app.models.previsao import Previsao, StatusPrevisao
 from app.repositories import alertas_repositories as repo
 from app.schemas.alerta import AlertaCentral, AlertaEntrada, AlertaSaida, AreaSugerida, ConfirmarPublicacao
-from app.services import acesso
+from app.services import acesso, limite
 
 router = APIRouter(tags=["alertas"])
 
@@ -34,7 +34,7 @@ def _gravar(funcao, *args):
         raise HTTPException(status_code=409, detail="Este aviso já foi publicado") from erro
 
 
-@router.get("/alertas", response_model=list[AlertaSaida])
+@router.get("/alertas", response_model=list[AlertaSaida], dependencies=[Depends(limite.consulta_publica)])
 def listar_alertas(
     em_vigor: bool | None = Query(
         None, description="true: só os em vigor; false: só os encerrados ou expirados"
@@ -106,7 +106,7 @@ def areas_sugeridas(
     return repo.areas_sugeridas(db, previsao_id)
 
 
-@router.get("/alertas/{alerta_id}", response_model=AlertaSaida)
+@router.get("/alertas/{alerta_id}", response_model=AlertaSaida, dependencies=[Depends(limite.consulta_publica)])
 def buscar_alerta(alerta_id: int, db: Session = Depends(get_db)):
     alerta = repo.buscar(db, alerta_id)
     if alerta is None or alerta.rascunho:

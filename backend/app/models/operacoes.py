@@ -26,6 +26,7 @@ class Ocorrencia(Base):
         # Enviar de novo (fila offline, tempo esgotado) devolve o registro que já existe.
         UniqueConstraint("chave_cliente", name="uq_ocorrencias_chave_cliente"),
         Index("ix_ocorrencias_situacao", "situacao"),
+        Index("ix_ocorrencias_aparelho", "aparelho"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -55,6 +56,24 @@ class Ocorrencia(Base):
     encerrada_em: Mapped[datetime | None] = mapped_column(DataHora)
     versao: Mapped[int] = mapped_column(default=1, server_default=text("1"))
     ficticia: Mapped[bool] = mapped_column(default=False, server_default=false())
+    # SOS repetido: o mesmo aparelho (identificador anônimo gerado no app) soma toques no mesmo registro.
+    aparelho: Mapped[str | None] = mapped_column(String(64))  # nunca sai da API
+    toques: Mapped[int | None] = mapped_column(default=1, server_default=text("1"))  # nulo nos registros antigos = 1
+    ultima_em: Mapped[datetime | None] = mapped_column(DataHora)  # último toque recebido
+    historico: Mapped[list | None] = mapped_column(Json)  # [{em, lat, lon, toques}], os 50 mais recentes
+    marcas: Mapped[list | None] = mapped_column(Json)  # agrupado, acima_do_limite, fora_da_regiao, relogio_do_aparelho
+
+
+class OcorrenciaChave(Base):
+    """Cada chave que o app usou para um pedido. Reenviar a mesma chave nunca conta outro toque."""
+
+    __tablename__ = "ocorrencias_chaves"
+    __table_args__ = (Index("ix_ocorrencias_chaves_ocorrencia_id", "ocorrencia_id"),)
+
+    chave: Mapped[str] = mapped_column(String(64), primary_key=True)
+    ocorrencia_id: Mapped[int] = mapped_column(_fk("ocorrencias", "ocorrencias_chaves", "ocorrencia_id"))
+    toques: Mapped[int] = mapped_column(default=1, server_default=text("1"))  # o maior que esta chave já mandou
+    criada_em: Mapped[datetime] = mapped_column(DataHora, server_default=func.now())
 
 
 class Abrigo(Base):

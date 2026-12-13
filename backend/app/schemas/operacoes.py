@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Literal, Self
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 
 Tipo = Literal["socorro", "ilhadas", "alagamento", "bloqueio", "abrigo", "ajuda", "doacao", "relato"]
 Prioridade = Literal["critica", "alta", "media", "baixa"]
@@ -38,8 +38,13 @@ class OcorrenciaEntrada(_Posicao):
     pessoas: int | None = Field(None, ge=1, le=500)
     contato: str | None = Field(None, max_length=120)
     endereco: str | None = Field(None, max_length=300)
-    precisao_m: float | None = Field(None, ge=0)
+    precisao_m: float | None = Field(None, ge=0, le=100_000)
     criada_em: AwareDatetime
+    # Identificador anônimo, sorteado no app uma vez por instalação: agrupa os toques do mesmo aparelho.
+    aparelho: str | None = Field(None, min_length=16, max_length=64, pattern=r"^[A-Za-z0-9-]+$")
+    # "Ainda preciso de ajuda": o app manda a mesma chave com mais toques. Reenviar o mesmo número não soma.
+    toques: int = Field(1, ge=1, le=1000)
+    atualizada_em: AwareDatetime | None = None
 
 
 class OcorrenciaPublica(_Saida):
@@ -49,6 +54,7 @@ class OcorrenciaPublica(_Saida):
     protocolo: int
     situacao: Situacao
     recebida_em: datetime
+    toques: int
 
 
 class OcorrenciaSaida(_Saida):
@@ -77,7 +83,21 @@ class OcorrenciaSaida(_Saida):
     encerrada_em: datetime | None
     versao: int
     ficticia: bool
+    toques: int = 1
+    ultima_em: datetime | None = None
+    historico: list[dict] = []
+    marcas: list[str] = []
     proximas: list[int] = []
+
+    @field_validator("toques", mode="before")
+    @classmethod
+    def _toques(cls, v):
+        return v or 1
+
+    @field_validator("historico", "marcas", mode="before")
+    @classmethod
+    def _lista(cls, v):
+        return v or []
 
 
 class OcorrenciaMudanca(_Entrada):

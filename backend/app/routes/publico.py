@@ -10,8 +10,9 @@ from app.models.execucao import ExecucaoModelo
 from app.models.previsao import CENARIOS
 from app.repositories import previsoes_repositories, publicacoes_repositories
 from app.schemas.publico import MapaPublico
+from app.services import limite
 
-router = APIRouter(prefix="/publico", tags=["público"])
+router = APIRouter(prefix="/publico", tags=["público"], dependencies=[Depends(limite.consulta_publica)])
 
 
 @router.get("/mapa", response_model=MapaPublico)

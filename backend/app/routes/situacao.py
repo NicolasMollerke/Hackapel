@@ -9,11 +9,12 @@ from app.repositories import leituras_repositories as leituras_repo
 from app.repositories import microrregioes_repositories as microrregioes_repo
 from app.repositories import publicacoes_repositories as publicacoes_repo
 from app.schemas.situacao import CanalSituacao, MicrorregiaoSituacao, SituacaoSaida
+from app.services import limite
 
 router = APIRouter(tags=["situação"])
 
 
-@router.get("/situacao", response_model=SituacaoSaida)
+@router.get("/situacao", response_model=SituacaoSaida, dependencies=[Depends(limite.consulta_publica)])
 def situacao(
     lat: float | None = Query(None, ge=-90, le=90),
     lon: float | None = Query(None, ge=-180, le=180),

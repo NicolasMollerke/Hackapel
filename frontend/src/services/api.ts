@@ -9,11 +9,17 @@ const TIMEOUT_MS = 8000;
 /** Resposta do servidor com status de erro (4xx/5xx). Sem conexão, o fetch lança outro erro. */
 export class ErroHttp extends Error {
   readonly status: number;
+  /** Corpo da resposta, se for JSON (um 429 do SOS traz o recibo: o pedido foi gravado). */
+  readonly corpo: unknown;
+  /** Retry-After em segundos, se o servidor mandou. */
+  readonly esperaS: number | null;
 
-  constructor(status: number, path: string) {
+  constructor(status: number, path: string, corpo: unknown = null, esperaS: number | null = null) {
     super(`Erro ${status} em ${path}`);
     this.name = 'ErroHttp';
     this.status = status;
+    this.corpo = corpo;
+    this.esperaS = esperaS;
   }
 }
 
@@ -28,7 +34,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       signal: controller.signal,
     });
     if (!res.ok) {
-      throw new ErroHttp(res.status, path);
+      const espera = Number(res.headers.get('Retry-After'));
+      const corpo = await res.json().catch(() => null);
+      throw new ErroHttp(res.status, path, corpo, Number.isFinite(espera) && espera > 0 ? espera : null);
     }
     return (await res.json()) as T;
   } finally {
@@ -170,6 +178,11 @@ export type OcorrenciaEnvio = {
   lat?: number;
   lon?: number;
   criada_em: string;
+  /** Identificador anônimo do aparelho, sorteado no app: agrupa os toques de SOS. */
+  aparelho?: string;
+  /** Toques no mesmo pedido ("Ainda preciso de ajuda"). */
+  toques?: number;
+  atualizada_em?: string;
 };
 
 export type ReciboOcorrencia = {
@@ -177,6 +190,8 @@ export type ReciboOcorrencia = {
   protocolo: number;
   situacao: 'recebida' | 'em_atendimento' | 'atendida' | 'encerrada';
   recebida_em: string;
+  /** Toques que o servidor registrou no pedido. */
+  toques?: number;
 };
 
 /** POST /publico/ocorrencias — reenviar a mesma chave devolve o mesmo registro. */

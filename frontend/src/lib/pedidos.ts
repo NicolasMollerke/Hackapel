@@ -11,6 +11,9 @@ const GUARDAR_ENVIADOS = 20;
  */
 export type EstadoPedido = 'pendente' | 'recusado' | 'recebida' | 'em_atendimento' | 'atendida' | 'encerrada';
 
+/** limite: o servidor pediu para esperar (429). */
+export type Falha = 'sem-conexao' | 'servidor' | 'desligado' | 'limite';
+
 export type Pedido = {
   envio: OcorrenciaEnvio;
   estado: EstadoPedido;
@@ -19,18 +22,56 @@ export type Pedido = {
   /** Última resposta do servidor sobre este pedido (ISO). */
   confirmadoEm: string | null;
   /** Por que a última tentativa não deu certo. */
-  falha: 'sem-conexao' | 'servidor' | 'desligado' | null;
+  falha: Falha | null;
+  /** Quantos toques o servidor já confirmou. Ausente nos pedidos guardados antes da fase 9. */
+  toquesConfirmados?: number;
 };
 
-/** O que aconteceu numa tentativa de envio. */
-export type Resultado = ReciboOcorrencia | { falha: 'sem-conexao' | 'servidor' | 'desligado' | 'recusado' };
+/** O que aconteceu numa tentativa de envio. `esperaS`: o servidor pediu para esperar (Retry-After). */
+export type Resultado = (ReciboOcorrencia & { esperaS?: number }) | { falha: Falha | 'recusado'; esperaS?: number };
 
 export const SOS: TipoOcorrencia[] = ['socorro', 'ilhadas'];
 
-/** A chave identifica o pedido em todas as tentativas: reenviar nunca cria outro no servidor. */
-export function novaChave(agora = Date.now(), sorteio: () => number = Math.random): string {
-  const parte = () => Math.floor(sorteio() * 2 ** 32).toString(16).padStart(8, '0');
-  return `${agora.toString(16)}-${parte()}-${parte()}-${parte()}`;
+/** Depois disso sem toque novo, o próximo SOS abre outro pedido, mesmo que o anterior siga aberto. */
+export const INTERVALO_NOVO_SOS_MS = 6 * 3600_000;
+const ESPERA_BASE_MS = 5_000;
+const ESPERA_TETO_MS = 5 * 60_000;
+
+/**
+ * A chave identifica o pedido em todas as tentativas: reenviar nunca cria outro no servidor. Ela também é o
+ * que dá acesso à situação do pedido, então usa o sorteio criptográfico do sistema quando ele existe.
+ */
+export function novaChave(agora = Date.now(), sorteio?: () => number): string {
+  const partes = new Uint32Array(3);
+  const cripto = (globalThis as { crypto?: { getRandomValues?: (a: Uint32Array) => Uint32Array } }).crypto;
+  if (!sorteio && cripto?.getRandomValues) cripto.getRandomValues(partes);
+  else for (let i = 0; i < partes.length; i++) partes[i] = Math.floor((sorteio ?? Math.random)() * 2 ** 32);
+  return `${agora.toString(16)}-${[...partes].map((n) => n.toString(16).padStart(8, '0')).join('-')}`;
+}
+
+/** Identificador anônimo deste aparelho: sorteado uma vez e guardado. Não tem nada da pessoa. */
+export const novoAparelho = () => `ap-${novaChave()}`;
+
+/** Espera antes da próxima tentativa automática: dobra a cada falha, até 5 min, com variação de 50 a 100%. */
+export function esperaDepois(falhas: number, sorteio: () => number = Math.random): number {
+  const teto = Math.min(ESPERA_TETO_MS, ESPERA_BASE_MS * 2 ** Math.min(Math.max(falhas - 1, 0), 20));
+  return Math.round(teto * (0.5 + sorteio() * 0.5));
+}
+
+/** Toques que o servidor já tem. Pedido antigo, já recebido, conta como todos confirmados. */
+export const confirmados = (p: Pedido) => p.toquesConfirmados ?? (p.estado === 'pendente' ? 0 : p.envio.toques ?? 1);
+const temToqueNovo = (p: Pedido) => SOS.includes(p.envio.tipo) && aberto(p) && (p.envio.toques ?? 1) > confirmados(p);
+
+/** O SOS em aberto deste aparelho, se houver: tocar de novo atualiza ele em vez de criar outro. */
+export function pedidoAtivo(fila: Pedido[], agora = Date.now()): Pedido | null {
+  const ultimo = (p: Pedido) => Date.parse(p.envio.atualizada_em ?? p.envio.criada_em);
+  return fila.find((p) => SOS.includes(p.envio.tipo) && aberto(p) && agora - ultimo(p) < INTERVALO_NOVO_SOS_MS) ?? null;
+}
+
+/** "Ainda preciso de ajuda": mais um toque, a posição nova (se houver) e o horário. */
+export function tocarDeNovo(p: Pedido, posicao: { lat?: number; lon?: number }, agora = new Date()): Pedido {
+  const lugar = posicao.lat !== undefined && posicao.lon !== undefined ? { lat: posicao.lat, lon: posicao.lon } : {};
+  return { ...p, envio: { ...p.envio, ...lugar, toques: (p.envio.toques ?? 1) + 1, atualizada_em: agora.toISOString() } };
 }
 
 export function novoPedido(dados: Omit<OcorrenciaEnvio, 'chave_cliente' | 'criada_em'>, agora = new Date()): Pedido {
@@ -49,22 +90,26 @@ export function organizar(fila: Pedido[]): Pedido[] {
 
 export const aberto = (p: Pedido) => p.estado === 'pendente' || p.estado === 'recebida' || p.estado === 'em_atendimento';
 
-/** Ordem de envio: SOS antes de tudo, depois por ordem de criação. */
+/** Ordem de envio: SOS antes de tudo, depois por ordem de criação. Toque novo num SOS aberto também sai. */
 export function aEnviar(fila: Pedido[]): Pedido[] {
   const peso = (p: Pedido) => (SOS.includes(p.envio.tipo) ? 0 : 1);
   return fila
-    .filter((p) => p.estado === 'pendente')
+    .filter((p) => p.estado === 'pendente' || temToqueNovo(p))
     .sort((a, b) => peso(a) - peso(b) || a.envio.criada_em.localeCompare(b.envio.criada_em));
 }
 
-/** Um pedido só deixa de estar pendente com resposta do servidor. */
-export function aplicar(p: Pedido, r: Resultado, agora = new Date()): Pedido {
+/**
+ * Um pedido só deixa de estar pendente com resposta do servidor. `enviados`: quantos toques foram na
+ * tentativa que teve esta resposta (0 numa consulta de acompanhamento).
+ */
+export function aplicar(p: Pedido, r: Resultado, agora = new Date(), enviados = 0): Pedido {
   if ('falha' in r) {
     if (r.falha === 'recusado') return { ...p, estado: 'recusado', tentativas: p.tentativas + 1, falha: null };
     return { ...p, tentativas: p.tentativas + 1, falha: r.falha };
   }
   if (r.chave_cliente !== p.envio.chave_cliente) return p; // resposta de outro pedido
-  return { ...p, estado: r.situacao, protocolo: r.protocolo, confirmadoEm: agora.toISOString(), falha: null };
+  const toques = Math.max(p.estado === 'pendente' ? 0 : confirmados(p), enviados);
+  return { ...p, estado: r.situacao, protocolo: r.protocolo, confirmadoEm: agora.toISOString(), falha: null, toquesConfirmados: toques };
 }
 
 /** Texto guardado -> fila. Item ilegível é ignorado sem perder os outros. */
@@ -89,10 +134,11 @@ export const TEXTO_ESTADO: Record<EstadoPedido, { titulo: string; texto: string 
   atendida: { titulo: 'Marcado como atendido', texto: 'A central de teste concluiu este registro.' },
   encerrada: { titulo: 'Encerrado', texto: 'A central de teste encerrou este registro.' },
 };
-export const TEXTO_FALHA_ENVIO: Record<'sem-conexao' | 'servidor' | 'desligado', string> = {
+export const TEXTO_FALHA_ENVIO: Record<Falha, string> = {
   'sem-conexao': 'Sem conexão com o servidor.',
   servidor: 'O servidor respondeu com erro.',
   desligado: 'Este servidor não está recebendo pedidos.',
+  limite: 'O servidor pediu para esperar um pouco. O app tenta de novo sozinho.',
 };
 export const AVISO_DEMONSTRACAO =
   'Isto é uma demonstração. O que você enviar vai só para o computador deste teste e não chega à Defesa Civil nem aos Bombeiros. Em uma emergência de verdade, ligue.';
@@ -102,19 +148,30 @@ type Dependencias = {
   gravar: (texto: string) => Promise<void>;
   enviar: (envio: OcorrenciaEnvio) => Promise<Resultado>;
   acompanhar: (chave: string) => Promise<Resultado>;
+  /** Identificador anônimo do aparelho (guardado no aparelho). */
+  aparelho?: () => Promise<string | null>;
+  relogio?: () => number;
+  sorteio?: () => number;
 };
+
+type Posicao = { lat?: number; lon?: number };
 
 /**
  * A fila do app. Regras:
  * - guarda no aparelho antes de enviar, e só grava depois de ler o que já estava guardado;
  * - envia um de cada vez e nunca em paralelo, com a mesma chave em todas as tentativas;
- * - se o armazenamento falhar, ainda tenta enviar o que está na memória.
+ * - se o armazenamento falhar, ainda tenta enviar o que está na memória;
+ * - sem rede, as tentativas automáticas esperam cada vez mais (com variação, para os aparelhos não voltarem
+ *   todos juntos); a pessoa pode tentar na hora. Um 429 do servidor vale até para a tentativa na hora.
  */
-export function criarFila({ ler, gravar, enviar, acompanhar }: Dependencias) {
+export function criarFila({ ler, gravar, enviar, acompanhar, aparelho = async () => null, relogio = Date.now, sorteio = Math.random }: Dependencias) {
   let fila: Pedido[] = [];
   let leitura: Promise<void> | null = null;
   let gravacao: Promise<void> = Promise.resolve();
   let envio: Promise<void> | null = null;
+  let falhasSeguidas = 0;
+  let naoAntesDe = 0; // espera depois de falha de rede ou do servidor
+  let limiteAte = 0; // espera pedida pelo servidor (429)
   const ouvintes = new Set<() => void>();
 
   const mostrar = (nova: Pedido[]) => {
@@ -138,26 +195,43 @@ export function criarFila({ ler, gravar, enviar, acompanhar }: Dependencias) {
     gravacao = minha;
     await minha;
   };
-  const trocar = async (chave: string, r: Resultado) => {
-    mostrar(fila.map((p) => (p.envio.chave_cliente === chave ? aplicar(p, r) : p)));
+  const trocar = async (chave: string, r: Resultado, enviados = 0) => {
+    mostrar(fila.map((p) => (p.envio.chave_cliente === chave ? aplicar(p, r, new Date(), enviados) : p)));
     await salvar().catch(() => {});
   };
+  const esperar = (r: Resultado) => {
+    if (r.esperaS) limiteAte = relogio() + r.esperaS * 1000 + Math.round(sorteio() * 2000);
+  };
 
-  const rodar = async () => {
+  const rodar = async (automatico: boolean) => {
     await carregar().catch(() => {});
+    if (relogio() < limiteAte || (automatico && relogio() < naoAntesDe)) return;
     for (let p = aEnviar(fila)[0], feitos = new Set<string>(); p; p = aEnviar(fila).find((x) => !feitos.has(x.envio.chave_cliente))!) {
       feitos.add(p.envio.chave_cliente);
-      const r = await enviar(p.envio);
-      await trocar(p.envio.chave_cliente, r);
-      if ('falha' in r && r.falha !== 'recusado') return; // sem servidor, os outros falhariam igual
+      const enviado = p.envio;
+      const r = await enviar(enviado);
+      await trocar(enviado.chave_cliente, r, 'falha' in r ? 0 : enviado.toques ?? 1);
+      esperar(r);
+      if ('falha' in r && r.falha !== 'recusado') {
+        naoAntesDe = relogio() + esperaDepois(++falhasSeguidas, sorteio);
+        return; // sem servidor, os outros falhariam igual
+      }
+      falhasSeguidas = 0;
+      naoAntesDe = 0;
+      if (relogio() < limiteAte) return;
     }
     for (const p of fila.filter((x) => aberto(x) && x.estado !== 'pendente')) {
       const r = await acompanhar(p.envio.chave_cliente);
+      esperar(r);
       if ('falha' in r) return; // fica a última situação conhecida
       await trocar(p.envio.chave_cliente, r);
     }
   };
-  const sincronizar = (): Promise<void> => (envio ??= rodar().finally(() => (envio = null)));
+  /** `automatico`: chamada do relógio ou da volta ao app, que respeita a espera depois de uma falha. */
+  const sincronizar = ({ automatico = false } = {}): Promise<void> =>
+    (envio ??= rodar(automatico).finally(() => (envio = null)));
+  const depois = () => void (envio ?? Promise.resolve()).then(() => sincronizar());
+  const meuAparelho = () => aparelho().catch(() => null);
 
   return {
     atual: () => fila,
@@ -168,11 +242,23 @@ export function criarFila({ ler, gravar, enviar, acompanhar }: Dependencias) {
     sincronizar,
     /** Devolve se o pedido ficou guardado no aparelho. O envio segue por conta própria. */
     criar: async (dados: Omit<OcorrenciaEnvio, 'chave_cliente' | 'criada_em'>): Promise<boolean> => {
-      mostrar([novoPedido(dados), ...fila]);
+      const ap = await meuAparelho();
+      mostrar([novoPedido({ ...dados, ...(ap ? { aparelho: ap } : {}) }, new Date(relogio())), ...fila]);
       const guardado = await salvar().then(() => true, () => false);
       // Um envio em curso pode já ter passado do fim da lista: roda outro em seguida.
-      void (envio ?? Promise.resolve()).then(sincronizar);
+      depois();
       return guardado;
+    },
+    /** SOS: com um pedido ativo, soma um toque nele; senão, cria um novo. */
+    socorro: async (posicao: Posicao): Promise<{ guardado: boolean; novo: boolean }> => {
+      await carregar().catch(() => {});
+      const [ap, agora] = [await meuAparelho(), new Date(relogio())];
+      const ativo = pedidoAtivo(fila, agora.getTime());
+      if (ativo) mostrar(fila.map((p) => (p === ativo ? tocarDeNovo(p, posicao, agora) : p)));
+      else mostrar([novoPedido({ tipo: 'socorro', ...posicao, ...(ap ? { aparelho: ap } : {}) }, agora), ...fila]);
+      const guardado = await salvar().then(() => true, () => false);
+      depois();
+      return { guardado, novo: !ativo };
     },
   };
 }

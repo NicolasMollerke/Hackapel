@@ -37,6 +37,13 @@ export type Ocorrencia = {
   encerrada_em: string | null;
   versao: number;
   ficticia: boolean;
+  /** Toques do mesmo aparelho somados neste pedido ("Ainda preciso de ajuda"). */
+  toques: number;
+  ultima_em: string | null;
+  /** Posição e horário de cada toque (os 50 mais recentes). */
+  historico: { em: string; lat: number | null; lon: number | null; toques: number }[];
+  /** agrupado, acima_do_limite, fora_da_regiao, relogio_do_aparelho: só para conferir. */
+  marcas: string[];
   /** Abertas a até 200 m e 3 h: só para conferir, nada é unido sozinho. */
   proximas: number[];
 };

@@ -25,6 +25,48 @@ from app.services import motor
 
 app = FastAPI()
 
+
+class LimiteDoCorpo:
+    """Recusa (413) corpo maior que MAX_CORPO, contando o que chega mesmo sem Content-Length."""
+
+    def __init__(self, app, maximo: int):
+        self.app, self.maximo = app, maximo
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        declarado = dict(scope.get("headers") or []).get(b"content-length")
+        if declarado and declarado.isdigit() and int(declarado) > self.maximo:
+            return await _muito_grande(send)
+        recebido = 0
+
+        async def contar():
+            nonlocal recebido
+            mensagem = await receive()
+            recebido += len(mensagem.get("body", b""))
+            if recebido > self.maximo:
+                raise _CorpoGrande
+            return mensagem
+
+        try:
+            await self.app(scope, contar, send)
+        except _CorpoGrande:
+            await _muito_grande(send)
+
+
+class _CorpoGrande(Exception):
+    pass
+
+
+async def _muito_grande(send):
+    corpo = '{"detail":"O pedido é grande demais"}'.encode()
+    await send({"type": "http.response.start", "status": 413,
+                "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(corpo)).encode())]})
+    await send({"type": "http.response.body", "body": corpo})
+
+
+MAX_CORPO = 256 * 1024  # o maior pedido legítimo (aviso com 200 microrregiões) fica bem abaixo
+
 # Origens locais (painel no Vite e app no Expo) + as de produção, separadas por vírgula em
 # CORS_ORIGINS (ex.: CORS_ORIGINS=https://painel.exemplo.org).
 ORIGENS_LOCAIS = ["http://localhost:5173", "http://localhost:8081"]
@@ -35,7 +77,9 @@ app.add_middleware(
     allow_origins=ORIGENS_LOCAIS + [o for o in ORIGENS_PRODUCAO if o not in ORIGENS_LOCAIS],
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Retry-After"],
 )
+app.add_middleware(LimiteDoCorpo, maximo=MAX_CORPO)
 
 @app.get("/health")
 def health():
