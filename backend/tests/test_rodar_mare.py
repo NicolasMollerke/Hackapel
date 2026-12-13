@@ -53,3 +53,50 @@ def test_sem_download_no_v2_para_com_erro():
 @pytest.mark.parametrize("ref", ["porto", "eclusa", "laranjal"])
 def test_referencias_aceitas(ref):
     assert rodar_mare.parse_args(["--referencia", ref]).referencia == ref
+
+
+def test_comandos_v2_sem_regua_usam_a_telemetria():
+    prever, exportar = rodar_mare.comandos_v2(None, "eclusa", None, "py")
+    assert prever == ["py", "src/prever.py"]
+    assert exportar == ["py", "src/exportar_app.py"]
+
+
+def test_telemetria_roda_o_v2_sem_nivel_e_importa(monkeypatch):
+    chamados, importados = [], []
+    monkeypatch.setattr(rodar_mare, "PASTAS_CACHE", [])
+    monkeypatch.setattr(rodar_mare.subprocess, "run",
+                        lambda cmd, cwd: chamados.append(cmd[1:]) or subprocess.CompletedProcess(cmd, 0))
+    monkeypatch.setattr(importar_motor, "importar", lambda pasta, dry_run, iniciada_em: importados.append(pasta))
+    monkeypatch.setattr(rodar_mare, "regua_mais_recente", lambda: pytest.fail("não devia ler o banco"))
+    assert rodar_mare.main(["--telemetria", "--dry-run"]) == 0
+    assert chamados == [["src/prever.py"], ["src/exportar_app.py"]]
+    assert importados == [rodar_mare.SAIDA_V2]
+
+
+def test_telemetria_falhando_usa_a_leitura_do_banco(monkeypatch):
+    chamados = []
+
+    def run(cmd, cwd):
+        chamados.append(cmd[1:])
+        sem_nivel = cmd[1] == "src/prever.py" and "--nivel" not in cmd
+        return subprocess.CompletedProcess(cmd, 1 if sem_nivel else 0)
+
+    monkeypatch.setattr(rodar_mare, "PASTAS_CACHE", [])
+    monkeypatch.setattr(rodar_mare.subprocess, "run", run)
+    monkeypatch.setattr(rodar_mare, "regua_mais_recente", lambda: (2.4, "Defesa Civil"))
+    monkeypatch.setattr(importar_motor, "importar", lambda *a, **k: None)
+    assert rodar_mare.main(["--telemetria", "--dry-run"]) == 0
+    assert chamados[0] == ["src/prever.py"]
+    assert chamados[1][:3] == ["src/prever.py", "--nivel", "2.400"]
+
+
+def test_telemetria_sem_banco_para_com_erro(monkeypatch):
+    monkeypatch.setattr(rodar_mare, "PASTAS_CACHE", [])
+    monkeypatch.setattr(rodar_mare.subprocess, "run", lambda cmd, cwd: subprocess.CompletedProcess(cmd, 1))
+    monkeypatch.setattr(rodar_mare, "regua_mais_recente", lambda: None)
+    assert rodar_mare.main(["--telemetria", "--dry-run"]) == 1
+
+
+@pytest.mark.parametrize("args", [["--telemetria", "--regua", "2.0"], ["--telemetria", "--modelo", "v1"]])
+def test_telemetria_combinacoes_invalidas(args):
+    assert rodar_mare.main(args) == 1
