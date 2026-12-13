@@ -6,14 +6,13 @@ import { Cartao } from './Cartao';
 type Props = {
   horizontes: HorizonteResumo[];
   rodadaEm: string | null;
-  onRevisar?: (horizonte: HorizonteResumo) => void;
   className?: string;
 };
 
 const CENARIOS: Cenario[] = ['resiste', 'falha'];
 
 /** Um item por horizonte (Hoje, +1, +2, +3): nível central e FAIXA de domicílios nos dois cenários. */
-export function FilaValidacao({ horizontes, rodadaEm, onRevisar, className = 'col-span-5' }: Props) {
+export function FilaValidacao({ horizontes, rodadaEm, className = 'lg:col-span-5' }: Props) {
   return (
     <Cartao className={`${className} flex flex-col justify-between gap-gutter-md`}>
       <header className="flex flex-col gap-gutter-xs">
@@ -58,22 +57,12 @@ export function FilaValidacao({ horizontes, rodadaEm, onRevisar, className = 'co
                   </span>
                 )}
               </div>
-              {onRevisar ? (
-                <button
-                  type="button"
-                  onClick={() => onRevisar(h)}
-                  className="min-h-10 px-gutter-md rounded border border-light-primary bg-light-surface-container-lowest text-light-primary font-headline text-label-md inline-flex items-center hover:bg-light-surface-container shrink-0"
-                >
-                  Revisar
-                </button>
-              ) : (
-                <a
-                  href="#validar-previsoes"
-                  className="min-h-10 px-gutter-md rounded border border-light-primary bg-light-surface-container-lowest text-light-primary font-headline text-label-md inline-flex items-center hover:bg-light-surface-container shrink-0"
-                >
-                  Revisar
-                </a>
-              )}
+              <a
+                href={`#validar-previsoes?h=${h.horizonte_dias * 24}&c=D`}
+                className="min-h-10 px-gutter-md rounded border border-light-primary bg-light-surface-container-lowest text-light-primary font-headline text-label-md inline-flex items-center hover:bg-light-surface-container shrink-0"
+              >
+                Revisar
+              </a>
             </div>
           );
         })}

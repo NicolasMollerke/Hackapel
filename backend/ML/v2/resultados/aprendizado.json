@@ -1,12 +1,112 @@
 {
- "gerado_em": "2026-12-12T21:23:03-03:00",
+ "gerado_em": "2026-12-13T00:57:43-03:00",
  "ativo": "a6d2c3639083",
  "candidato": null,
- "previsoes_gravadas": 8,
- "pares": 0,
- "desempenho": {},
+ "previsoes_gravadas": 16,
+ "pares": 2,
+ "desempenho": {
+  "1": {
+   "pares": 1,
+   "MAE_cm": 0.5,
+   "vies_cm": 0.5,
+   "persistencia_cm": 0.0,
+   "cobertura90": 1.0,
+   "validacao_cm": 1.24,
+   "degradado": false,
+   "motivos": [],
+   "nivel_alto": {
+    "pares": 0,
+    "MAE_cm": null,
+    "cobertura90": null,
+    "nao_previstos": 0,
+    "fora_ate_da_faixa": 0,
+    "alarmes_falsos": 0
+   }
+  },
+  "3": {
+   "pares": 1,
+   "MAE_cm": 1.6,
+   "vies_cm": 1.6,
+   "persistencia_cm": 1.0,
+   "cobertura90": 1.0,
+   "validacao_cm": 3.25,
+   "degradado": false,
+   "motivos": [],
+   "nivel_alto": {
+    "pares": 0,
+    "MAE_cm": null,
+    "cobertura90": null,
+    "nao_previstos": 0,
+    "fora_ate_da_faixa": 0,
+    "alarmes_falsos": 0
+   }
+  }
+ },
  "entradas_fora_da_faixa_de_treino": [
   0.022988505747126436
  ],
- "comparacao": null
+ "comparacao": null,
+ "modelos": {
+  "ativo": {
+   "id": "a6d2c3639083",
+   "criado": "2026-12-12T21:22:53-03:00",
+   "treinado_ate": "2026-12-12 19:00:00",
+   "desde": "2026-12-12T21:22:54-03:00",
+   "previsoes": 16,
+   "primeira_emissao": "2026-12-12T21:22:53-03:00",
+   "ultima_emissao": "2026-12-13T00:35:16-03:00",
+   "pares": 2,
+   "desempenho": {
+    "1": {
+     "pares": 1,
+     "MAE_cm": 0.5,
+     "vies_cm": 0.5,
+     "persistencia_cm": 0.0,
+     "cobertura90": 1.0,
+     "validacao_cm": 1.24,
+     "degradado": false,
+     "motivos": [],
+     "nivel_alto": {
+      "pares": 0,
+      "MAE_cm": null,
+      "cobertura90": null,
+      "nao_previstos": 0,
+      "fora_ate_da_faixa": 0,
+      "alarmes_falsos": 0
+     }
+    },
+    "3": {
+     "pares": 1,
+     "MAE_cm": 1.6,
+     "vies_cm": 1.6,
+     "persistencia_cm": 1.0,
+     "cobertura90": 1.0,
+     "validacao_cm": 3.25,
+     "degradado": false,
+     "motivos": [],
+     "nivel_alto": {
+      "pares": 0,
+      "MAE_cm": null,
+      "cobertura90": null,
+      "nao_previstos": 0,
+      "fora_ate_da_faixa": 0,
+      "alarmes_falsos": 0
+     }
+    }
+   }
+  },
+  "candidato": null
+ },
+ "observacoes": {
+  "total": 1105,
+  "de": "2026-10-28 00:00:00",
+  "ate": "2026-12-13 00:00:00",
+  "proximo_alvo": "2026-12-13 01:00:00"
+ },
+ "treino": {
+  "dias_novos": 0,
+  "minimo": 30
+ },
+ "nivel_alto_m": 1.5,
+ "regua": "eclusa"
 }

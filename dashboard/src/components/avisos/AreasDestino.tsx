@@ -1,34 +1,25 @@
 import { useMemo, useState, type ReactNode } from 'react';
 
 import { fmtHectares } from '../../lib/avisos';
-import { rotuloHorizonte } from '../../lib/formato';
-import { CLASSE_ACAO, NOME_ACAO, NOME_CENARIO } from '../../lib/risco';
-import type { AreaSugerida, Cenario, Microrregiao } from '../../services/api';
+import { rotuloCenario, rotuloHoras } from '../../lib/cenarios';
+import { BOTAO, CAMPO } from '../../lib/estilos';
+import { CLASSE_ACAO, NOME_ACAO } from '../../lib/risco';
+import type { AreaSugerida, Microrregiao, Previsao } from '../../services/api';
 import { CLASSE_CARTAO } from '../Cartao';
+import { MapaAreas } from './MapaAreas';
 
 type Props = {
-  horizontes: number[];
-  horizonte: number;
-  onHorizonte: (h: number) => void;
-  cenario: Cenario;
-  onCenario: (c: Cenario) => void;
+  previsoes: Previsao[] | null; // aprovadas
+  previsaoId: number | null;
+  onPrevisao: (id: number | null) => void;
   sugeridas: AreaSugerida[] | null;
   carregandoSugeridas: boolean;
-  semPrevisao: boolean;
   microrregioes: Microrregiao[] | null;
   selecionadas: Set<number>;
   onAlternar: (id: number) => void;
   onMarcarSugeridas: () => void;
   onLimpar: () => void;
 };
-
-const CLASSE_ALTERNADOR = 'inline-flex rounded border border-light-outline p-gutter-xs bg-light-surface-container-low gap-gutter-xs shrink-0';
-
-function botaoAlternador(ativo: boolean) {
-  return `min-h-10 px-gutter-md rounded font-headline text-label-md ${
-    ativo ? 'bg-light-primary text-light-on-primary' : 'text-light-on-surface hover:bg-light-surface-container'
-  }`;
-}
 
 function Item({ nome, detalhe, marcado, onAlternar, extra }: {
   nome: string;
@@ -57,6 +48,7 @@ function Item({ nome, detalhe, marcado, onAlternar, extra }: {
 export function AreasDestino(props: Props) {
   const { sugeridas, microrregioes, selecionadas, onAlternar } = props;
   const [busca, setBusca] = useState('');
+  const [noMapa, setNoMapa] = useState(false);
 
   const idsSugeridos = useMemo(() => new Set((sugeridas ?? []).map((s) => s.id)), [sugeridas]);
   const outras = useMemo(() => {
@@ -76,27 +68,31 @@ export function AreasDestino(props: Props) {
         <div className="flex flex-col gap-gutter-xs">
           <h2 className="font-headline text-title-lg text-light-on-surface">2. Áreas de destino</h2>
           <p className="font-body text-body-md text-light-on-surface-variant">
-            Microrregiões que recebem o aviso no app. As sugeridas vêm da mancha da previsão escolhida.
+            Microrregiões que recebem o aviso no app. Só uma previsão aprovada pode sugerir áreas.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-gutter-sm">
-          <span className="font-headline text-label-md text-light-on-surface">Previsão de</span>
-          <div role="group" aria-label="Dia da previsão" className={CLASSE_ALTERNADOR}>
-            {props.horizontes.map((h) => (
-              <button key={h} type="button" aria-pressed={props.horizonte === h} onClick={() => props.onHorizonte(h)} className={botaoAlternador(props.horizonte === h)}>
-                {rotuloHorizonte(h)}
-              </button>
+        <label className="flex flex-col gap-gutter-xs">
+          <span className="font-headline text-label-md text-light-on-surface">Previsão de referência</span>
+          <select value={props.previsaoId ?? ''} onChange={(e) => props.onPrevisao(Number(e.target.value) || null)} className={CAMPO}>
+            <option value="">Nenhuma: aviso manual</option>
+            {(props.previsoes ?? []).map((p) => (
+              <option key={p.id} value={p.id}>
+                #{p.id} · {rotuloHoras(p.horizonte_horas)} · {rotuloCenario(p.cenario)}{p.previsao_origem_id ? ' (ajustada)' : ''}
+              </option>
             ))}
-          </div>
-          <div role="group" aria-label="Cenário do dique" className={CLASSE_ALTERNADOR}>
-            {(['resiste', 'falha'] as Cenario[]).map((c) => (
-              <button key={c} type="button" aria-pressed={props.cenario === c} onClick={() => props.onCenario(c)} className={botaoAlternador(props.cenario === c)}>
-                {NOME_CENARIO[c]}
-              </button>
-            ))}
-          </div>
-        </div>
+          </select>
+          {props.previsoes?.length === 0 && (
+            <span className="font-body text-label-md text-light-on-surface-variant">
+              Nenhuma previsão aprovada. <a href="#validar-previsoes" className="underline">Validar previsões</a>
+            </span>
+          )}
+        </label>
       </header>
+
+      <button type="button" aria-expanded={noMapa} onClick={() => setNoMapa((m) => !m)} className={`${BOTAO.secundario} self-start`}>
+        {noMapa ? 'Fechar o mapa' : 'Escolher no mapa'}
+      </button>
+      {noMapa && <MapaAreas selecionadas={selecionadas} onAlternar={onAlternar} />}
 
       <div className="flex items-center justify-between gap-gutter-sm">
         <span className="font-headline text-label-md text-light-on-surface">
@@ -112,12 +108,12 @@ export function AreasDestino(props: Props) {
         </div>
       </div>
 
-      {props.semPrevisao ? (
+      {props.previsaoId === null ? (
         <p className="font-body text-body-md text-light-on-surface-variant">
-          Não há previsão do modelo para este dia e cenário. Escolha as áreas pela busca abaixo.
+          Aviso manual: escolha as áreas pela busca abaixo e escreva a justificativa.
         </p>
       ) : props.carregandoSugeridas && !sugeridas ? (
-        <div className="grid grid-cols-2 gap-gutter-sm" aria-label="Carregando áreas sugeridas">
+        <div className="grid sm:grid-cols-2 gap-gutter-sm" aria-label="Carregando áreas sugeridas">
           {[0, 1, 2, 3].map((i) => (
             <div key={i} className="h-20 rounded bg-light-surface-container-low animate-pulse" />
           ))}
@@ -127,7 +123,7 @@ export function AreasDestino(props: Props) {
           A mancha desta previsão não atinge nenhuma microrregião.
         </p>
       ) : (
-        <div className="grid grid-cols-2 gap-gutter-sm">
+        <div className="grid sm:grid-cols-2 gap-gutter-sm">
           {(sugeridas ?? []).map((s) => (
             <Item
               key={s.id}
@@ -157,7 +153,7 @@ export function AreasDestino(props: Props) {
           />
         </label>
         {outras.length > 0 && (
-          <div className="grid grid-cols-2 gap-gutter-sm max-h-72 overflow-y-auto">
+          <div className="grid sm:grid-cols-2 gap-gutter-sm max-h-72 overflow-y-auto">
             {outras.map((m) => (
               <Item key={m.id} nome={m.nome} detalhe={m.macrorregiao} marcado={selecionadas.has(m.id)} onAlternar={() => onAlternar(m.id)} />
             ))}

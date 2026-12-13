@@ -14,9 +14,11 @@ from app.schemas.previsao import PrevisaoSaida
 
 
 class ReguaAtual(BaseModel):
-    valor_m: Decimal
-    medido_em: datetime | None
+    valor_m: Decimal | None
+    medido_em: datetime | None  # horário da MEDIÇÃO; nulo se não foi registrado
     fonte: str | None
+    referencia: str | None = None
+    qualidade: str | None = None
     # "leitura": última leitura de leituras_nivel; "execucao": régua usada na execução
     # (quando ainda não há leitura cadastrada).
     origem: Literal["leitura", "execucao"]
@@ -70,6 +72,7 @@ class ExecucaoResumo(BaseModel):
     status: StatusExecucao
     mensagem: str | None
     versao_modelo: str | None
+    etapa_erro: str | None = None
 
 
 class Saturacao(BaseModel):
@@ -91,7 +94,8 @@ class AvisoDique(BaseModel):
 
 
 class PainelResumo(BaseModel):
-    regua: ReguaAtual
+    regua: ReguaAtual  # leitura mais recente na mesma régua da previsão
+    regua_previsao: ReguaAtual  # a leitura que alimentou a previsão
     execucao: ExecucaoResumo  # a mais recente (pode ter terminado com erro)
     dados_execucao_id: int  # execução (com sucesso) de onde vêm os números
     versao_modelo: str | None

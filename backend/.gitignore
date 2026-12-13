@@ -11,3 +11,6 @@ seed/previsao_demo_do_banco.geojson
 
 # venv só para checagens no WSL (o .venv do projeto é do Windows)
 .venv-wsl/
+
+# banco, registros e pids do start-local.sh
+dados_locais/

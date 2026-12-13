@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator, model_validator
 
@@ -58,8 +58,23 @@ class AlertaSaida(BaseModel):
         return next((a for a in ORDEM_GRAVIDADE if a in acoes), None)
 
 
+class AlertaCentral(AlertaSaida):
+    """Visão interna: inclui rascunhos, autoria e o resultado do envio."""
+
+    rascunho: bool
+    autor_nome: str | None
+    justificativa: str | None
+    encerrado_em: datetime | None
+    encerrado_por: str | None
+    envio: dict[str, Any] | None
+
+
+class ConfirmarPublicacao(BaseModel):
+    confirmar: Literal[True]
+
+
 class AlertaEntrada(BaseModel):
-    """Alerta emitido pela Defesa Civil no painel (POST /alertas).
+    """Rascunho de alerta preparado no painel (POST /alertas). Só sai com /alertas/{id}/publicar.
 
     O nível vale para todas as microrregiões escolhidas. Sem vigência (null), o alerta fica
     em vigor até ser encerrado no painel.
@@ -71,8 +86,9 @@ class AlertaEntrada(BaseModel):
     acao: Acao
     microrregiao_ids: list[int] = Field(min_length=1, max_length=200)
     vigencia_horas: int | None = Field(default=24, ge=1, le=168)
-    # Previsão que embasou o alerta: só previsões aprovadas ou ajustadas.
+    # Previsão que embasou o alerta: só aprovadas. Sem ela o aviso é manual e exige justificativa.
     previsao_id: int | None = None
+    justificativa: str | None = Field(None, max_length=2000)
 
     @field_validator("titulo", "mensagem")
     @classmethod
@@ -86,6 +102,13 @@ class AlertaEntrada(BaseModel):
     @classmethod
     def _limpar_orientacoes(cls, valor: list[str]) -> list[str]:
         return [o.strip() for o in valor if o.strip()]
+
+    @model_validator(mode="after")
+    def _manual_com_justificativa(self):
+        self.justificativa = (self.justificativa or "").strip() or None
+        if self.previsao_id is None and self.justificativa is None:
+            raise ValueError("Aviso sem previsão aprovada precisa de justificativa")
+        return self
 
     @field_validator("microrregiao_ids")
     @classmethod

@@ -9,17 +9,14 @@ import { StatusHeader } from '@/components/status-header';
 import { ThemedText } from '@/components/themed-text';
 import { colors } from '@/constants/design-tokens';
 import { useAvisos } from '@/hooks/use-avisos';
-import { useBarraStatusClara } from '@/hooks/use-barra-status-clara';
 import { useLocalizacao } from '@/hooks/use-localizacao';
 
 /** Tela Avisos (aba Alertas): situação da região do usuário e alertas oficiais em vigor. */
 export default function AvisosScreen() {
   const { permissao, posicao } = useLocalizacao();
   const { estado, recarregar, atualizar, atualizando } = useAvisos(posicao);
-  useBarraStatusClara();
-
   const pronto = estado.tipo === 'pronto' ? estado : null;
-  const online = estado.tipo === 'carregando' ? null : estado.tipo === 'erro' ? false : !pronto?.offline;
+  const online = estado.tipo === 'carregando' ? null : estado.tipo === 'erro' ? !estado.semConexao : !pronto?.semConexao;
 
   // Orientações: do alerta que vale para a região do usuário; senão, do mais grave.
   const alertaDaRegiao = pronto?.alertas.find((a) => a.id === pronto.situacao.alerta_id);
@@ -29,7 +26,9 @@ export default function AvisosScreen() {
     <View className="flex-1 bg-light-surface">
       <StatusHeader online={online} atualizadoEm={pronto?.atualizadoEm ?? null} />
       {pronto?.offline ? (
-        <OfflineBanner descricao="avisos salvos" salvoEm={pronto.atualizadoEm} onAtualizar={atualizar} />
+        <OfflineBanner
+          motivo={pronto.semConexao ? 'Offline' : 'Servidor com erro'}
+          descricao="avisos salvos" salvoEm={pronto.atualizadoEm} onAtualizar={atualizar} />
       ) : null}
 
       <ScrollView
@@ -52,9 +51,9 @@ export default function AvisosScreen() {
 
         {estado.tipo === 'erro' ? (
           <MessageCard
-            icon="wifi-off"
-            titulo="Sem conexão com o servidor"
-            texto="Não foi possível baixar os avisos e não há avisos salvos neste aparelho."
+            icon={estado.semConexao ? 'wifi-off' : 'error-outline'}
+            titulo={estado.semConexao ? 'Sem conexão' : 'O servidor respondeu com erro'}
+            texto="Não foi possível baixar os avisos e não há avisos salvos neste aparelho. Isto não quer dizer que não há risco."
             onTentarDeNovo={recarregar}
           />
         ) : null}

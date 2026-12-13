@@ -4,11 +4,10 @@ from sqlalchemy.orm import Session
 from app.config.canal import cota_atencao_canal_m
 from app.config.database import get_db
 from app.models.leitura import EstacaoNivel
-from app.models.previsao import StatusPrevisao
 from app.repositories import alertas_repositories as alertas_repo
 from app.repositories import leituras_repositories as leituras_repo
 from app.repositories import microrregioes_repositories as microrregioes_repo
-from app.repositories import previsoes_repositories as previsoes_repo
+from app.repositories import publicacoes_repositories as publicacoes_repo
 from app.schemas.situacao import CanalSituacao, MicrorregiaoSituacao, SituacaoSaida
 
 router = APIRouter(tags=["situação"])
@@ -35,8 +34,9 @@ def situacao(
                 acao, alerta_id = mais_grave
 
     leitura = leituras_repo.ultima(db, EstacaoNivel.canal_sao_goncalo)
-    # Só previsões aprovadas pela Defesa Civil entram na situação oficial.
-    previsao = previsoes_repo.ultima(db, StatusPrevisao.aprovada)
+    # O mesmo mapa publicado que o app mostra: aprovar sem publicar não muda a situação.
+    publicacao = publicacoes_repo.vigente(db)
+    previsao = publicacao.previsao if publicacao else None
 
     return SituacaoSaida(
         microrregiao=(
@@ -51,6 +51,11 @@ def situacao(
         canal=CanalSituacao(
             nivel_atual_m=leitura.nivel_m if leitura else None,
             medido_em=leitura.medido_em if leitura else None,
+            fonte=leitura.fonte if leitura else None,
+            referencia_atual=leitura.referencia if leitura else None,
+            referencia_previsto=previsao.referencia if previsao else None,
+            alvo_em=previsao.alvo_em if previsao else None,
+            publicacao_id=publicacao.id if publicacao else None,
             nivel_previsto_m=previsao.nivel_canal_m if previsao else None,
             horizonte_horas=previsao.horizonte_horas if previsao else None,
             cota_atencao_m=cota_atencao_canal_m(),

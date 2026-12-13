@@ -26,7 +26,7 @@ def banco(monkeypatch):
                         lambda db, so_sucesso=False: estado["sucesso"] if so_sucesso else estado["ultima"])
     monkeypatch.setattr(mare_repositories, "painel", lambda db, i: estado["painel"])
     monkeypatch.setattr(mare_repositories, "previsoes_da_execucao", lambda db, i: estado["previsoes"])
-    monkeypatch.setattr(leituras_repositories, "ultima", lambda db, e: estado["leitura"])
+    monkeypatch.setattr(leituras_repositories, "ultima_compativel", lambda db, ref: estado["leitura"])
     return estado
 
 
@@ -43,7 +43,10 @@ def test_resumo_completo(client, banco):
     assert r.status_code == 200
     j = r.json()
     assert j["regua"] == {"valor_m": "2.35", "medido_em": "2026-12-12T21:58:00Z",
-                          "fonte": "Defesa Civil", "origem": "leitura"}
+                          "fonte": "Defesa Civil", "origem": "leitura", "referencia": "porto",
+                          "qualidade": "informada"}
+    # A leitura que alimentou a previsão aparece à parte, com o horário da medição (aqui desconhecido).
+    assert j["regua_previsao"]["valor_m"] == "2.00" and j["regua_previsao"]["medido_em"] is None
     assert j["versao_modelo"] == "MARÉ modelo 1.2"
     assert j["domicilios_hoje"] == {"resiste": 1725, "falha": 1725}
     assert j["referencia_2024"] == {"regua_m": 3.12, "domicilios": 10680}
@@ -62,6 +65,7 @@ def test_resumo_regua_da_execucao_sem_leitura(client, banco):
     banco["leitura"] = None
     j = client.get("/painel/resumo").json()
     assert j["regua"]["origem"] == "execucao" and j["regua"]["valor_m"] == "2.00"
+    assert j["regua"]["medido_em"] is None  # o início da execução não é horário de medição
 
 
 def test_resumo_mostra_ultima_execucao_com_erro(client, banco):
@@ -95,7 +99,7 @@ def test_tempo_previsao(client, banco):
     assert r.status_code == 200
     dias = r.json()
     assert dias[0]["dia"] == hoje.isoformat() and len(dias) == 6
-    assert dias[0] == {"dia": hoje.isoformat(), "chuva_mm": 2.0, "chuva_max_1h_mm": None, "rajada_kmh": 42.0,
+    assert dias[0] == {"dia": hoje.isoformat(), "chuva_mm": 2.0, "chuva_max_1h_mm": 1.0, "rajada_kmh": 42.0,
                        "temp_max_c": 25.4, "temp_min_c": 19.6, "prob_trovoada": 0.07, "pior_nivel": "verde"}
     assert (dias[1]["prob_trovoada"], dias[1]["pior_nivel"]) == (0.8, "laranja")
     assert len(client.get("/tempo/previsao?dias=2").json()) == 2
@@ -110,7 +114,8 @@ def test_tempo_previsao_sem_execucao(client, banco):
 def test_regua_historico(client, monkeypatch):
     chamado = {}
 
-    def historico(db, estacao, desde):
+    def historico(db, estacao, desde, referencia=None):
+        chamado["referencia"] = referencia
         chamado["desde"] = desde
         return [dados.leitura("2.10"), dados.leitura("2.35")]
 
@@ -119,48 +124,9 @@ def test_regua_historico(client, monkeypatch):
     assert r.status_code == 200 and [l["nivel_m"] for l in r.json()] == ["2.10", "2.35"]
     esperado = datetime.now(timezone.utc) - timedelta(days=30)
     assert abs((chamado["desde"] - esperado).total_seconds()) < 60
+    client.get("/regua/historico?referencia=eclusa")
+    assert chamado["referencia"] == "eclusa"
     assert client.get("/regua/historico?dias=0").status_code == 422
-
-
-def test_previsao_atual(client, db, monkeypatch):
-    previsoes = dados.previsoes()
-    previsoes[2].status = StatusPrevisao.aprovada  # h1 resiste
-    db.guardar(dados.execucao())
-    monkeypatch.setattr(mare_repositories, "execucao_atual_mare", lambda db: 1)
-    monkeypatch.setattr(mare_repositories, "previsoes_da_execucao", lambda db, i: previsoes)
-
-    j = client.get("/previsoes/atual").json()  # padrão: resiste, hoje
-    assert j["previsao"]["id"] == 10 and j["validada"] is False
-    assert j["domicilios"] == {"resiste": 1725, "falha": 1800}
-    assert j["execucao"]["versao_modelo"] == "MARÉ modelo 1.2"
-    assert {c["cenario_dique"] for c in j["cenarios"]} == {"resiste", "falha"}
-
-    j = client.get("/previsoes/atual?horizonte_dias=1").json()
-    assert j["previsao"]["id"] == 12 and j["validada"] is True
-    assert client.get("/previsoes/atual?cenario_dique=falha&horizonte_dias=3").json()["previsao"]["id"] == 17
-    assert client.get("/previsoes/atual?horizonte_dias=4").status_code == 422
-
-
-def test_previsao_atual_sem_mare(client, monkeypatch):
-    monkeypatch.setattr(mare_repositories, "execucao_atual_mare", lambda db: None)
-    assert client.get("/previsoes/atual").status_code == 404
-
-
-def test_execucao_atual_prefere_validada():
-    """A consulta procura primeiro uma execução com previsão aprovada ou ajustada."""
-    from sqlalchemy.dialects import postgresql
-
-    consultas = []
-
-    class Sessao:
-        def scalars(self, consulta):
-            consultas.append(str(consulta.compile(dialect=postgresql.dialect(),
-                                                  compile_kwargs={"literal_binds": True})))
-            return type("R", (), {"first": lambda s: None if len(consultas) == 1 else 5})()
-
-    assert mare_repositories.execucao_atual_mare(Sessao()) == 5
-    assert "status IN ('aprovada', 'ajustada')" in consultas[0]
-    assert "status IN" not in consultas[1] and "origem = 'modelo_mare'" in consultas[1]
 
 
 def test_dias_de_tempo_ignora_dias_fora_da_janela():
@@ -170,11 +136,8 @@ def test_dias_de_tempo_ignora_dias_fora_da_janela():
 
 
 def test_so_a_versao_exibida():
-    """Painel, app e situação usam só as execuções da versão exibida (v2 por padrão)."""
+    """O painel usa só as execuções da versão exibida (v2 por padrão) e as falhas antigas sem versão."""
     from sqlalchemy.dialects import postgresql
-
-    from app.models.previsao import StatusPrevisao as S
-    from app.repositories import previsoes_repositories
 
     consultas = []
 
@@ -182,12 +145,12 @@ def test_so_a_versao_exibida():
         def scalars(self, consulta):
             consultas.append(str(consulta.compile(dialect=postgresql.dialect(),
                                                   compile_kwargs={"literal_binds": True})))
-            return type("R", (), {"first": lambda s: None})()
+            return type("R", (), {"first": lambda s: None, "__iter__": lambda s: iter(())})()
 
     assert mare_repositories.VERSAO_EXIBIDA == "MARÉ v2"
     mare_repositories.ultima_execucao(Sessao(), so_sucesso=True)
-    mare_repositories.execucao_atual_mare(Sessao())
-    previsoes_repositories.ultima(Sessao(), S.aprovada)
-    assert len(consultas) == 4
+    mare_repositories.rodadas(Sessao())
     for c in consultas:
-        assert "versao_modelo LIKE 'MARÉ v2' ||" in c, c
+        assert "versao_modelo LIKE 'MARÉ v2' ||" in c and "versao_modelo IS NULL AND" in c, c
+    mare_repositories.rodadas(Sessao(), todas_versoes=True)  # histórico das versões anteriores
+    assert "LIKE" not in consultas[-1]

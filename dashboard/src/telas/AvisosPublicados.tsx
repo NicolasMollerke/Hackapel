@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { CLASSE_CARTAO } from '../components/Cartao';
 import { AreasDestino } from '../components/avisos/AreasDestino';
@@ -15,21 +15,26 @@ import {
   situacaoDoAviso,
   tituloPadrao,
 } from '../lib/avisos';
-import { diaDe, fmtHora, fmtInteiro, fmtNivel, hojeIso, rotuloHorizonte } from '../lib/formato';
-import { NOME_CENARIO, NOME_STATUS } from '../lib/risco';
+import { baixarCsv } from '../lib/csv';
+import { rotuloHoras } from '../lib/cenarios';
+import { BOTAO } from '../lib/estilos';
+import { diaDe, fmtDataHora, fmtHora, fmtInteiro, fmtNivel, hojeIso } from '../lib/formato';
+import { pode, useAgente } from '../lib/sessao';
 import {
   ErroApi,
-  emitirAviso,
+  descartarRascunho,
   encerrarAviso,
   getAreasSugeridas,
   getMicrorregioes,
+  publicarAviso,
+  salvarRascunho,
   type Acao,
   type AreaSugerida,
   type Aviso,
   type AvisoEntrada,
-  type Cenario,
   type PainelResumo,
 } from '../services/api';
+import { getPrevisoesAprovadas } from '../services/central';
 
 const CLASSE_ROTULO = 'font-headline text-label-md text-light-on-surface';
 const CLASSE_CAMPO =
@@ -42,19 +47,17 @@ type Props = {
 
 /** Emissão de alerta para a população e avisos publicados (POST /alertas, GET /alertas). */
 export function AvisosPublicados({ resumo, avisos }: Props) {
+  const agente = useAgente();
   const regua = resumo?.regua.valor_m ?? null;
-  const horizontes = resumo?.horizontes.map((h) => h.horizonte_dias) ?? [];
 
-  // ---- Previsão de referência (dia e cenário)
-  const [horizonte, setHorizonte] = useState(0);
-  const [cenario, setCenario] = useState<Cenario>('resiste');
-  const dadosHorizonte = resumo?.horizontes.find((h) => h.horizonte_dias === horizonte) ?? null;
-  const previsao = dadosHorizonte?.previsoes[cenario] ?? null;
-  const previsaoValidada = previsao?.status === 'aprovada' || previsao?.status === 'ajustada';
+  // ---- Previsão de referência: só as aprovadas. Sem ela, o aviso é manual e exige justificativa.
+  const aprovadas = useCarregar(getPrevisoesAprovadas, []);
+  const [previsaoId, setPrevisaoId] = useState<number | null>(null);
+  const previsao = aprovadas.dados?.find((p) => p.id === previsaoId) ?? null;
 
   const sugeridas = useCarregar<AreaSugerida[] | null>(
-    () => (previsao ? getAreasSugeridas(previsao.id) : Promise.resolve(null)),
-    [previsao?.id ?? null],
+    () => (previsaoId ? getAreasSugeridas(previsaoId) : Promise.resolve(null)),
+    [previsaoId],
   );
   const microrregioes = useCarregar(getMicrorregioes, []);
 
@@ -68,16 +71,20 @@ export function AvisosPublicados({ resumo, avisos }: Props) {
   const [orientacoes, setOrientacoes] = useState(ORIENTACOES_PADRAO.preparar_saida.join('\n'));
   const [orientacoesEditadas, setOrientacoesEditadas] = useState(false);
   const [vigencia, setVigencia] = useState('24');
-  const [confirmando, setConfirmando] = useState(false);
+  const [justificativa, setJustificativa] = useState('');
+  /** Rascunho aberto: já gravado, ainda fora do app. */
+  const [rascunho, setRascunho] = useState<Aviso | null>(null);
   const [publicando, setPublicando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [publicado, setPublicado] = useState<Aviso | null>(null);
   const [encerrando, setEncerrando] = useState<number | null>(null);
 
   // Ao trocar de previsão, as áreas sugeridas dela vêm marcadas.
-  useEffect(() => {
-    if (sugeridas.dados) setSelecionadas(new Set(sugeridas.dados.map((s) => s.id)));
-  }, [sugeridas.dados]);
+  const [sugestaoAplicada, setSugestaoAplicada] = useState<AreaSugerida[] | null>(null);
+  if (sugeridas.dados && sugeridas.dados !== sugestaoAplicada) {
+    setSugestaoAplicada(sugeridas.dados);
+    if (rascunho?.previsao_id !== previsaoId || previsaoId === null) setSelecionadas(new Set(sugeridas.dados.map((s) => s.id)));
+  }
 
   const nomesSelecionados = useMemo(() => {
     const nomes = new Map<number, string>();
@@ -102,7 +109,6 @@ export function AvisosPublicados({ resumo, avisos }: Props) {
   const listaOrientacoes = orientacoesTexto.split('\n').map((o) => o.trim()).filter(Boolean);
 
   const alternar = (id: number) => {
-    setConfirmando(false);
     setSelecionadas((atual) => {
       const nova = new Set(atual);
       if (nova.has(id)) nova.delete(id);
@@ -111,41 +117,78 @@ export function AvisosPublicados({ resumo, avisos }: Props) {
     });
   };
 
-  const publicar = async () => {
-    setErro(null);
-    if (!tituloFinal.trim()) return setErro('Informe o título do aviso.');
-    if (!mensagemFinal.trim()) return setErro('Informe a orientação à população.');
-    if (selecionadas.size === 0) return setErro('Selecione pelo menos uma microrregião.');
-    if (!confirmando) return setConfirmando(true);
+  const carregarRascunho = (a: Aviso) => {
+    setRascunho(a);
+    setPrevisaoId(a.previsao_id);
+    setSelecionadas(new Set(a.microrregioes.map((m) => m.id)));
+    if (a.acao_mais_grave) setAcao(a.acao_mais_grave);
+    setTitulo(a.titulo);
+    setTituloEditado(true);
+    setMensagem(a.mensagem);
+    setMensagemEditada(true);
+    setOrientacoes(a.orientacoes.join('\n'));
+    setOrientacoesEditadas(true);
+    setJustificativa(a.justificativa ?? '');
+    const horas = a.expira_em ? Math.round((Date.parse(a.expira_em) - Date.parse(a.publicado_em)) / 3_600_000) : null;
+    setVigencia(VIGENCIAS.find((v) => v.horas === horas)?.valor ?? '24');
+  };
+  const limparFormulario = () => {
+    setRascunho(null);
+    setPrevisaoId(null);
+    setSelecionadas(new Set());
+    setTituloEditado(false);
+    setMensagemEditada(false);
+    setOrientacoesEditadas(false);
+    setJustificativa('');
+  };
 
-    const entrada: AvisoEntrada = {
-      titulo: tituloFinal.trim(),
-      mensagem: mensagemFinal.trim(),
-      orientacoes: listaOrientacoes,
-      acao,
-      microrregiao_ids: [...selecionadas],
-      vigencia_horas: VIGENCIAS.find((v) => v.valor === vigencia)?.horas ?? null,
-    };
-    if (previsao && previsaoValidada) entrada.previsao_id = previsao.id;
-
+  const tentar = async (acao: () => Promise<void>) => {
     setPublicando(true);
+    setErro(null);
     try {
-      const aviso = await emitirAviso(entrada);
-      setPublicado(aviso);
-      setConfirmando(false);
-      setTitulo('');
-      setTituloEditado(false);
-      setMensagem('');
-      setMensagemEditada(false);
+      await acao();
       avisos.recarregar();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (falha) {
       setErro(falha instanceof ErroApi ? falha.message : String(falha));
-      setConfirmando(false);
     } finally {
       setPublicando(false);
     }
   };
+
+  const entrada = (): AvisoEntrada => ({
+    titulo: tituloFinal.trim(),
+    mensagem: mensagemFinal.trim(),
+    orientacoes: listaOrientacoes,
+    acao,
+    microrregiao_ids: [...selecionadas],
+    vigencia_horas: VIGENCIAS.find((v) => v.valor === vigencia)?.horas ?? null,
+    previsao_id: previsaoId ?? undefined,
+    justificativa: justificativa.trim() || undefined,
+  });
+
+  const gravarRascunho = () => {
+    if (!tituloFinal.trim()) return setErro('Informe o título do aviso.');
+    if (!mensagemFinal.trim()) return setErro('Informe a orientação à população.');
+    if (selecionadas.size === 0) return setErro('Selecione pelo menos uma microrregião.');
+    if (!previsaoId && !justificativa.trim()) return setErro('Aviso manual: escreva a justificativa.');
+    void tentar(async () => setRascunho(await salvarRascunho(entrada(), rascunho?.id)));
+  };
+
+  // Publica exatamente o que está na tela: grava o rascunho de novo e confirma.
+  const publicar = () =>
+    tentar(async () => {
+      if (!rascunho) return;
+      const salvo = await salvarRascunho(entrada(), rascunho.id);
+      setPublicado(await publicarAviso(salvo.id));
+      limparFormulario();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+  const descartar = (id: number) =>
+    tentar(async () => {
+      await descartarRascunho(id);
+      if (rascunho?.id === id) limparFormulario();
+    });
 
   const encerrar = async (id: number) => {
     setEncerrando(id);
@@ -160,23 +203,26 @@ export function AvisosPublicados({ resumo, avisos }: Props) {
     }
   };
 
+  const [verTodos, setVerTodos] = useState(false);
   const tabela = useMemo(
     () =>
       (avisos.dados ?? [])
-        .filter((a) => situacaoDoAviso(a) === 'em_vigor' || diaDe(a.publicado_em) === hojeIso())
+        .filter((a) => !a.rascunho)
+        .filter((a) => verTodos || situacaoDoAviso(a) === 'em_vigor' || diaDe(a.publicado_em) === hojeIso())
         .sort((a, b) => b.publicado_em.localeCompare(a.publicado_em)),
-    [avisos.dados],
+    [avisos.dados, verTodos],
   );
 
-  const domicilios = dadosHorizonte?.domicilios_central[cenario] ?? null;
+  const rascunhos = (avisos.dados ?? []).filter((a) => a.rascunho);
+  const domicilios = previsao?.domicilios_atingidos ?? null;
 
   return (
     <>
-      <div className="flex items-end justify-between gap-gutter-lg">
+      <div className="flex flex-wrap items-end justify-between gap-gutter-lg">
         <div className="flex flex-col gap-gutter-xs">
           <h1 className="font-headline text-headline-lg text-light-on-surface">Emissão de alerta para a população</h1>
           <p className="font-body text-body-md text-light-on-surface-variant">
-            Defina o nível de risco, as áreas atingidas e a orientação oficial que aparece no app.
+            Prepare um rascunho, confira a prévia e só então publique. Nesta demonstração o envio é simulado.
           </p>
         </div>
         {regua && (
@@ -193,7 +239,7 @@ export function AvisosPublicados({ resumo, avisos }: Props) {
         <div role="status" className="w-full rounded-md bg-risk-normal-container text-on-risk-normal-container border border-risk-normal px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
           <div className="flex items-center gap-gutter-sm">
             <span className="material-symbols-outlined text-title-lg shrink-0" aria-hidden="true">check_circle</span>
-            <span className="font-headline text-title-md">Aviso “{publicado.titulo}” publicado. Ele já aparece no app.</span>
+            <span className="font-headline text-title-md">Aviso “{publicado.titulo}” publicado no app local. O envio foi simulado: nenhuma notificação saiu deste computador.</span>
           </div>
           <button type="button" onClick={() => setPublicado(null)} className="font-headline text-label-md underline shrink-0">
             Fechar
@@ -201,19 +247,30 @@ export function AvisosPublicados({ resumo, avisos }: Props) {
         </div>
       )}
 
-      {previsao && !previsaoValidada && (
-        <div role="note" className="w-full rounded-md bg-risk-attention-container text-on-risk-attention-container border border-risk-attention px-gutter-lg py-gutter-sm flex items-center gap-gutter-sm">
-          <span className="material-symbols-outlined text-title-lg shrink-0" aria-hidden="true">info</span>
-          <span className="font-body text-body-md">
-            A previsão de {rotuloHorizonte(horizonte).toLowerCase()} ({NOME_CENARIO[cenario].toLowerCase()}) está{' '}
-            <strong>{NOME_STATUS[previsao.status].toLowerCase()}</strong>: as áreas são só uma sugestão e o aviso sai sem previsão de
-            referência. <a href="#validar-previsoes" className="underline font-headline">Validar previsões</a>
-          </span>
-        </div>
+      {rascunhos.length > 0 && (
+        <section className={`${CLASSE_CARTAO} flex flex-col gap-gutter-sm`}>
+          <h2 className="font-headline text-title-lg text-light-on-surface">Rascunhos ({rascunhos.length})</h2>
+          <ul className="divide-y divide-light-surface-variant">
+            {rascunhos.map((a) => (
+              <li key={a.id} className="py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
+                <span className="font-body text-body-md min-w-0">
+                  <strong>{a.titulo}</strong> · {a.autor_nome}, {fmtDataHora(a.publicado_em)}
+                  {rascunho?.id === a.id && ' · aberto abaixo'}
+                </span>
+                {pode(agente, 'revisao') && (
+                  <span className="flex gap-gutter-sm">
+                    <button type="button" onClick={() => carregarRascunho(a)} className={BOTAO.secundario}>Abrir</button>
+                    <button type="button" disabled={publicando} onClick={() => void descartar(a.id)} className={BOTAO.secundario}>Descartar</button>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
-      <section className="grid grid-cols-12 gap-gutter-lg items-start">
-        <div className="col-span-7 flex flex-col gap-gutter-lg">
+      <section className="grid lg:grid-cols-12 gap-gutter-lg items-start">
+        <div className="lg:col-span-7 flex flex-col gap-gutter-lg">
           {/* 1. Nível */}
           <article className={`${CLASSE_CARTAO} flex flex-col gap-gutter-md`}>
             <header className="flex items-center justify-between gap-gutter-sm">
@@ -230,10 +287,7 @@ export function AvisosPublicados({ resumo, avisos }: Props) {
                     type="button"
                     role="radio"
                     aria-checked={ativo}
-                    onClick={() => {
-                      setAcao(n.acao);
-                      setConfirmando(false);
-                    }}
+                    onClick={() => setAcao(n.acao)}
                     className={`min-h-[72px] p-gutter-md rounded text-left flex flex-col justify-between gap-gutter-xs ${
                       ativo ? `border-2 ${estilo.cartao}` : 'border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container'
                     }`}
@@ -251,14 +305,11 @@ export function AvisosPublicados({ resumo, avisos }: Props) {
 
           {/* 2. Áreas */}
           <AreasDestino
-            horizontes={horizontes.length ? horizontes : [0]}
-            horizonte={horizonte}
-            onHorizonte={setHorizonte}
-            cenario={cenario}
-            onCenario={setCenario}
+            previsoes={aprovadas.dados}
+            previsaoId={previsaoId}
+            onPrevisao={setPrevisaoId}
             sugeridas={sugeridas.dados}
             carregandoSugeridas={sugeridas.carregando}
-            semPrevisao={!previsao}
             microrregioes={microrregioes.dados}
             selecionadas={selecionadas}
             onAlternar={alternar}
@@ -346,7 +397,7 @@ export function AvisosPublicados({ resumo, avisos }: Props) {
           </article>
         </div>
 
-        <div className="col-span-5 flex flex-col gap-gutter-lg sticky top-24">
+        <div className="lg:col-span-5 flex flex-col gap-gutter-lg lg:sticky lg:top-24">
           <PreviaApp acao={acao} titulo={tituloFinal} mensagem={mensagemFinal} orientacoes={listaOrientacoes} areas={nomesSelecionados} regua={regua} />
 
           <article className={`${CLASSE_CARTAO} flex flex-col gap-gutter-md`}>
@@ -358,16 +409,14 @@ export function AvisosPublicados({ resumo, avisos }: Props) {
               </div>
               <div className="py-gutter-sm flex items-center justify-between gap-gutter-md">
                 <dt className="font-body text-body-md text-light-on-surface-variant">
-                  Domicílios atingidos na previsão ({rotuloHorizonte(horizonte).toLowerCase()}, {NOME_CENARIO[cenario].toLowerCase()}, cidade toda)
+                  Domicílios atingidos na previsão de referência (cidade toda)
                 </dt>
                 <dd className="font-mono text-title-md text-light-on-surface tabular-nums">{fmtInteiro(domicilios)}</dd>
               </div>
               <div className="py-gutter-sm flex items-center justify-between gap-gutter-md">
                 <dt className="font-body text-body-md text-light-on-surface-variant">Previsão de referência</dt>
                 <dd className="font-mono text-label-sm text-light-on-surface-variant tabular-nums text-right">
-                  {previsao && previsaoValidada
-                    ? `#${previsao.id} · ${NOME_STATUS[previsao.status]}`
-                    : 'nenhuma (previsão não validada)'}
+                  {previsao ? `#${previsao.id} · ${rotuloHoras(previsao.horizonte_horas)} · ${previsao.cenario ?? ''}` : 'nenhuma (aviso manual)'}
                 </dd>
               </div>
               <div className="py-gutter-sm flex items-center justify-between gap-gutter-md">
@@ -381,30 +430,35 @@ export function AvisosPublicados({ resumo, avisos }: Props) {
                 {erro}
               </p>
             )}
-            {confirmando && (
-              <p role="status" className="rounded bg-light-surface-container-low border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface">
-                O aviso aparece no app para {selecionadas.size} {selecionadas.size === 1 ? 'microrregião' : 'microrregiões'} assim que for publicado. Confirma?
-              </p>
-            )}
-
-            <div className="flex flex-col gap-gutter-sm">
-              <button
-                type="button"
-                onClick={publicar}
-                disabled={publicando}
-                className="w-full min-h-[48px] px-gutter-lg py-gutter-sm bg-light-primary text-light-on-primary rounded font-headline inline-flex items-center justify-center gap-gutter-sm hover:bg-light-primary-container disabled:opacity-60"
-              >
-                <span className="material-symbols-outlined text-title-lg" aria-hidden="true">campaign</span>
-                <span className="font-headline text-label-lg">
-                  {publicando ? 'Publicando…' : confirmando ? 'Confirmar e publicar' : 'Publicar alerta agora'}
-                </span>
-              </button>
-              {confirmando && (
-                <button type="button" onClick={() => setConfirmando(false)} className="w-full min-h-10 px-gutter-md rounded border border-light-outline text-light-primary font-headline text-label-md hover:bg-light-surface-container-low">
-                  Cancelar
+            <label className="flex flex-col gap-gutter-xs">
+              <span className={CLASSE_ROTULO}>Justificativa {previsao ? '(opcional)' : '(obrigatória no aviso manual)'}</span>
+              <textarea rows={2} value={justificativa} onChange={(e) => setJustificativa(e.target.value)} className={`${CLASSE_CAMPO} font-body text-body-md`} />
+            </label>
+            {!pode(agente, 'revisao') ? (
+              <p className="font-body text-body-md text-light-on-surface-variant">Seu perfil só consulta os avisos.</p>
+            ) : (
+              <div className="flex flex-col gap-gutter-sm">
+                <button type="button" onClick={gravarRascunho} disabled={publicando} className={rascunho ? BOTAO.secundario : BOTAO.primario}>
+                  {rascunho ? 'Salvar mudanças no rascunho' : 'Salvar rascunho'}
                 </button>
-              )}
-            </div>
+                {rascunho && pode(agente, 'publicacao') && (
+                  <>
+                    <p role="status" className="rounded bg-light-surface-container-low border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface">
+                      Rascunho #{rascunho.id} salvo. Ao confirmar, o aviso aparece no app para {selecionadas.size}{' '}
+                      {selecionadas.size === 1 ? 'microrregião' : 'microrregiões'}. O envio é simulado.
+                    </p>
+                    <button type="button" onClick={() => void publicar()} disabled={publicando} className={BOTAO.primario}>
+                      <span className="material-symbols-outlined text-title-lg" aria-hidden="true">campaign</span>
+                      {publicando ? 'Publicando…' : 'Confirmar e publicar'}
+                    </button>
+                  </>
+                )}
+                {rascunho && !pode(agente, 'publicacao') && (
+                  <p className="font-body text-body-md text-light-on-surface-variant">Rascunho salvo. Falta alguém com perfil de publicação confirmar.</p>
+                )}
+                {rascunho && <button type="button" onClick={limparFormulario} className={BOTAO.secundario}>Começar outro aviso</button>}
+              </div>
+            )}
           </article>
         </div>
       </section>
@@ -414,7 +468,19 @@ export function AvisosPublicados({ resumo, avisos }: Props) {
       ) : avisos.carregando && !avisos.dados ? (
         <div className={`${CLASSE_CARTAO} h-40 animate-pulse`} aria-label="Carregando avisos" />
       ) : (
-        <TabelaAvisos avisos={tabela} encerrando={encerrando} onEncerrar={encerrar} />
+        <>
+          <div className="flex flex-wrap items-center gap-gutter-md">
+            <label className="inline-flex items-center gap-gutter-sm min-h-11 font-body text-body-md">
+              <input type="checkbox" checked={verTodos} onChange={(e) => setVerTodos(e.target.checked)} className="w-4 h-4" />
+              Mostrar também os avisos antigos
+            </label>
+            <button type="button" className={BOTAO.secundario} onClick={() => baixarCsv('avisos', ['id', 'publicado_em', 'titulo', 'mensagem', 'nivel', 'areas', 'previsao_id', 'autor', 'justificativa', 'expira_em', 'situacao'],
+              (avisos.dados ?? []).filter((a) => !a.rascunho).map((a) => [a.id, a.publicado_em, a.titulo, a.mensagem, a.acao_mais_grave, a.microrregioes.map((m) => m.nome).join(', '), a.previsao_id, a.autor_nome, a.justificativa, a.expira_em, situacaoDoAviso(a)]))}>
+              Baixar CSV de todos
+            </button>
+          </div>
+          <TabelaAvisos titulo={verTodos ? 'Todos os avisos' : 'Avisos em vigor e de hoje'} avisos={tabela} encerrando={encerrando} onEncerrar={encerrar} podeEncerrar={pode(agente, 'publicacao')} />
+        </>
       )}
     </>
   );

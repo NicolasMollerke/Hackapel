@@ -11,12 +11,6 @@ export function decimalBR(valor: string | number, casas = 2): string {
   return texto.replace('.', ',');
 }
 
-/** 120 horas -> "5 dias"; 24 -> "1 dia"; 36 -> "1,5 dias" */
-export function diasDoHorizonte(horas: number): string {
-  const dias = horas / 24;
-  return `${decimalBR(dias)} ${dias === 1 ? 'dia' : 'dias'}`;
-}
-
 function doisDigitos(n: number) {
   return String(n).padStart(2, '0');
 }
@@ -29,4 +23,16 @@ export function horaMinuto(data: Date): string {
 /** "14h32" */
 export function horaComH(data: Date): string {
   return `${doisDigitos(data.getHours())}h${doisDigitos(data.getMinutes())}`;
+}
+
+/** "às 14h32" se for o mesmo dia; "em 11/12 às 14h32" se não for. */
+export function diaEHora(data: Date, agora = new Date()): string {
+  const hora = `às ${horaComH(data)}`;
+  if (data.toDateString() === agora.toDateString()) return hora;
+  return `em ${doisDigitos(data.getDate())}/${doisDigitos(data.getMonth() + 1)} ${hora}`;
+}
+
+/** "eclusa" -> " (Eclusa)". Cada régua tem seu zero, então o nível sempre diz de qual é. */
+export function nomeDaRegua(referencia: string | null): string {
+  return referencia ? ` (${referencia.charAt(0).toUpperCase()}${referencia.slice(1)})` : '';
 }

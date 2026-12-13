@@ -1,0 +1,5 @@
+# Testes e demonstração local em SQLite (./start-local.sh). A produção usa só o requirements.txt.
+-r requirements.txt
+pytest
+httpx    # TestClient
+shapely  # faz no SQLite as contas que o PostGIS faz na produção

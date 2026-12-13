@@ -61,6 +61,58 @@ def test_candidato_so_com_60_dias_e_troca_e_humana(tmp_path, monkeypatch):
     ap.trocar(db, "Fulano", "piorou", "reverter"); assert ap.papel(db, "ativo") == "velho"
 
 
+def semear(db, dias, niveis=lambda d: 1., erro=lambda m, d: dict(velho=.10, novo=.05)[m], meia=.2):
+    for d in range(dias):
+        t = pd.Timestamp("2026-01-01") + pd.Timedelta(days=d); al = str(t + pd.Timedelta(hours=24)); n = niveis(d); db.execute("INSERT INTO observado VALUES('88690050',?,?,'ANA','x')", (al, n))
+        for m in ("velho", "novo"): p = n + erro(m, d); db.execute("INSERT INTO previsao VALUES('x',?,?,24,?,1,?,?,?,NULL)", (str(t), al, m, p, p - meia, p + meia))
+
+
+def test_modelo_que_ja_viu_a_resposta_nao_emite(tmp_path):
+    db = banco(tmp_path); t0 = pd.Timestamp("2026-12-12 06:00"); ag = datetime(2026, 12, 12, 9, tzinfo=ap.TZ)
+    assert ap.emitir(db, "m", t0, 1., NV, None, ag, "2026-12-12 07:00:00") == 0; assert ap.emitir(db, "m", t0, 1., NV, None, ag, "2026-12-12 06:00:00") == 1
+
+
+def test_pares_so_com_a_mesma_regua(tmp_path):
+    db = banco(tmp_path); semear(db, 3); db.execute("INSERT INTO previsao VALUES('x','2026-05-01 00:00:00','2026-05-02 00:00:00',24,'velho',1,1,.8,1.2,NULL)")
+    db.execute("INSERT INTO observado VALUES('porto','2026-05-02 00:00:00',1,'outra','x')"); assert len(ap.pares(db, "velho")) == 3
+
+
+def test_desempenho_com_vies_nivel_alto_e_degradacao(tmp_path):
+    db = banco(tmp_path); semear(db, 40, lambda d: 1.6 if d >= 30 else 1., lambda m, d: -.15, .1)
+    r = ap.desempenho(ap.pares(db, "velho"), {"24": 5.})[24]; assert (r["pares"], r["vies_cm"], r["cobertura90"]) == (40, -15, 0)
+    assert r["nivel_alto"]["pares"] == r["nivel_alto"]["nao_previstos"] == 10 and r["nivel_alto"]["fora_ate_da_faixa"] == 0; assert r["degradado"] and len(r["motivos"]) == 2
+    assert not ap.desempenho(ap.pares(db, "velho").head(19), {"24": 5.})[24]["degradado"]
+
+
+def test_candidato_que_perde_cheia_nao_e_recomendado(tmp_path):
+    cheia = lambda d: 1.55 if d in (*range(20, 32), *range(50, 62)) else 1.; db = banco(tmp_path)
+    semear(db, 70, cheia, lambda m, d: .06 if m == "velho" else (-.055 if 50 <= d < 62 else .01)); c = ap.comparar(db, "velho", "novo")
+    assert c["situacao"] == "manter ativo" and c["nao_previstos"] == dict(ativo=0, candidato=12) and len(c["eventos"]) == 2 and any("deixou de prever" in x for x in c["contra"])
+    ap.definir(db, "ativo", "velho"); ap.definir(db, "candidato", "novo")
+    with pytest.raises(SystemExit) as e: ap.trocar(db, "Fulano", "teste", "promover")
+    assert e.value.code == ap.RECUSADO and ap.papel(db, "ativo") == "velho"
+
+
+def test_faixa_que_nao_cobre_impede_a_promocao(tmp_path):
+    db = banco(tmp_path); semear(db, 70, meia=.04); c = ap.comparar(db, "velho", "novo"); assert c["situacao"] == "manter ativo" and "faixa" in c["contra"][0] and c["aviso"]
+
+
+def test_treino_so_com_dados_novos_suficientes(tmp_path):
+    db = banco(tmp_path); db.execute("INSERT INTO modelo VALUES('m','x','2026-01-01 00:00:00','a','n')"); ap.definir(db, "ativo", "m")
+    db.executemany("INSERT INTO observado VALUES('88690050',?,1,'ANA','x')", [(str(pd.Timestamp("2025-12-01") + pd.Timedelta(hours=h)),) for h in range(24 * 50)]); assert 18 <= ap.dias_novos(db, "m") <= 20
+    with pytest.raises(SystemExit) as e: ap.candidato(db)
+    assert e.value.code == ap.RECUSADO
+
+
+def test_uma_execucao_por_vez(tmp_path, monkeypatch):
+    monkeypatch.setattr(ap, "V2", tmp_path); monkeypatch.setattr(ap, "DB", tmp_path / "dados_processados/x.sqlite3")
+    with ap.trava():
+        with pytest.raises(SystemExit) as e:
+            with ap.trava(): pass
+    assert e.value.code == ap.OCUPADO
+    with ap.trava(): pass
+
+
 def test_sem_vazamento_temporal():
     from modulo_a import mascaras
     t = pd.date_range("2026-01-01", periods=2000, freq="h"); tr, va = mascaras(t, 168, "2026-02-01", "2026-03-01"); assert (t[tr] + pd.Timedelta(hours=168)).max() < pd.Timestamp("2026-02-01") <= t[va].min()
@@ -89,3 +141,34 @@ def test_enchimento_fica_entre_nada_e_o_cenario_D():
 def test_mapa_abre_a_comparacao_no_A_e_avisa_em_C_e_D():
     h = (Path(nu.__file__).parent / "mapa_modelo.html").read_text(); assert "pico('A')" in h and "'CD'.includes(cen)" in h
     assert "limite alto: supõe que a área protegida enche por inteiro e na hora; em 2024 o satélite viu 0,9% do pôlder central alagado" in h
+
+
+def test_chave_da_mancha_separa_niveis_vizinhos():
+    """1,02 e 1,03 m (e 1,04 e 1,05 m) caíam na mesma chave da grade de 2,5 cm do v1."""
+    import manchas
+    k = lambda n, r="eclusa", c="D", ch=0, b=None: manchas.chave(manchas.parametros(n, r, c, ch, b))
+    assert len({k(n) for n in (1.02, 1.021, 1.03, 1.04, 1.05)}) == 5
+    assert len({k(1.04), k(1.04, "porto"), k(1.04, c="B"), k(1.04, ch=50, b=.5), k(1.04, ch=50, b=.2), k(1.04, ch=60, b=.5), k(1.04, c="F", ch=50)}) == 7
+    assert k(1.04) == k(1.04, ch=50)                     # sem capacidade informada, a chuva não entra em D
+    with pytest.raises(ValueError): manchas.parametros(1.04, "eclusa", "G")
+
+
+def test_mancha_muda_com_o_nivel_e_com_o_cenario():
+    import manchas
+    area = lambda n, c, ch=0: sum(m["area_km2"] for m in manchas.calcular(P, n, "eclusa", c, ch, _mapa=MAPA)["mancha"]); MAPA = P.mapa()
+    v = [area(n, "D") for n in (1.02, 1.03, 1.04, 1.05)]; assert v == sorted(v) and len(set(v)) == 4
+    assert area(1.04, "A") <= area(1.04, "B") <= area(1.04, "D") and area(1.04, "E", 60) > area(1.04, "A")
+
+
+def test_manchas_bate_com_prever():
+    import manchas, prever
+    pk = P.mapa(); a = prever.poligonos(P, pk, 3.12 + np.mean(prever.DESLOC["porto"]), "D", {}); b = manchas.calcular(P, 3.12, "porto", "D", _mapa=pk)["mancha"]
+    assert sum(x["area_km2"] for x in a) == pytest.approx(sum(x["area_km2"] for x in b), rel=1e-3)
+
+
+def test_etapa_diz_onde_falhou(tmp_path, monkeypatch):
+    from etapas import CODIGOS, etapa
+    monkeypatch.setenv("MARE_ERRO", str(tmp_path / "e"))
+    with pytest.raises(SystemExit) as e:
+        with etapa("exportacao"): raise RuntimeError("disco cheio")
+    assert e.value.code == CODIGOS["exportacao"] and "disco cheio" in (tmp_path / "e").read_text()

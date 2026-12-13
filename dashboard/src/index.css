@@ -1,9 +1,9 @@
 @import 'tailwindcss';
 
 /*
- * Tema do Painel MARÉ: tokens do tailwind.config de docs/design/dashboard.html (Stitch),
- * levados para o formato do Tailwind 4 (@theme). As fontes e os ícones vêm do Google Fonts
- * (links no index.html).
+ * Tema do PluVigia Pelotas: tokens do tailwind.config de docs/design/dashboard.html (Stitch),
+ * levados para o formato do Tailwind 4 (@theme). As fontes e os ícones são locais
+ * (@fontsource, importados no main.tsx): o painel abre sem internet.
  */
 @theme {
   /* Cores de risco */
@@ -128,6 +128,12 @@
 
 /* Ícones Material Symbols (igual ao protótipo). */
 .material-symbols-outlined {
+  font-family: 'Material Symbols Outlined Variable';
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: normal;
+  text-transform: none;
+  font-feature-settings: 'liga';
   display: inline-block;
   width: 1em;
   height: 1em;

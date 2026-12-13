@@ -1,6 +1,9 @@
 import { ESTILO_NIVEL, NIVEIS, listaDeNomes } from '../../lib/avisos';
 import { fmtHora, fmtNivel } from '../../lib/formato';
+import { useAgora } from '../../hooks/useAgora';
 import type { Acao } from '../../services/api';
+import { BOTAO } from '../../lib/estilos';
+import { tocarSomDeTeste } from '../../lib/som';
 import { CLASSE_CARTAO } from '../Cartao';
 
 type Props = {
@@ -15,6 +18,7 @@ type Props = {
 /** Como o aviso aparece na aba Avisos do app. */
 export function PreviaApp({ acao, titulo, mensagem, orientacoes, areas, regua }: Props) {
   const estilo = ESTILO_NIVEL[acao];
+  const agora = useAgora();
   const rotulo = NIVEIS.find((n) => n.acao === acao)?.rotulo;
   return (
     <article className={`${CLASSE_CARTAO} flex flex-col gap-gutter-md`}>
@@ -28,7 +32,7 @@ export function PreviaApp({ acao, titulo, mensagem, orientacoes, areas, regua }:
       <div className="rounded-md border border-light-outline bg-light-surface p-gutter-md flex flex-col gap-gutter-md">
         <div className="flex items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-sm">
           <span className="font-headline text-label-md text-light-primary">Defesa Civil Pelotas</span>
-          <span className="font-mono text-label-sm text-light-on-surface-variant tabular-nums">Agora · {fmtHora(new Date().toISOString())}</span>
+          <span className="font-mono text-label-sm text-light-on-surface-variant tabular-nums">Agora · {fmtHora(agora.toISOString())}</span>
         </div>
 
         <div className={`rounded-md border-2 p-gutter-md flex flex-col gap-gutter-sm ${estilo.cartao}`}>
@@ -55,6 +59,10 @@ export function PreviaApp({ acao, titulo, mensagem, orientacoes, areas, regua }:
           </div>
         </div>
       </div>
+      <button type="button" className={`${BOTAO.secundario} self-start`} onClick={() => void tocarSomDeTeste()}>
+        <span className="material-symbols-outlined text-title-lg" aria-hidden="true">volume_up</span>
+        Ouvir o som neste computador
+      </button>
     </article>
   );
 }

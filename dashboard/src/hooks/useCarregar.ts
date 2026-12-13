@@ -9,25 +9,29 @@ export type Carregamento<T> = {
   recarregar: () => void;
 };
 
-type Estado<T> = { chave: string | null; dados: T | null; erro: ErroApi | null };
+type Estado<T> = { chave: string | null; base: string | null; dados: T | null; erro: ErroApi | null };
 
 /**
  * Chama `carregar` quando as dependências (valores simples) mudam. Enquanto carrega, mantém os
- * dados anteriores; `carregando` é verdadeiro até a resposta da chamada atual chegar.
+ * dados anteriores; `carregando` é verdadeiro até a resposta da chamada atual chegar. Se só a recarga
+ * falhar (rede fora), os dados continuam ao lado do erro: nada que a pessoa estava fazendo some.
  */
 export function useCarregar<T>(carregar: () => Promise<T>, deps: (string | number | boolean | null)[]): Carregamento<T> {
   const [versao, setVersao] = useState(0);
-  const chave = JSON.stringify([...deps, versao]);
-  const [estado, setEstado] = useState<Estado<T>>({ chave: null, dados: null, erro: null });
+  const base = JSON.stringify(deps);
+  const chave = `${base}#${versao}`;
+  const [estado, setEstado] = useState<Estado<T>>({ chave: null, base: null, dados: null, erro: null });
 
   useEffect(() => {
     let ativo = true;
     carregar()
       .then((dados) => {
-        if (ativo) setEstado({ chave, dados, erro: null });
+        if (ativo) setEstado({ chave, base, dados, erro: null });
       })
       .catch((e: unknown) => {
-        if (ativo) setEstado({ chave, dados: null, erro: e instanceof ErroApi ? e : new ErroApi(0, String(e)) });
+        if (!ativo) return;
+        const erro = e instanceof ErroApi ? e : new ErroApi(0, String(e));
+        setEstado((antes) => ({ chave, base, dados: antes.base === base ? antes.dados : null, erro }));
       });
     return () => {
       ativo = false;

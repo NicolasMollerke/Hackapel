@@ -15,3 +15,7 @@ class LeituraSaida(BaseModel):
     medido_em: datetime
     fonte: str
     observacao: str | None = None
+    unidade: str = "m"
+    referencia: str | None = None  # régua; nula = não informada (não se presume)
+    recebida_em: datetime | None = None
+    qualidade: str | None = None

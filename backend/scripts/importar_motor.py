@@ -34,28 +34,23 @@ from pathlib import Path
 PASTA_BACKEND = Path(__file__).resolve().parents[1]
 SAIDA_PADRAO = PASTA_BACKEND / "ML" / "saida"
 
-# Faixa de profundidade da mancha (cenarios_mancha.geojson) -> ação no app.
-PROFUNDIDADE_PARA_ACAO = {
-    "mais de 2 m": "evacuar",
-    "1 a 2 m": "evacuar",
-    "0,5 a 1 m": "preparar_saida",
-    "ate 0,5 m": "atencao",
-}
+sys.path.insert(0, str(PASTA_BACKEND))
+
+from app.config.manchas import (  # noqa: E402
+    CRS_METRICO, GRADE_GRAUS, ORDEM_ACOES, PROFUNDIDADE_PARA_ACAO, TOLERANCIA_M,
+)
+
 # Cenário do modelo -> cenario_dique do banco.
 CENARIO_PARA_DIQUE = {"dique funcionando": "resiste", "sem dique": "falha"}
-ORDEM_ACOES = ["evacuar", "preparar_saida", "atencao"]
 
 # Passo da régua do modelo (K0 e STEP em ML/modelo.py; o rodar_mare confere que são iguais).
 K0, STEP = 1.0, 0.025
-# Simplificação das manchas, em metros (EPSG:31982). 10 m = tamanho do pixel do MDT do modelo:
-# a mancha já vem em degraus de 10 m, então isso não muda a forma (área +0,04% no teste).
-TOLERANCIA_M = 10.0
-CRS_METRICO = 31982  # SIRGAS 2000 / UTM 22S
-# Precisão das coordenadas em 4326: 0,00001° ≈ 1,1 m (latitude) e 0,95 m (longitude) em Pelotas.
-GRADE_GRAUS = 0.00001
 
 ARQUIVOS = ["painel.json", "cenarios_mancha.geojson", "cenarios_por_bairro.csv",
             "alertas_7dias.csv", "suscetibilidade_blocos.geojson"]
+# Rodada completa do v2 (9 horizontes x 7 cenários). Sem eles, vale o formato antigo (4 x 2).
+ARQUIVOS_V2 = ["previsoes_v2.json", "manchas_v2.json"]
+PREFIXO_V2 = "MARÉ v2"
 
 
 class ErroImportacao(Exception):
@@ -72,7 +67,8 @@ def nivel_da_mancha(nivel_regua: float) -> Decimal:
 
 
 def _mesmo_nivel(a, b) -> bool:
-    return round(float(a), 2) == round(float(b), 2)
+    """Igualdade em milímetros: com 2 casas, níveis diferentes do v2 se misturavam."""
+    return round(float(a), 3) == round(float(b), 3)
 
 
 def _data_hora(texto):
@@ -83,7 +79,7 @@ def _data_hora(texto):
         return None
 
 
-def _decimal(valor, casas=2):
+def _decimal(valor, casas=3):
     if valor in (None, ""):
         return None
     numero = float(valor)
@@ -104,7 +100,12 @@ def ler_saida(pasta: Path) -> dict:
         with open(pasta / nome, encoding="utf-8", newline="") as arquivo:
             return list(csv.DictReader(arquivo))
 
+    v2 = all((pasta / nome).exists() for nome in ARQUIVOS_V2)
+    leituras = pasta.parent / "leituras_ana.json"
     return {
+        "previsoes_v2": ler_json("previsoes_v2.json") if v2 else None,
+        "manchas_v2": ler_json("manchas_v2.json") if v2 else None,
+        "leituras": json.loads(leituras.read_text(encoding="utf-8")) if v2 and leituras.exists() else None,
         "painel": ler_json("painel.json"),
         "mancha": ler_json("cenarios_mancha.geojson")["features"],
         "bairros": ler_csv("cenarios_por_bairro.csv"),
@@ -131,7 +132,8 @@ def montar(dados: dict) -> dict:
     previsoes = []
     for h in painel["horizontes"]:
         central = h["nivel_central_m"]
-        nivel_mancha = nivel_da_mancha(central)
+        # A grade de 2,5 cm é do v1; no v2 o nível entra inteiro.
+        nivel_mancha = _decimal(central, 3) if versao.startswith(PREFIXO_V2) else nivel_da_mancha(central)
         for cenario, dique in CENARIO_PARA_DIQUE.items():
             chave = (dique, nivel_mancha)
             if chave not in manchas:
@@ -147,7 +149,7 @@ def montar(dados: dict) -> dict:
             impactos = sorted(
                 (
                     {"bairro": b["bairro"], "domicilios": int(b["domicilios"]),
-                     "prof_media_m": _decimal(b["prof_media_m"])}
+                     "prof_media_m": _decimal(b["prof_media_m"], 2)}
                     for b in dados["bairros"]
                     if b["dique"] == cenario and _mesmo_nivel(b["nivel_regua_m"], central)
                 ),
@@ -157,8 +159,10 @@ def montar(dados: dict) -> dict:
             dom = h.get("domicilios", {})
             previsoes.append(
                 {
+                    "horizonte_horas": h["horizonte_dias"] * 24,
                     "horizonte_dias": h["horizonte_dias"],
                     "cenario_dique": dique,
+                    "cenario": {"resiste": "A", "falha": "D"}[dique],
                     "nivel_canal_m": _decimal(central),
                     "nivel_min_m": _decimal(h["nivel_min_m"]),
                     "nivel_max_m": _decimal(h["nivel_max_m"]),
@@ -176,7 +180,7 @@ def montar(dados: dict) -> dict:
 
     alertas = [
         {"dia": date.fromisoformat(a["dia"]), "ameaca": a["ameaca"], "nivel": a["nivel"],
-         "valor": _decimal(a["valor"]), "detalhe": a.get("detalhe") or None}
+         "valor": _decimal(a["valor"], 2), "detalhe": a.get("detalhe") or None}
         for a in dados["alertas"]
     ]
     blocos = [
@@ -184,28 +188,38 @@ def montar(dados: dict) -> dict:
          "imoveis": int(f["properties"]["imoveis"]), "geometria": f["geometry"]}
         for f in dados["blocos"]
     ]
-    return {
+    plano = {
         "versao": versao,
         "execucao": {
             "versao_modelo": versao,
             "regua_m": _decimal(regua["valor_m"]),
             "fonte_regua": regua.get("fonte"),
+            "referencia": regua.get("referencia"),
+            "regua_medida_em": _data_hora(regua.get("medido_em")),
             "previsao_tempo_baixada_em": _data_hora(painel.get("previsao_baixada_em")),
             "painel": painel,
             "resumo": resumo_da_execucao(previsoes, alertas),
         },
         "previsoes": previsoes,
         "manchas": manchas,
+        "manchas_v2": {},
+        "leituras": dados.get("leituras"),
         "alertas": alertas,
         "blocos": blocos,
     }
+    if dados.get("previsoes_v2"):
+        from scripts.importar_v2 import completar
+
+        completar(plano, dados["previsoes_v2"], dados["manchas_v2"], entradas_base)
+    return plano
 
 
 def resumo_da_execucao(previsoes: list[dict], alertas: list[dict]) -> dict:
     """Números principais (ficam na execução mesmo depois que o limpar_banco apaga os detalhes)."""
     return {
         "previsoes": [
-            {"horizonte_dias": p["horizonte_dias"], "cenario_dique": p["cenario_dique"],
+            {"horizonte_horas": p["horizonte_horas"], "horizonte_dias": p["horizonte_dias"],
+             "cenario": p["cenario"], "cenario_dique": p["cenario_dique"],
              "nivel_canal_m": float(p["nivel_canal_m"]), "nivel_min_m": float(p["nivel_min_m"]),
              "nivel_max_m": float(p["nivel_max_m"]), "domicilios_atingidos": p["domicilios_atingidos"],
              "bairros_atingidos": len(p["impactos"])}
@@ -253,6 +267,17 @@ def imprimir_resumo(plano: dict) -> None:
     print(f"Execução: {ex['versao_modelo']} | régua {ex['regua_m']} m ({ex['fonte_regua']}) | "
           f"previsão do tempo baixada em {ex['previsao_tempo_baixada_em']}")
 
+    if plano["manchas_v2"]:
+        print(f"\nRodada completa do v2: {len(plano['previsoes'])} previsões pendentes, "
+              f"{len(plano['manchas_v2'])} manchas por chave, "
+              f"{len((plano['leituras'] or {}).get('leituras', []))} leituras da ANA")
+        for p in plano["previsoes"]:
+            if p["cenario"] in "AD":
+                print(f"  {p['horizonte_horas']:>3} h {p['cenario']} nível {p['nivel_canal_m']} "
+                      f"({p['nivel_min_m']}–{p['nivel_max_m']}) | domicílios {p['domicilios_atingidos']} "
+                      f"({p['domicilios_p05']}–{p['domicilios_p95']}; média {p['domicilios_esperado']})")
+        return
+
     medir = _medidor()
     print(f"\nManchas usadas ({len(plano['manchas'])} cenário x nível; tolerância {TOLERANCIA_M:g} m, "
           f"precisão {GRADE_GRAUS:g}°):")
@@ -291,25 +316,9 @@ def imprimir_resumo(plano: dict) -> None:
 # ----------------------------------------------------------------------------------
 # Gravação
 # ----------------------------------------------------------------------------------
-SQL_MANCHA = """
-INSERT INTO manchas (versao_modelo, cenario_dique, nivel_regua_m, acao, geom)
-SELECT :versao, CAST(:cenario AS cenario_dique), :nivel, CAST(:acao AS acao_alerta), g
-FROM (
-    SELECT ST_Multi(ST_CollectionExtract(ST_MakeValid(ST_ReducePrecision(
-        ST_Transform(
-            ST_SimplifyPreserveTopology(
-                ST_Transform(
-                    ST_Union(ARRAY(
-                        SELECT ST_SetSRID(ST_GeomFromGeoJSON(j), 4326)
-                        FROM unnest(CAST(:geometrias AS text[])) AS j
-                    )),
-                    :crs_metrico),
-                :tolerancia),
-            4326),
-        :grade)), 3)) AS g
-) AS s
-WHERE NOT ST_IsEmpty(g)
-ON CONFLICT ON CONSTRAINT uq_manchas_versao_cenario_nivel_acao DO NOTHING
+SQL_BLOCO_SQLITE = """
+INSERT INTO blocos_suscetibilidade (versao_modelo, suscetibilidade, imoveis, geom)
+VALUES (:versao, :suscetibilidade, :imoveis, GeomFromGeoJSON(:geometria))
 """
 
 SQL_BLOCO = """
@@ -319,10 +328,16 @@ VALUES (:versao, :suscetibilidade, :imoveis,
 """
 
 
+# Campos que só a rodada completa do v2 traz (colunas de previsoes).
+CAMPOS_V2 = ("referencia", "emitida_em", "alvo_em", "domicilios_p05", "domicilios_p95", "domicilios_esperado",
+             "prob_atencao", "chuva_24h_mm", "confiabilidade", "detalhes")
+
+
 def gravar(db, plano: dict, iniciada_em: datetime | None = None) -> dict:
     """Grava tudo na sessão (sem commit). Devolve contadores do que foi gravado."""
     from sqlalchemy import delete, func, insert, select, text
 
+    from app.repositories import leituras_repositories, manchas_repositories
     from app.models.execucao import ExecucaoModelo, StatusExecucao
     from app.models.mare import (
         AlertaTempo, BlocoSuscetibilidade, ImpactoBairro, Mancha, NivelAlertaTempo, previsoes_manchas,
@@ -347,27 +362,33 @@ def gravar(db, plano: dict, iniciada_em: datetime | None = None) -> dict:
     ids_manchas: dict[tuple[str, Decimal], list[int]] = {}
     for (dique, nivel), por_acao in plano["manchas"].items():
         filtro = (Mancha.versao_modelo == versao, Mancha.cenario_dique == CenarioDique(dique),
-                  Mancha.nivel_regua_m == nivel)
+                  Mancha.nivel_regua_m == nivel, Mancha.chave.is_(None))
         if db.scalar(select(func.count()).select_from(Mancha).where(*filtro)) == 0:
             for acao, geometrias in por_acao.items():
-                db.execute(text(SQL_MANCHA), {
-                    "versao": versao, "cenario": dique, "nivel": nivel, "acao": acao,
-                    "geometrias": [json.dumps(g) for g in geometrias],
-                    "crs_metrico": CRS_METRICO, "tolerancia": TOLERANCIA_M, "grade": GRADE_GRAUS,
-                })
+                manchas_repositories.inserir(db, versao=versao, dique=dique, nivel=nivel, acao=acao,
+                                             geometrias=geometrias)
                 contagem["manchas_novas"] += 1
         else:
             contagem["manchas_reaproveitadas"] += len(por_acao)
         ids_manchas[(dique, nivel)] = list(db.scalars(select(Mancha.id).where(*filtro)))
+    for chave, m in plano["manchas_v2"].items():
+        ids, gravou = manchas_repositories.garantir_por_chave(
+            db, versao, chave, m["parametros"], m["mancha"], m["cenario_dique"])
+        ids_manchas[chave] = ids
+        contagem["manchas_novas" if gravou else "manchas_reaproveitadas"] += len(ids)
+    if plano["leituras"]:
+        contagem["leituras_novas"] = leituras_repositories.registrar_ana(db, plano["leituras"])
 
     for p in plano["previsoes"]:
         previsao = Previsao(
-            horizonte_horas=p["horizonte_dias"] * 24,
+            horizonte_horas=p["horizonte_horas"],
             horizonte_dias=p["horizonte_dias"],
             nivel_canal_m=p["nivel_canal_m"],
             nivel_min_m=p["nivel_min_m"],
             nivel_max_m=p["nivel_max_m"],
-            cenario_dique=CenarioDique(p["cenario_dique"]),
+            cenario=p["cenario"],
+            cenario_dique=CenarioDique(p["cenario_dique"]) if p["cenario_dique"] else None,
+            **{c: p[c] for c in CAMPOS_V2 if c in p},
             domicilios_atingidos=p["domicilios_atingidos"],
             entradas=p["entradas"],
             status=StatusPrevisao.pendente,  # nunca aprovada automaticamente
@@ -378,7 +399,7 @@ def gravar(db, plano: dict, iniciada_em: datetime | None = None) -> dict:
         db.add(previsao)
         db.flush()
         ligacoes = [{"previsao_id": previsao.id, "mancha_id": m}
-                    for m in ids_manchas[(p["cenario_dique"], p["nivel_mancha_m"])]]
+                    for m in ids_manchas.get(p.get("chave_mancha") or (p["cenario_dique"], p["nivel_mancha_m"]), [])]
         if ligacoes:
             db.execute(insert(previsoes_manchas), ligacoes)
         db.add_all(ImpactoBairro(previsao_id=previsao.id, **i) for i in p["impactos"])
@@ -396,9 +417,10 @@ def gravar(db, plano: dict, iniciada_em: datetime | None = None) -> dict:
     )
     if not ja_tem and plano["blocos"]:
         db.execute(delete(BlocoSuscetibilidade).where(BlocoSuscetibilidade.versao_modelo != versao))
-        db.execute(text(SQL_BLOCO), [
-            {"versao": versao, "suscetibilidade": b["suscetibilidade"], "imoveis": b["imoveis"],
-             "geometria": json.dumps(b["geometria"]), "grade": GRADE_GRAUS}
+        sqlite = db.get_bind().dialect.name == "sqlite"
+        db.execute(text(SQL_BLOCO_SQLITE if sqlite else SQL_BLOCO), [
+            {"versao": versao, "suscetibilidade": float(b["suscetibilidade"]), "imoveis": b["imoveis"],
+             "geometria": json.dumps(b["geometria"]), **({} if sqlite else {"grade": GRADE_GRAUS})}
             for b in plano["blocos"]
         ])
         contagem["blocos_novos"] = len(plano["blocos"])

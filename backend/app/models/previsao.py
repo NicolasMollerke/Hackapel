@@ -3,11 +3,11 @@ from datetime import datetime
 from decimal import Decimal
 
 from geoalchemy2 import Geometry
-from sqlalchemy import DateTime, Enum, ForeignKey, Index, Numeric, false, func
-from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import Enum, ForeignKey, Index, Numeric, String, Text, false, func
+from sqlalchemy.orm import Mapped, deferred, mapped_column, relationship
 
 from app.config.database import Base
+from app.config.tipos import DataHora, Json
 
 
 class StatusPrevisao(str, enum.Enum):
@@ -20,6 +20,20 @@ class StatusPrevisao(str, enum.Enum):
 class CenarioDique(str, enum.Enum):
     resiste = "resiste"
     falha = "falha"
+
+
+CENARIOS = {
+    "A": "Proteção operando",
+    "B": "Proteção parcial",
+    "C": "Contenção excedida",
+    "D": "Hipótese de falha",
+    "E": "Bombas indisponíveis",
+    "F": "Cenário composto",
+    "G": "Estado desconhecido (faixa de A a D)",
+}
+# Nomes antigos (v1 e app já instalado): continuam aceitos na API.
+DIQUE_PARA_CENARIO = {CenarioDique.resiste: "A", CenarioDique.falha: "D"}
+CENARIO_PARA_DIQUE = {v: k for k, v in DIQUE_PARA_CENARIO.items()}
 
 
 class Acao(str, enum.Enum):
@@ -38,14 +52,17 @@ class Previsao(Base):
     __table_args__ = (Index("ix_previsoes_execucao_id", "execucao_id"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    criada_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    criada_em: Mapped[datetime] = mapped_column(DataHora, server_default=func.now())
     horizonte_horas: Mapped[int]
-    nivel_canal_m: Mapped[Decimal | None] = mapped_column(Numeric(4, 2))
-    nivel_min_m: Mapped[Decimal | None] = mapped_column(Numeric(4, 2))
-    nivel_max_m: Mapped[Decimal | None] = mapped_column(Numeric(4, 2))
-    cenario_dique: Mapped[CenarioDique] = mapped_column(Enum(CenarioDique, name="cenario_dique"))
+    # No v2: mediana (P50), P05 e P95 do nível, em milímetros exatos.
+    nivel_canal_m: Mapped[Decimal | None] = mapped_column(Numeric(6, 3))
+    nivel_min_m: Mapped[Decimal | None] = mapped_column(Numeric(6, 3))
+    nivel_max_m: Mapped[Decimal | None] = mapped_column(Numeric(6, 3))
+    # Cenário do v2 (A a G). cenario_dique só existe para A (resiste) e D (falha).
+    cenario: Mapped[str | None] = mapped_column(String(1))
+    cenario_dique: Mapped[CenarioDique | None] = mapped_column(Enum(CenarioDique, name="cenario_dique"))
     domicilios_atingidos: Mapped[int | None]
-    entradas: Mapped[dict] = mapped_column(JSONB, default=dict)
+    entradas: Mapped[dict] = mapped_column(Json, default=dict)
     status: Mapped[StatusPrevisao] = mapped_column(
         Enum(StatusPrevisao, name="status_previsao"), default=StatusPrevisao.pendente
     )
@@ -58,7 +75,21 @@ class Previsao(Base):
     execucao_id: Mapped[int | None] = mapped_column(
         ForeignKey("execucoes_modelo.id", name="fk_previsoes_execucao_id_execucoes_modelo")
     )
-    horizonte_dias: Mapped[int | None]  # 0 a 3 no modelo MARÉ
+    horizonte_dias: Mapped[int | None]  # só quando o horizonte é de dias inteiros
+    referencia: Mapped[str | None] = mapped_column(String(20))  # régua do nível
+    emitida_em: Mapped[datetime | None] = mapped_column(DataHora)
+    alvo_em: Mapped[datetime | None] = mapped_column(DataHora)
+    # "distribuicao": rodada com P05/P50/P95. "condicional": impacto de UM nível fixo (ajuste).
+    tipo_impacto: Mapped[str] = mapped_column(String(15), default="distribuicao", server_default="distribuicao")
+    # domicilios_atingidos é a mediana; a média (valor esperado) fica separada.
+    domicilios_p05: Mapped[int | None]
+    domicilios_p95: Mapped[int | None]
+    domicilios_esperado: Mapped[Decimal | None] = mapped_column(Numeric(10, 1))
+    prob_atencao: Mapped[Decimal | None] = mapped_column(Numeric(5, 4))
+    chuva_24h_mm: Mapped[Decimal | None] = mapped_column(Numeric(6, 1))
+    confiabilidade: Mapped[str | None] = mapped_column(Text)
+    # Microrregiões, infraestrutura e notas: só carregado quando pedido.
+    detalhes: Mapped[dict | None] = deferred(mapped_column(Json))
     simulacao: Mapped[bool] = mapped_column(default=False, server_default=false())
 
     areas: Mapped[list["PrevisaoArea"]] = relationship(

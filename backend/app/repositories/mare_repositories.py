@@ -2,13 +2,13 @@ import json
 import os
 from datetime import date, timedelta
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.sql.elements import ColumnElement
 from sqlalchemy.orm import Session, undefer
 
 from app.models.execucao import ExecucaoModelo, StatusExecucao
 from app.models.mare import AlertaTempo, BlocoSuscetibilidade, ImpactoBairro
-from app.models.previsao import OrigemPrevisao, Previsao, StatusPrevisao
+from app.models.previsao import Previsao
 
 
 # Versão do modelo que o app e o painel mostram: prefixo de execucoes_modelo.versao_modelo
@@ -19,7 +19,11 @@ VERSAO_EXIBIDA = os.getenv("MARE_VERSAO_EXIBIDA", "MARÉ v2")
 
 
 def da_versao_exibida() -> ColumnElement[bool]:
-    return ExecucaoModelo.versao_modelo.startswith(VERSAO_EXIBIDA, autoescape=True)
+    """Inclui as tentativas com erro gravadas sem versão (antigas): senão a falha sumiria do painel."""
+    return or_(
+        ExecucaoModelo.versao_modelo.startswith(VERSAO_EXIBIDA, autoescape=True),
+        and_(ExecucaoModelo.versao_modelo.is_(None), ExecucaoModelo.status == StatusExecucao.erro),
+    )
 
 
 def ultima_execucao(db: Session, so_sucesso: bool = False) -> ExecucaoModelo | None:
@@ -94,22 +98,14 @@ def previsoes_da_execucao(db: Session, execucao_id: int) -> list[Previsao]:
         db.scalars(
             select(Previsao)
             .where(Previsao.execucao_id == execucao_id)
-            .order_by(Previsao.horizonte_dias, Previsao.cenario_dique, Previsao.id)
+            .order_by(Previsao.horizonte_horas, Previsao.cenario, Previsao.id)
         )
     )
 
 
-def execucao_atual_mare(db: Session) -> int | None:
-    """Execução que o painel e o app mostram: a mais recente do MARÉ (na versão exibida) com
-    alguma previsão aprovada ou ajustada; se não houver, a mais recente do MARÉ (com previsões)."""
-    base = (
-        select(Previsao.execucao_id)
-        .join(ExecucaoModelo, ExecucaoModelo.id == Previsao.execucao_id)
-        .where(Previsao.origem == OrigemPrevisao.modelo_mare, da_versao_exibida())
-        .order_by(ExecucaoModelo.iniciada_em.desc(), ExecucaoModelo.id.desc())
-        .limit(1)
-    )
-    validada = db.scalars(
-        base.where(Previsao.status.in_([StatusPrevisao.aprovada, StatusPrevisao.ajustada]))
-    ).first()
-    return validada if validada is not None else db.scalars(base).first()
+def rodadas(db: Session, limite: int = 60, todas_versoes: bool = False) -> list[ExecucaoModelo]:
+    """Tentativas (com sucesso ou erro), da mais recente para a mais antiga."""
+    consulta = select(ExecucaoModelo).order_by(ExecucaoModelo.iniciada_em.desc(), ExecucaoModelo.id.desc())
+    if not todas_versoes:
+        consulta = consulta.where(da_versao_exibida())
+    return list(db.scalars(consulta.limit(limite)))

@@ -6,11 +6,12 @@ from decimal import Decimal
 
 from geoalchemy2 import Geometry
 from sqlalchemy import (
-    Column, Date, DateTime, Enum, ForeignKey, Index, Numeric, String, Table, Text, UniqueConstraint, func,
+    Column, Date, Enum, ForeignKey, Index, Numeric, String, Table, Text, func, text,
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, deferred, mapped_column
 
 from app.config.database import Base
+from app.config.tipos import DataHora, Json
 from app.models.previsao import Acao, CenarioDique
 
 
@@ -60,27 +61,34 @@ class Mancha(Base):
     """Mancha de alagamento de uma ação, para (versão do modelo, cenário do dique, nível da régua).
 
     Não depende de chuva nem do dia: é gravada uma vez e reaproveitada pelas previsões.
-    nivel_regua_m fica no passo de 2,5 cm do modelo (K0 + k * STEP em ML/modelo.py).
+    No v1, nivel_regua_m fica no passo de 2,5 cm do modelo (K0 + k * STEP em ML/modelo.py).
+    No v2, `chave` é o resumo de estação, terreno, cenário, nível (mm), chuva e bombeamento, que
+    ficam legíveis em `parametros`. Chaves diferentes nunca dividem geometria.
     """
 
     __tablename__ = "manchas"
     __table_args__ = (
-        UniqueConstraint(
-            "versao_modelo", "cenario_dique", "nivel_regua_m", "acao",
-            name="uq_manchas_versao_cenario_nivel_acao",
-        ),
+        # v1: grade de 2,5 cm, sem chave. v2: a chave resume tudo o que muda a geometria.
+        Index("uq_manchas_versao_cenario_nivel_acao", "versao_modelo", "cenario_dique", "nivel_regua_m", "acao",
+              unique=True, postgresql_where=text("chave IS NULL"), sqlite_where=text("chave IS NULL")),
+        Index("uq_manchas_chave_acao", "chave", "acao",
+              unique=True, postgresql_where=text("chave IS NOT NULL"), sqlite_where=text("chave IS NOT NULL")),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     versao_modelo: Mapped[str] = mapped_column(String(60))
-    cenario_dique: Mapped[CenarioDique] = mapped_column(
+    cenario_dique: Mapped[CenarioDique | None] = mapped_column(
         Enum(CenarioDique, name="cenario_dique", create_type=False)
     )
-    nivel_regua_m: Mapped[Decimal] = mapped_column(Numeric(4, 3))
+    cenario: Mapped[str | None] = mapped_column(String(1))
+    chave: Mapped[str | None] = mapped_column(String(64))
+    parametros: Mapped[dict | None] = mapped_column(Json)
+    nivel_regua_m: Mapped[Decimal] = mapped_column(Numeric(6, 3))
     acao: Mapped[Acao] = mapped_column(Enum(Acao, name="acao_alerta", create_type=False))
     # spatial_index=True: o GeoAlchemy cria o índice GiST "idx_manchas_geom".
-    geom = mapped_column(Geometry("MULTIPOLYGON", srid=4326), nullable=False)
-    criada_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # deferred: as listas de previsões só precisam do id e da ação, não do desenho.
+    geom = deferred(mapped_column(Geometry("MULTIPOLYGON", srid=4326), nullable=False))
+    criada_em: Mapped[datetime] = mapped_column(DataHora, server_default=func.now())
 
 
 # Ligação previsão do MARÉ -> manchas (uma por ação) do seu nível central e cenário.

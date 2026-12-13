@@ -39,7 +39,7 @@ jobs:
       - name: Testes
         run: |
           if ls tests/test_*.py >/dev/null 2>&1; then
-            pip install pytest httpx  # httpx: TestClient
+            pip install pytest httpx shapely  # httpx: TestClient; shapely: banco SQLite dos testes
             pytest
           else
             echo "Nenhum teste ainda em backend/tests"
@@ -58,6 +58,8 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+      - name: Testa as regras do app (mapa salvo, fila de pedidos, abrigos, navegação)
+        run: node --test "testes/*.test.ts"
       - name: Instala dependências
         run: npm ci
       - name: Verifica os tipos
@@ -77,5 +79,7 @@ jobs:
       - name: Instala dependências
         # Usa npm ci quando o package-lock.json estiver no git.
         run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - name: Testa a navegação
+        run: npm test
       - name: Verifica os tipos e gera o build
         run: npm run build

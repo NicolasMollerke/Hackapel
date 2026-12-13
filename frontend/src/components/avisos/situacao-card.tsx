@@ -6,7 +6,7 @@ import { Icon, type IconName } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
 import { ACOES } from '@/constants/acoes';
 import type { PermissaoLocalizacao } from '@/hooks/use-localizacao';
-import { decimalBR, horaMinuto } from '@/lib/formato';
+import { decimalBR, diaEHora, nomeDaRegua } from '@/lib/formato';
 import type { Situacao } from '@/services/api';
 
 type SituacaoCardProps = {
@@ -49,24 +49,25 @@ function visualDaSituacao(
   };
 }
 
-/** Partes da linha do canal que existem: "2,6 m às 14:30 • 2,85 m em 48h". */
-function linhaDoCanal(canal: Situacao['canal']): string | null {
-  const partes: string[] = [];
+/** Uma linha para a medição e outra para o mapa publicado, cada uma com a sua régua e o seu horário. */
+function linhasDoCanal(canal: Situacao['canal']): string[] {
+  const linhas: string[] = [];
   if (canal.nivel_atual_m !== null) {
-    const hora = canal.medido_em ? ` às ${horaMinuto(new Date(canal.medido_em))}` : '';
-    partes.push(`${decimalBR(canal.nivel_atual_m)} m${hora}`);
+    const hora = canal.medido_em ? ` ${diaEHora(new Date(canal.medido_em))}` : '';
+    linhas.push(`Medido${nomeDaRegua(canal.referencia_atual)}: ${decimalBR(canal.nivel_atual_m)} m${hora}`);
   }
-  if (canal.nivel_previsto_m !== null && canal.horizonte_horas !== null) {
-    partes.push(`${decimalBR(canal.nivel_previsto_m)} m em ${canal.horizonte_horas}h`);
+  if (canal.nivel_previsto_m !== null) {
+    const quando = canal.alvo_em ? ` ${diaEHora(new Date(canal.alvo_em))}` : '';
+    linhas.push(`Previsto${nomeDaRegua(canal.referencia_previsto)}: ${decimalBR(canal.nivel_previsto_m)} m${quando}`);
   }
-  return partes.length > 0 ? partes.join(' • ') : null;
+  return linhas;
 }
 
 /** Cartão principal: situação da região do usuário + nível do Canal São Gonçalo. */
 export function SituacaoCard({ situacao, permissao, temPosicao, demonstracao }: SituacaoCardProps) {
   const router = useRouter();
   const v = visualDaSituacao(situacao, permissao, temPosicao);
-  const canal = linhaDoCanal(situacao.canal);
+  const canal = linhasDoCanal(situacao.canal);
   const cota = situacao.canal.cota_atencao_m;
 
   return (
@@ -91,9 +92,12 @@ export function SituacaoCard({ situacao, permissao, temPosicao, demonstracao }: 
 
       <View className="gap-gutter-xs rounded bg-light-surface-container-lowest p-gutter-md">
         <ThemedText variant="titleSmall">Canal São Gonçalo</ThemedText>
-        <ThemedText variant="mono" tone={canal ? 'default' : 'muted'}>
-          {canal ?? 'Sem medição ou previsão aprovada no momento'}
-        </ThemedText>
+        {canal.length === 0 ? <ThemedText tone="muted">Sem medição nem mapa publicado no momento</ThemedText> : null}
+        {canal.map((linha) => (
+          <ThemedText key={linha} variant="mono">
+            {linha}
+          </ThemedText>
+        ))}
         {cota !== null ? (
           <ThemedText variant="label" tone="muted">
             Cota de atenção: {decimalBR(cota)} m

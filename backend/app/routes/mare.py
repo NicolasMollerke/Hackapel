@@ -8,6 +8,7 @@ from app.config.database import get_db
 from app.repositories import mare_repositories as repo
 from app.schemas.mare import AlertaTempoSaida, ExecucaoSaida
 from app.schemas.painel import DiaTempo
+from app.services import acesso
 from app.services.painel import dias_de_tempo
 
 # Estas rotas só LEEM o que scripts/rodar_mare.py gravou: nenhuma importa o modelo.
@@ -16,7 +17,7 @@ router = APIRouter(tags=["modelo MARÉ"])
 FUSO = ZoneInfo("America/Sao_Paulo")
 
 
-@router.get("/execucoes/ultima", response_model=ExecucaoSaida)
+@router.get("/execucoes/ultima", response_model=ExecucaoSaida, dependencies=[Depends(acesso.consulta)])
 def ultima_execucao(db: Session = Depends(get_db)):
     """A execução mais recente do modelo (sucesso ou erro), sem o painel completo."""
     execucao = repo.ultima_execucao(db)
@@ -25,7 +26,7 @@ def ultima_execucao(db: Session = Depends(get_db)):
     return execucao
 
 
-@router.get("/execucoes/{execucao_id}/painel")
+@router.get("/execucoes/{execucao_id}/painel", dependencies=[Depends(acesso.consulta)])
 def painel_da_execucao(execucao_id: int, db: Session = Depends(get_db)):
     """O painel.json gerado pelo modelo nesta execução."""
     painel = repo.painel(db, execucao_id)
@@ -62,7 +63,7 @@ def suscetibilidade(db: Session = Depends(get_db)):
 def previsao_do_tempo(dias: int = Query(7, ge=1, le=7), db: Session = Depends(get_db)):
     """Valores por dia (chuva, rajada, máxima, mínima, chance de trovoada e pior nível), lidos do
     painel.json da execução mais recente com sucesso, de hoje (Brasília) a hoje + dias - 1.
-    chuva_max_1h_mm vem null: o modelo não guarda esse número (só no texto do alerta).
+    chuva_max_1h_mm sai do texto do alerta de chuva, em mm inteiros; null quando o texto não traz.
 
     Dados meteorológicos: Open-Meteo.com (CC BY 4.0).
     """

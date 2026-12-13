@@ -3,6 +3,7 @@ import { cssInterop } from 'nativewind';
 import type { ComponentProps } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { Icon, type IconName } from './icon';
 import { ThemedText } from './themed-text';
 
 // Tabs e TabSlot não são componentes do React Native: registra className -> style.
@@ -17,16 +18,16 @@ export default function AppTabs() {
       <TabList asChild>
         <CustomTabList>
           <TabTrigger name="index" href="/" asChild>
-            <TabButton>Mapa</TabButton>
+            <TabButton icon="map">Mapa</TabButton>
           </TabTrigger>
           <TabTrigger name="alertas" href="/alertas" asChild>
-            <TabButton>Alertas</TabButton>
+            <TabButton icon="notifications-active">Alertas</TabButton>
           </TabTrigger>
           <TabTrigger name="socorro" href="/socorro" asChild>
-            <TabButton>Socorro</TabButton>
+            <TabButton icon="emergency">Socorro</TabButton>
           </TabTrigger>
           <TabTrigger name="relatos" href="/relatos" asChild>
-            <TabButton>Relatos</TabButton>
+            <TabButton icon="campaign">Relatos</TabButton>
           </TabTrigger>
         </CustomTabList>
       </TabList>
@@ -34,9 +35,9 @@ export default function AppTabs() {
   );
 }
 
-type TabButtonProps = Omit<TabTriggerSlotProps, 'ref'> & Pick<ComponentProps<typeof Pressable>, 'ref'>;
+type TabButtonProps = { icon: IconName } & Omit<TabTriggerSlotProps, 'ref'> & Pick<ComponentProps<typeof Pressable>, 'ref'>;
 
-export function TabButton({ children, isFocused, ...props }: TabButtonProps) {
+export function TabButton({ icon, children, isFocused, ...props }: TabButtonProps) {
   return (
     <Pressable
       {...props}
@@ -45,9 +46,13 @@ export function TabButton({ children, isFocused, ...props }: TabButtonProps) {
       className={`min-h-[60px] flex-1 items-center justify-center rounded-md px-gutter-xs py-gutter-xs ${
         isFocused ? 'bg-light-primary' : 'active:bg-light-surface-container-low'
       }`}>
-      <ThemedText variant="label" tone={isFocused ? 'onPrimary' : 'muted'}>
-        {children}
-      </ThemedText>
+      {/* A aba vem com flex em linha: a coluna fica aqui dentro. */}
+      <View className="items-center gap-gutter-xs">
+        <Icon name={icon} className={`text-headline-md ${isFocused ? 'text-light-on-primary' : 'text-light-on-surface-variant'}`} />
+        <ThemedText variant="label" tone={isFocused ? 'onPrimary' : 'muted'}>
+          {children}
+        </ThemedText>
+      </View>
     </Pressable>
   );
 }

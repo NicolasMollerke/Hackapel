@@ -12,10 +12,17 @@ import { ZoneDetailCard } from '@/components/mapa/zone-detail-card';
 import { OfflineBanner } from '@/components/offline-banner';
 import { LoadingCard, MessageCard } from '@/components/status-card';
 import { StatusHeader } from '@/components/status-header';
-import { useBarraStatusClara } from '@/hooks/use-barra-status-clara';
 import { useLocalizacao } from '@/hooks/use-localizacao';
 import { usePrevisaoMapa } from '@/hooks/use-previsao-mapa';
+import { diaEHora } from '@/lib/formato';
+import { TEXTO_FALHA, TEXTO_SEM_PUBLICACAO, type Falha } from '@/lib/mapa-publico';
 import type { Acao } from '@/services/api';
+
+const MOTIVO_OFFLINE: Record<Falha, string> = {
+  'sem-conexao': 'Offline',
+  servidor: 'Servidor com erro',
+  geometria: 'Mapa novo incompleto',
+};
 
 export default function MapaScreen() {
   const { estado, recarregar } = usePrevisaoMapa();
@@ -26,8 +33,6 @@ export default function MapaScreen() {
   const [mostrarPrevisao, setMostrarPrevisao] = useState(true);
   const [areaSelecionada, setAreaSelecionada] = useState<Acao | null>(null);
 
-  useBarraStatusClara();
-
   const localizar = async () => {
     const atual = (await atualizar()) ?? posicao;
     if (atual) mapa.current?.centralizar(atual);
@@ -35,16 +40,23 @@ export default function MapaScreen() {
 
   const pronto = estado.tipo === 'pronto' ? estado : null;
   const areas = pronto?.areas.features ?? [];
-  const online =
-    estado.tipo === 'carregando' ? null : estado.tipo === 'erro' ? false : !pronto?.offline;
-  const atualizadoEm = estado.tipo === 'pronto' || estado.tipo === 'sem-previsao' ? estado.atualizadoEm : null;
+  // O servidor responder com erro não é falta de conexão.
+  const falha = estado.tipo === 'erro' ? estado.causa : (pronto?.offline ?? null);
+  const online = estado.tipo === 'carregando' ? null : falha !== 'sem-conexao';
+  const atualizadoEm = estado.tipo === 'pronto' || estado.tipo === 'sem-publicacao' ? estado.atualizadoEm : null;
 
   return (
     <View className="flex-1 bg-light-surface">
-      <StatusHeader online={online} atualizadoEm={atualizadoEm} />
+      <StatusHeader
+        online={online}
+        atualizadoEm={atualizadoEm}
+        dadosDe={pronto?.publicacao.emitida_em ? `Previsão emitida ${diaEHora(new Date(pronto.publicacao.emitida_em))}` : null}
+      />
 
       {pronto?.offline ? (
-        <OfflineBanner descricao="mapa salvo" salvoEm={pronto.atualizadoEm} onAtualizar={recarregar} />
+        <OfflineBanner
+          motivo={MOTIVO_OFFLINE[pronto.offline]}
+          descricao="mapa salvo" salvoEm={pronto.atualizadoEm} onAtualizar={recarregar} />
       ) : null}
 
       <View className="relative flex-1 overflow-hidden">
@@ -62,26 +74,25 @@ export default function MapaScreen() {
         <View className="absolute left-gutter-md right-gutter-md top-gutter-md z-10">
           {estado.tipo === 'pronto' ? (
             <RiskBanner
-              previsao={estado.previsao}
+              publicacao={estado.publicacao}
               areas={areas}
-              validada={estado.validada}
               permissao={permissao}
               posicao={posicao}
             />
           ) : estado.tipo === 'carregando' ? (
-            <LoadingCard texto="Carregando a previsão..." />
+            <LoadingCard texto="Carregando o mapa publicado..." />
           ) : estado.tipo === 'erro' ? (
             <MessageCard
-              icon="wifi-off"
-              titulo="Sem conexão com o servidor"
-              texto="Não foi possível baixar a previsão e não há mapa salvo neste aparelho."
+              icon={estado.causa === 'sem-conexao' ? 'wifi-off' : 'error-outline'}
+              titulo={TEXTO_FALHA[estado.causa].titulo}
+              texto={TEXTO_FALHA[estado.causa].texto}
               onTentarDeNovo={recarregar}
             />
           ) : (
             <MessageCard
               icon="event-busy"
-              titulo="Nenhuma previsão publicada"
-              texto="Quando a Defesa Civil publicar uma previsão, as áreas de risco aparecem aqui."
+              titulo="Nenhum mapa publicado agora"
+              texto={TEXTO_SEM_PUBLICACAO[estado.motivo]}
               onTentarDeNovo={recarregar}
             />
           )}
@@ -110,7 +121,7 @@ export default function MapaScreen() {
         ) : null}
       </View>
 
-      <ShelterSheet />
+      <ShelterSheet posicao={permissao === 'concedida' ? posicao : null} />
     </View>
   );
 }

@@ -1,79 +1,83 @@
-"""POST /previsoes/{id}/revisao e CORS."""
+"""Revisão de UMA previsão (banco real) e CORS."""
 
 import importlib
 
 import pytest
-from sqlalchemy.exc import IntegrityError
 
-import dados
-from app.models.previsao import CenarioDique, StatusPrevisao
-from app.models.revisao import Revisao
-
-APROVAR = {"decisao": "aprovar", "justificativa": "Conferido com a régua de hoje.",
-           "revisor_nome": "Agente da Defesa Civil"}
+APROVAR = {"decisao": "aprovar", "justificativa": "Conferido com a régua de hoje."}
 
 
-@pytest.fixture
-def previsoes(db):
-    lista = dados.previsoes()
-    db.guardar(*lista)
-    return {p.id: p for p in lista}
+def revisar(api, como, pid, **corpo):
+    return api.post(f"/previsoes/{pid}/revisao", json={**APROVAR, **corpo}, headers=como("revisao"))
 
 
-def test_aprovar(client, db, previsoes):
-    r = client.post("/previsoes/10/revisao", json=APROVAR)
+def test_aprovar_so_a_previsao_escolhida(api, como, previsao):
+    d48, a0 = previsao(48, "D"), previsao(0, "A")
+    r = revisar(api, como, d48)
     assert r.status_code == 201, r.text
-    j = r.json()
-    assert j["decisao"] == "aprovar" and j["status_previsao"] == "aprovada"
-    assert j["previsao_id"] == 10 and j["revisor_nome"] == "Agente da Defesa Civil"
-    assert previsoes[10].status == StatusPrevisao.aprovada
-    # Cada previsão é revisada sozinha: o outro cenário do mesmo horizonte continua pendente.
-    assert previsoes[11].status == StatusPrevisao.pendente
-    assert db.commits == 1 and isinstance(db.adicionados[0], Revisao)
+    assert r.json()["status_previsao"] == "aprovada" and r.json()["revisor_nome"] == "Agente de revisão (demo)"
+    h = como("consulta")
+    assert api.get(f"/previsoes/{a0}", headers=h).json()["status"] == "pendente"
+    # Aprovar não publica: nem D em 48 h, nem A em 0 h aparecem para a população.
+    assert api.get(f"/previsoes/{d48}/areas").status_code == 404
+    assert api.get("/previsoes/atual?cenario_dique=falha&horizonte_dias=2").status_code == 404
+    assert api.get("/previsoes/atual").status_code == 404
+    assert api.get("/publico/mapa").json()["estado"] == "sem_publicacao"
 
 
-def test_ajustar_e_rejeitar(client, previsoes):
-    r = client.post("/previsoes/12/revisao", json={**APROVAR, "decisao": "ajustar",
-                                                   "nivel_ajustado_m": 2.4, "cenario_dique": "falha"})
-    assert r.status_code == 201, r.text
-    assert float(r.json()["nivel_ajustado_m"]) == 2.4 and r.json()["cenario_dique"] == "falha"
-    assert previsoes[12].status == StatusPrevisao.ajustada
-    r = client.post("/previsoes/13/revisao", json={**APROVAR, "decisao": "rejeitar"})
-    assert r.status_code == 201 and previsoes[13].status == StatusPrevisao.rejeitada
-
-
-@pytest.mark.parametrize("corpo", [
-    {**APROVAR, "decisao": "ajustar"},  # ajustar sem nível nem cenário
-    {**APROVAR, "nivel_ajustado_m": 2.4},  # nível só vale para ajustar
-    {**APROVAR, "justificativa": ""},
-    {**APROVAR, "justificativa": "  "},
-    {k: v for k, v in APROVAR.items() if k != "revisor_nome"},
-    {**APROVAR, "decisao": "publicar"},
-    {**APROVAR, "decisao": "ajustar", "nivel_ajustado_m": 2.345},
+@pytest.mark.parametrize("troca", [
+    {"decisao": "ajustar"},  # ajustar sem nada para mudar
+    {"nivel_ajustado_m": 2.4},  # nível só vale para ajustar
+    {"justificativa": ""}, {"justificativa": "   "},
+    {"decisao": "publicar"},
+    {"decisao": "ajustar", "nivel_ajustado_m": 2.3456},
+    {"decisao": "ajustar", "cenario": "G"},  # G não tem mapa próprio
+    {"decisao": "ajustar", "bombas": 1.5},
 ])
-def test_entrada_invalida(client, previsoes, corpo):
-    assert client.post("/previsoes/10/revisao", json=corpo).status_code == 422
-    assert previsoes[10].status == StatusPrevisao.pendente
+def test_entrada_invalida(api, como, previsao, troca):
+    pid = previsao(24, "D")
+    assert revisar(api, como, pid, **troca).status_code == 422
+    assert api.get(f"/previsoes/{pid}", headers=como("consulta")).json()["status"] == "pendente"
 
 
-def test_ja_revisada_409(client, previsoes):
-    assert client.post("/previsoes/10/revisao", json=APROVAR).status_code == 201
-    r = client.post("/previsoes/10/revisao", json={**APROVAR, "decisao": "rejeitar"})
+def test_ja_revisada_409(api, como, previsao):
+    pid = previsao(24, "A")
+    assert revisar(api, como, pid, decisao="rejeitar").status_code == 201
+    r = revisar(api, como, pid)
     assert r.status_code == 409 and r.json()["detail"] == "Esta previsão já foi revisada"
-    assert previsoes[10].status == StatusPrevisao.aprovada
+    assert api.get(f"/previsoes/{pid}", headers=como("consulta")).json()["status"] == "rejeitada"
 
 
-def test_revisao_simultanea_409(client, db, previsoes):
-    db.falhar_commit = IntegrityError("INSERT", {}, Exception("duplicate key"))
-    assert client.post("/previsoes/10/revisao", json=APROVAR).status_code == 409
+def test_revisao_simultanea(banco, previsao):
+    """Duas pessoas abriram a mesma previsão: só a primeira decisão vale."""
+    from app.models.agente import Agente
+    from app.models.previsao import Previsao
+    from app.repositories import revisoes_repositories as repo
+    from app.schemas.revisao import RevisaoEntrada
+
+    pid = previsao(24, "B")
+    with banco() as s1, banco() as s2:
+        p1, p2 = s1.get(Previsao, pid), s2.get(Previsao, pid)
+        a1, a2 = s1.get(Agente, 2), s2.get(Agente, 3)
+        s2.rollback()  # solta a leitura, mas os objetos de s2 já foram carregados como pendentes
+        p2.status, a2.nome  # noqa: B018
+        repo.revisar(s1, p1, RevisaoEntrada(**APROVAR), a1)
+        with pytest.raises(repo.JaRevisada):
+            repo.revisar(s2, p2, RevisaoEntrada(decisao="rejeitar", justificativa="Não confere"), a2)
 
 
-def test_previsao_inexistente_404(client, previsoes):
-    assert client.post("/previsoes/999/revisao", json=APROVAR).status_code == 404
+def test_g_nao_se_revisa_nem_tem_mapa(api, como, previsao):
+    pid, h = previsao(48, "G"), como("consulta")
+    r = revisar(api, como, pid)
+    assert r.status_code == 409 and "faixa entre A e D" in r.json()["detail"]
+    j = api.get(f"/previsoes/{pid}", headers=h).json()
+    assert j["domicilios_atingidos"] is None and j["domicilios_esperado"] is None  # sem mediana nem média
+    assert j["domicilios_p05"] is not None and j["domicilios_p95"] is not None
+    assert api.get(f"/previsoes/{pid}/areas", headers=h).json()["features"] == []
 
 
-def test_cenario_enum(previsoes):
-    assert previsoes[11].cenario_dique == CenarioDique.falha
+def test_previsao_inexistente_404(api, como):
+    assert revisar(api, como, 99999).status_code == 404
 
 
 def test_cors_origem_de_producao(monkeypatch):

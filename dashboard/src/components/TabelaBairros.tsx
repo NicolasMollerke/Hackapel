@@ -2,23 +2,21 @@ import { useState } from 'react';
 
 import { useCarregar } from '../hooks/useCarregar';
 import { fmtDataHora, fmtInteiro, fmtMetros, numero } from '../lib/formato';
-import { acaoPorProfundidade, CLASSE_ACAO, NOME_ACAO, NOME_CENARIO } from '../lib/risco';
-import { getImpactosBairro, getPrevisaoAtual, type Cenario } from '../services/api';
+import { acaoPorProfundidade, CLASSE_ACAO, NOME_ACAO, NOME_CENARIO, NOME_STATUS } from '../lib/risco';
+import { getImpactosBairro, type Cenario, type HorizonteResumo } from '../services/api';
 import { Cartao } from './Cartao';
 
 const MAX_LINHAS = 10;
 
-async function carregarBairros(cenario: Cenario) {
-  const atual = await getPrevisaoAtual(cenario, 0);
-  const bairros = await getImpactosBairro(atual.previsao.id);
-  return { atual, bairros };
-}
-
-/** Bairros mais atingidos HOJE no cenário escolhido (impactos-bairro da previsão atual). */
-/** `atualizacao` muda quando alguma previsão é revisada (recarrega o status de validação). */
-export function TabelaBairros({ atualizacao }: { atualizacao: number }) {
+/** Bairros mais atingidos na leitura atual, no cenário escolhido: consulta interna, pela previsão da rodada. */
+export function TabelaBairros({ horizontes, rodadaEm }: { horizontes: HorizonteResumo[]; rodadaEm: string | null }) {
   const [cenario, setCenario] = useState<Cenario>('resiste');
-  const { dados, erro, carregando } = useCarregar(() => carregarBairros(cenario), [cenario, atualizacao]);
+  const previsao = horizontes.find((h) => h.horizonte_dias === 0)?.previsoes[cenario] ?? null;
+  const id = previsao?.id ?? null;
+  const { dados: bairros, erro, carregando } = useCarregar(
+    () => (id === null ? Promise.resolve([]) : getImpactosBairro(id)),
+    [id],
+  );
 
   const botao = (valor: Cenario) => (
     <button
@@ -36,7 +34,7 @@ export function TabelaBairros({ atualizacao }: { atualizacao: number }) {
   );
 
   return (
-    <Cartao className="col-span-6 flex flex-col gap-gutter-md">
+    <Cartao className="lg:col-span-6 flex flex-col gap-gutter-md">
       <header className="flex items-center justify-between gap-gutter-sm">
         <h2 className="font-headline text-title-lg text-light-on-surface">Bairros mais atingidos</h2>
         <span className="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-primary font-headline text-label-sm">
@@ -66,11 +64,11 @@ export function TabelaBairros({ atualizacao }: { atualizacao: number }) {
             {!carregando && erro && (
               <tr>
                 <td colSpan={4} className="py-gutter-md font-body text-body-md text-light-on-surface-variant">
-                  {erro.status === 404 ? 'Nenhuma previsão do modelo para hoje.' : `Não foi possível carregar: ${erro.message}`}
+                  Não foi possível carregar: {erro.message}
                 </td>
               </tr>
             )}
-            {!carregando && dados?.bairros.length === 0 && (
+            {!carregando && bairros?.length === 0 && (
               <tr>
                 <td colSpan={4} className="py-gutter-md font-body text-body-md text-light-on-surface-variant">
                   Nenhum bairro atingido neste cenário.
@@ -78,7 +76,7 @@ export function TabelaBairros({ atualizacao }: { atualizacao: number }) {
               </tr>
             )}
             {!carregando &&
-              dados?.bairros.slice(0, MAX_LINHAS).map((b) => {
+              bairros?.slice(0, MAX_LINHAS).map((b) => {
                 const prof = numero(b.prof_media_m);
                 const acao = prof === null ? null : acaoPorProfundidade(prof);
                 return (
@@ -104,15 +102,15 @@ export function TabelaBairros({ atualizacao }: { atualizacao: number }) {
         </table>
       </div>
 
-      {dados && (
+      {previsao && (
         <span className="font-body text-label-sm text-light-on-surface-variant">
-          Rodada de {fmtDataHora(dados.atual.execucao.iniciada_em)} ·{' '}
-          {dados.atual.validada ? 'previsão validada' : 'aguardando validação'}
-          {dados.bairros.length > MAX_LINHAS ? ` · ${dados.bairros.length - MAX_LINHAS} bairros a mais` : ''}
+          Rodada de {fmtDataHora(rodadaEm)} · previsão {NOME_STATUS[previsao.status].toLowerCase()} · contagem por bairro ainda vem do
+          MARÉ v1
+          {bairros && bairros.length > MAX_LINHAS ? ` · ${bairros.length - MAX_LINHAS} bairros a mais` : ''}
         </span>
       )}
 
-      <div className="pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between gap-gutter-md">
+      <div className="pt-gutter-sm border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
         <span className="font-headline text-label-md text-light-on-surface-variant">Cenário exibido:</span>
         <div
           role="group"

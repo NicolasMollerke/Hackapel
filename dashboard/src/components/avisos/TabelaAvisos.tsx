@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { listaDeNomes, situacaoDoAviso, type SituacaoAviso } from '../../lib/avisos';
-import { fmtDataHora, fmtHora } from '../../lib/formato';
+import { fmtDataHora } from '../../lib/formato';
 import { CLASSE_ACAO, NOME_ACAO } from '../../lib/risco';
 import type { Aviso } from '../../services/api';
 import { CLASSE_CARTAO } from '../Cartao';
@@ -13,27 +13,29 @@ const SITUACAO: Record<SituacaoAviso, { rotulo: string; classe: string }> = {
 };
 
 type Props = {
+  titulo: string;
   avisos: Aviso[];
   encerrando: number | null;
   onEncerrar: (id: number) => void;
+  podeEncerrar: boolean;
 };
 
 /** Avisos em vigor no app e os publicados hoje (GET /alertas). */
-export function TabelaAvisos({ avisos, encerrando, onEncerrar }: Props) {
+export function TabelaAvisos({ titulo, avisos, encerrando, onEncerrar, podeEncerrar }: Props) {
   const [confirmar, setConfirmar] = useState<number | null>(null);
   const emVigor = avisos.filter((a) => situacaoDoAviso(a) === 'em_vigor').length;
 
   return (
     <article className={`${CLASSE_CARTAO} flex flex-col gap-gutter-md`}>
       <header className="flex items-center justify-between gap-gutter-sm">
-        <h2 className="font-headline text-title-lg text-light-on-surface">Avisos em vigor e de hoje</h2>
+        <h2 className="font-headline text-title-lg text-light-on-surface">{titulo}</h2>
         <span className="font-mono text-label-sm text-light-on-surface-variant tabular-nums">
           {emVigor} {emVigor === 1 ? 'ativo' : 'ativos'} no aplicativo
         </span>
       </header>
 
       {avisos.length === 0 ? (
-        <p className="font-body text-body-md text-light-on-surface-variant">Nenhum aviso publicado hoje.</p>
+        <p className="font-body text-body-md text-light-on-surface-variant">Nenhum aviso nesta lista.</p>
       ) : (
         <div className="w-full overflow-x-auto">
           <table className="w-full text-left border-collapse">
@@ -54,7 +56,7 @@ export function TabelaAvisos({ avisos, encerrando, onEncerrar }: Props) {
                 return (
                   <tr key={a.id}>
                     <td className="py-gutter-md pr-gutter-md font-mono text-mono-md text-light-on-surface tabular-nums whitespace-nowrap">
-                      {fmtHora(a.publicado_em)}
+                      {fmtDataHora(a.publicado_em)}
                     </td>
                     <td className="py-gutter-md px-gutter-md">
                       {a.acao_mais_grave ? (
@@ -81,7 +83,7 @@ export function TabelaAvisos({ avisos, encerrando, onEncerrar }: Props) {
                     </td>
                     <td className={`py-gutter-md px-gutter-md font-headline text-label-md ${SITUACAO[situacao].classe}`}>{SITUACAO[situacao].rotulo}</td>
                     <td className="py-gutter-md pl-gutter-md text-right whitespace-nowrap">
-                      {situacao === 'em_vigor' &&
+                      {podeEncerrar && situacao === 'em_vigor' &&
                         (confirmar === a.id ? (
                           <span className="inline-flex gap-gutter-xs">
                             <button type="button" disabled={encerrando === a.id} onClick={() => onEncerrar(a.id)} className="min-h-10 px-gutter-md rounded bg-risk-evacuate text-on-risk-evacuate font-headline text-label-md disabled:opacity-60">
