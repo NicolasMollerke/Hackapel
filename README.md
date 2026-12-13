@@ -287,9 +287,7 @@ Dados meteorológicos: [Open-Meteo.com](https://open-meteo.com) (CC BY 4.0).
 ## Limitações conhecidas
 
 - **Sem probabilidade de falha de dique:** cada cenário é condicional, porque faltam dados de engenharia.
-- **Terreno desatualizado:** é de 2015 e não inclui as obras de 2024.
 - **Calibração com um só evento:** a curva de alagamento foi calibrada no evento de maio de 2024.
-- **Horizonte de 7 dias:** a previsão de 7 dias não é confiável durante uma cheia.
 - **Cotas de alerta:** as cotas de Atenção, Alerta e Emergência ainda precisam ser confirmadas com a Defesa Civil.
 - **App:** ainda não foi testado em aparelho com leitor de tela (TalkBack/VoiceOver), e o APK gerado pelo EAS ainda está em correção. Para a demonstração, use o Expo Go.
 
