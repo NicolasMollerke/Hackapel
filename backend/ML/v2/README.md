@@ -19,7 +19,7 @@ Réguas aceitas: `eclusa`, `porto`, `laranjal`. Cada uma tem seu zero: não troq
 
 Estado dos diques e bombas: editar `config/estado_protecao.json` com fonte e horário (com fuso). Sem isso, ou vencido, vale "desconhecido".
 
-Levar ao banco do app (não executado): `cd backend && python -m scripts.importar_motor --saida ML/v2/resultados/app` (use `--dry-run` antes).
+Levar ao banco (o backend já roda o v2 por padrão): `cd backend && python -m scripts.rodar_mare --regua 2.35 --referencia porto` (use `--dry-run` antes). Só importar uma saída já gerada: `python -m scripts.importar_motor --saida ML/v2/resultados/app`.
 
 ## Aprendizado contínuo
 
