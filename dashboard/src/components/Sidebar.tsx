@@ -1,3 +1,4 @@
+import logo from '../assets/logo.png';
 import { fmtHora } from '../lib/formato';
 import { ITENS_MENU, type Tela } from '../lib/telas';
 
@@ -11,16 +12,14 @@ export function Sidebar({ atual, pendentes, ultimoAviso }: Props) {
   return (
     <aside
       aria-label="Menu principal do Painel MARÉ"
-      className="min-h-screen w-64 shrink-0 bg-light-primary text-light-on-primary border-r border-light-outline flex flex-col justify-between p-gutter-lg"
+      className="min-h-screen w-64 shrink-0 bg-light-surface-container-lowest text-light-on-surface border-r border-light-outline-variant flex flex-col justify-between p-gutter-lg"
     >
       <div className="flex flex-col gap-gutter-xl">
-        <div className="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs border-b border-light-primary-container pb-gutter-md">
-          <span className="material-symbols-outlined text-headline-lg" aria-hidden="true">
-            shield
-          </span>
-          <div className="flex flex-col">
-            <span className="font-headline text-title-md text-light-on-primary">Painel MARÉ</span>
-            <span className="font-headline text-label-sm text-light-on-primary-container">Defesa Civil · Pelotas</span>
+        <div className="flex flex-col gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
+          <img src={logo} alt="PluVigia Pelotas" className="block w-full h-auto px-gutter-sm" />
+          <div className="flex flex-col px-gutter-sm">
+            <span className="font-headline text-title-md text-light-primary">Painel MARÉ</span>
+            <span className="font-headline text-label-sm text-light-on-surface-variant">Defesa Civil · Pelotas</span>
           </div>
         </div>
 
@@ -34,8 +33,8 @@ export function Sidebar({ atual, pendentes, ultimoAviso }: Props) {
                 aria-current={ativo ? 'page' : 'false'}
                 className={
                   ativo
-                    ? 'min-h-[44px] px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-primary flex items-center justify-between gap-gutter-sm'
-                    : 'min-h-[44px] px-gutter-md py-gutter-sm rounded text-light-on-primary hover:bg-light-primary-container flex items-center justify-between gap-gutter-sm'
+                    ? 'min-h-[44px] px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary flex items-center justify-between gap-gutter-sm'
+                    : 'min-h-[44px] px-gutter-md py-gutter-sm rounded text-light-on-surface hover:bg-light-surface-container-low flex items-center justify-between gap-gutter-sm'
                 }
               >
                 <span className="flex items-center gap-gutter-sm">
@@ -59,9 +58,9 @@ export function Sidebar({ atual, pendentes, ultimoAviso }: Props) {
       </div>
 
       {ultimoAviso && (
-        <div className="border-t border-light-primary-container pt-gutter-md flex flex-col gap-gutter-xs">
-          <span className="font-headline text-label-sm text-light-on-primary-container">Último aviso publicado às</span>
-          <span className="font-mono text-mono-md text-light-on-primary tabular-nums">{fmtHora(ultimoAviso)}</span>
+        <div className="border-t border-light-outline-variant pt-gutter-md flex flex-col gap-gutter-xs">
+          <span className="font-headline text-label-sm text-light-on-surface-variant">Último aviso publicado às</span>
+          <span className="font-mono text-mono-md text-light-on-surface tabular-nums">{fmtHora(ultimoAviso)}</span>
         </div>
       )}
     </aside>
