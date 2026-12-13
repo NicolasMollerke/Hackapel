@@ -1,3 +1,4 @@
+import logo from '../assets/logo.png';
 import { fmtHora } from '../lib/formato';
 import { ITENS_MENU, type Tela } from '../lib/telas';
 
@@ -14,11 +15,12 @@ export function Sidebar({ atual, pendentes, ultimoAviso }: Props) {
       className="min-h-screen w-64 shrink-0 bg-light-primary text-light-on-primary border-r border-light-outline flex flex-col justify-between p-gutter-lg"
     >
       <div className="flex flex-col gap-gutter-xl">
-        <div className="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs border-b border-light-primary-container pb-gutter-md">
-          <span className="material-symbols-outlined text-headline-lg" aria-hidden="true">
-            shield
-          </span>
-          <div className="flex flex-col">
+        <div className="flex flex-col gap-gutter-sm border-b border-light-primary-container pb-gutter-md">
+          {/* Fundo claro: o "Vigia" da logo é cinza-escuro e sumiria no azul do menu. */}
+          <div className="rounded-md bg-light-surface-container-lowest px-gutter-md py-gutter-sm">
+            <img src={logo} alt="PluVigia Pelotas" className="block w-full h-auto" />
+          </div>
+          <div className="flex flex-col px-gutter-sm">
             <span className="font-headline text-title-md text-light-on-primary">Painel MARÉ</span>
             <span className="font-headline text-label-sm text-light-on-primary-container">Defesa Civil · Pelotas</span>
           </div>
