@@ -143,35 +143,67 @@ def status(db):
         return dict(id=m, criado=criado, treinado_ate=ate, desde=um("SELECT desde FROM estado WHERE modelo=?", m)[0], previsoes=n, primeira_emissao=i, ultima_emissao=u, pares=len(ds[m]), desempenho=desempenho(ds[m], ref) if len(ds[m]) else {})
     nt = um("SELECT count(*), min(t), max(t) FROM observado WHERE estacao='88690050'"); px = um("SELECT min(alvo) FROM previsao WHERE alvo>?", nt[2] or "")[0]
     o = dict(gerado_em=agora_().isoformat(), ativo=a, candidato=c, previsoes_gravadas=um("SELECT count(*) FROM previsao")[0], pares=len(d), desempenho=desempenho(d, ref) if len(d) else {}, entradas_fora_da_faixa_de_treino=um("SELECT fora_treino FROM previsao ORDER BY emitida DESC LIMIT 1"), comparacao=comparar(db, a, c) if a and c else None,
-             modelos=dict(ativo=modelo(a), candidato=modelo(c)), observacoes=dict(total=nt[0], de=nt[1], ate=nt[2], proximo_alvo=px), treino=dict(dias_novos=dias_novos(db, a), minimo=MIN_NOVOS), nivel_alto_m=ALTO, regua="eclusa")
+             modelos=dict(ativo=modelo(a), candidato=modelo(c)), observacoes=dict(total=nt[0], de=nt[1], ate=nt[2], proximo_alvo=px), treino=dict(dias_novos=dias_novos(db, a), minimo=MIN_NOVOS), promocao=promocao(db), nivel_alto_m=ALTO, regua="eclusa")
     (V2 / "resultados").mkdir(exist_ok=True); (V2 / "resultados/aprendizado.json").write_text(json.dumps(o, ensure_ascii=False, indent=1)); print(json.dumps(o, ensure_ascii=False, indent=1)); return o
 
 
-def candidato(db):
-    """Atualiza os dados do ano corrente, retreina e registra como candidato em sombra. Não altera o ativo."""
-    if (n := dias_novos(db, papel(db, "ativo"))) < MIN_NOVOS: sair(RECUSADO, f"Dados insuficientes para treinar: {n} dias novos de medição; o mínimo é {MIN_NOVOS}.")
-    import baixar_ana, baixar_meteo, treinar_producao
-    baixar_ana.TELE = ["88690050", "88810100"]; baixar_ana.telemetria(agora_().year)
-    ano = agora_().year
+def etapa_(n, texto): print(f"ETAPA {n}/5 {texto}", flush=True)  # a central lê esta linha para mostrar o andamento
+
+
+def atualizar_dados():
+    """Baixa o ano corrente. Sem internet, treina com o que já está neste computador e avisa."""
+    import baixar_ana, baixar_meteo
+    ano = agora_().year; marca = V2 / "dados_processados/retroativa/baixado_em.txt"
+    if marca.exists() and agora_() - datetime.fromisoformat(marca.read_text()) < timedelta(days=1): return print("dados de hoje já baixados", flush=True)
+    baixar_ana.TELE = ["88690050", "88810100"]; baixar_ana.telemetria(ano)
     for pasta, pre, fn in ((baixar_meteo.M, "era5", lambda: baixar_meteo.era5(ano)), (baixar_meteo.G, "prev", baixar_meteo.previstas)):
         velhos = list(pasta.glob(f"{pre}_*_{ano}.csv.gz")); guard = [v.rename(v.with_name("antigo_" + v.name)) for v in velhos]
         try: fn()
-        except Exception:
-            for g in guard: g.replace(g.with_name(g.name[7:]))
-            raise
-        for g in guard: g.unlink() if g.with_name(g.name[7:]).exists() else g.rename(g.with_name(g.name[7:]))
-    (V2 / "dados_processados/era5.parquet").unlink(missing_ok=True); arq = V2 / "dados_processados/candidato.joblib"; treinar_producao.treinar(arq)
-    with db: m = registrar_modelo(db, arq, "candidato"); definir(db, "candidato", m); db.execute("INSERT INTO decisao VALUES(?,?,?,?,?,?,?)", (agora_().isoformat(), "novo candidato", papel(db, "ativo"), m, "sistema", "treino com dados novos", "{}"))
+        finally:  # o que não baixou volta a ser o arquivo de antes
+            for g in guard: g.unlink() if g.with_name(g.name[7:]).exists() else g.rename(g.with_name(g.name[7:]))
+    (V2 / "dados_processados/era5.parquet").unlink(missing_ok=True); marca.parent.mkdir(parents=True, exist_ok=True); marca.write_text(agora_().isoformat())
+
+
+def candidato(db, por=None):
+    """Aprende com 2024 a 2026 (retroativa.py), compara nas duas cheias e registra um candidato em sombra. Nunca altera o ativo."""
+    import retroativa as R
+    if falta := R.falta_de_dados(): sair(RECUSADO, f"Dados insuficientes para treinar. {falta}")
+    etapa_(1, "Buscando medições e previsões do tempo novas")
+    try: atualizar_dados()
+    except Exception as e: print(f"dados novos indisponíveis, sigo com os que já existem: {type(e).__name__}", flush=True)
+    etapa_(2, "Refazendo as previsões de 2024 a 2026 com o que se sabia em cada dia"); R.emissoes()
+    etapa_(3, "Treinando em cortes do passado e prevendo o que veio depois"); [R.base(j, v) for j in R.JANELAS for v in ("eclusa", "porto")]
+    etapa_(4, "Comparando com o modelo ativo e com repetir a leitura, nas cheias de 2024 e 2026"); r = R.validar()
+    etapa_(5, "Treinando o candidato com todos os dados"); arq = V2 / "dados_processados/candidato.joblib"; R.treinar_candidato(arq)
+    rec = r["recomendacao"]; texto = ("Pode promover: " if rec["pode_promover"] else "Não promova: ") + "; ".join(rec["motivos"]) + "."
+    with db:
+        m = registrar_modelo(db, arq, "candidato, receita v2.1"); definir(db, "candidato", m)
+        db.execute("INSERT INTO decisao VALUES(?,?,?,?,?,?,?)", (agora_().isoformat(), "novo candidato", papel(db, "ativo"), m, por or "sistema", texto, json.dumps(dict(retroativa=rec, lote=r["lote"]), ensure_ascii=False)))
+    return texto
+
+
+def validacao_retroativa(db, m):
+    """A recomendação gravada quando o candidato foi treinado. Nenhuma, para candidato de antes da validação retroativa."""
+    r = db.execute("SELECT metricas FROM decisao WHERE acao='novo candidato' AND para=? ORDER BY instante DESC LIMIT 1", (m,)).fetchone()
+    return json.loads(r[0] or "{}").get("retroativa") if r else None
+
+
+def promocao(db):
+    """Se o candidato PODE ser promovido por uma pessoa, e por quê. A operação, quando já tem dias bastantes, vale mais que a validação retroativa."""
+    a, c = papel(db, "ativo"), papel(db, "candidato")
+    if not c: return dict(pode=False, base=None, motivos=["Não há candidato para promover"], operacao=None)
+    op = comparar(db, a, c); rt = validacao_retroativa(db, c)
+    if op["situacao"] != "coletando": return dict(pode=op["situacao"].startswith("recomendar"), base="operacao", motivos=op["contra"], operacao=op)
+    if rt: return dict(pode=rt["pode_promover"], base="retroativa", motivos=rt["motivos"], operacao=op)
+    return dict(pode=False, base="operacao", motivos=[f"{op['dias']} de {MIN_PARES} dias de comparação"], operacao=op)
 
 
 def trocar(db, por, motivo, acao):
     if not (por or "").strip() or not (motivo or "").strip(): sair(RECUSADO, "Informe --por e --motivo: a troca é uma decisão humana registrada.")
     a = papel(db, "ativo"); met = {}
     if acao == "promover":
-        n = papel(db, "candidato")
-        if not n: sair(RECUSADO, "Não há candidato para promover.")
-        met = comparar(db, a, n)
-        if not met["situacao"].startswith("recomendar"): sair(RECUSADO, f"Promoção recusada: {met['dias']} de {MIN_PARES} dias de comparação." if met["situacao"] == "coletando" else "Promoção recusada: " + "; ".join(met["contra"]) + ".")
+        n = papel(db, "candidato"); met = promocao(db)
+        if not met["pode"]: sair(RECUSADO, "Promoção recusada: " + "; ".join(met["motivos"]) + ".")
     else:
         r = db.execute("SELECT de FROM decisao WHERE acao='promover' AND para=? ORDER BY instante DESC LIMIT 1", (a,)).fetchone()
         if not r: sair(RECUSADO, "Não há versão anterior para voltar.")
@@ -187,17 +219,20 @@ def main():
     with trava():
         db = abrir()
         with db: iniciar(db)
-        mudar(db, a); status(db)
+        mensagem = mudar(db, a); status(db)
+    if mensagem: print("RESULTADO " + mensagem)  # última linha: a central mostra no fim da tarefa
     return 0
 
 
 def mudar(db, a):
-    if a.acao == "candidato": candidato(db)
+    mensagem = None
+    if a.acao == "candidato": mensagem = candidato(db, a.por)
     elif a.acao == "avaliacao":
         if not a.fonte or not a.arquivo: raise SystemExit("Informe --fonte e --arquivo.")
         b = Path(a.arquivo).read_bytes(); h = hashlib.sha256(b).hexdigest(); d = V2 / "dados_brutos/avaliacoes"; d.mkdir(parents=True, exist_ok=True); (d / f"{h[:12]}_{Path(a.arquivo).name}").write_bytes(b)
         with db: db.execute("INSERT INTO avaliacao VALUES(?,?,?,?,?)", (agora_().isoformat(), a.fonte, f"{h[:12]}_{Path(a.arquivo).name}", h, a.nota))
     else: trocar(db, a.por, a.motivo, a.acao)
+    return mensagem
 
 
 if __name__ == "__main__": sys.exit(main())

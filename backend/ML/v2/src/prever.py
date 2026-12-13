@@ -55,8 +55,8 @@ def prever_nivel(s, met, M):
     s = s[:s.last_valid_index()]; t = s.index[-1]; X = tabela(s, met.loc[:t]).iloc[[-1]]; F = met[FUT].reindex(pd.date_range(t + pd.Timedelta(hours=1), periods=168, freq="h")).values.astype("float32")[None]; o = {}
     P_, F_ = sequencias(dict(s=s, t=X.index, X=X, F=F), met); rd = dict(zip(HN, prever_redes(M, P_, F_, X[M["colunas_rede"]].values.astype("float32"))[0]))
     for h in M["horizontes"]:
-        m, e = M["modelos"][h], M["escolhas"][h]; Z = xh(dict(X=X, F=F), h)[m["c"]]; v = dict(ridge=m["r"].predict(Z)[0], hgb=np.mean([k.predict(Z)[0] for k in m["m"]]), rede=rd.get(h)); c = np.mean([v[k] for k in e["mistura"]])
-        lo, hi = min(m["q"][.05].predict(Z)[0], c) - e["cqr"], max(m["q"][.95].predict(Z)[0], c) + e["cqr"]; o[h] = dict(centro=float(c), lo=float(lo), hi=float(hi), resid=escala(np.asarray(e["resid"]), lo - c, hi - c))
+        m, e = M["modelos"][h], M["escolhas"][h]; Z = xh(dict(X=X, F=F), h)[m["c"]]; v = dict(ridge=m["r"].predict(Z)[0], hgb=np.mean([k.predict(Z)[0] for k in m["m"]]), rede=rd.get(h)); b = e.get("vies", 0.); c = e.get("encolhe", 1.) * np.mean([v[k] for k in e["mistura"]]) + b  # receita v2: sem encolher nem corrigir viés
+        lo, hi = min(m["q"][.05].predict(Z)[0] + b, c) - e["cqr"], max(m["q"][.95].predict(Z)[0] + b, c) + e["cqr"]; o[h] = dict(centro=float(c), lo=float(lo), hi=float(hi), resid=escala(np.asarray(e["resid"]), lo - c, hi - c))
     return t, float(s.iloc[-1]), o, F
 
 

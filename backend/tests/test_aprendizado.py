@@ -155,6 +155,15 @@ def test_painel_separa_historico_de_operacao(api, como):
     assert d["operacao"]["regua"] == "eclusa" and d["operacao"]["ativo"]
 
 
+def test_retroativa_sai_separada_da_operacao(api, como, monkeypatch):
+    """Vale também no servidor publicado, que não roda o modelo: o resultado já vem gravado."""
+    monkeypatch.delenv("MODO_DEMO")
+    monkeypatch.setattr(tarefas, "ligado", lambda: False)
+    d = aprendizado.painel()
+    assert d["retroativa"]["origem"] == "retroativa" and {p["id"] for p in d["retroativa"]["periodos"]} == {"tudo", "2024", "2026"}
+    assert "retroativa" not in d["operacao"] and all(p["ativo"]["erro_cm"] for p in d["retroativa"]["periodos"][0]["prazos"])
+
+
 @pytest.fixture
 def falso_v2(tmp_path, monkeypatch):
     """Um aprender.py de mentira: a troca de verdade é testada em ML/v2/testes."""

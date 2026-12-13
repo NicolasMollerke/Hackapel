@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import { CLASSE_CARTAO } from '../components/Cartao';
 import { Cabecalho, Campo, Carga, Recado, Selo } from '../components/ui';
+import { ValidacaoRetroativa } from '../components/ValidacaoRetroativa';
 import { useAcao } from '../hooks/useAcao';
 import { useCarregar } from '../hooks/useCarregar';
 import { useAtualizar, type EstadoNovidades } from '../hooks/useNovidades';
@@ -9,7 +10,9 @@ import { rotuloHoras } from '../lib/cenarios';
 import { baixarCsv } from '../lib/csv';
 import { BOTAO, CAMPO, NUM, TD, TH } from '../lib/estilos';
 import { fmtDataHora, fmtInteiro, fmtMetros } from '../lib/formato';
+import { cobertura } from '../lib/retroativa';
 import { pode, useAgente } from '../lib/sessao';
+import { semJargao } from '../lib/situacao';
 import { getAprendizado, getTarefa, pedirTarefa, trocarModelo, type BlocoHistorico, type Comparacao, type Modelo, type Operacao, type TipoTarefa } from '../services/aprendizado';
 
 const PRAZOS = [1, 3, 6, 12, 24, 48, 72, 168];
@@ -18,6 +21,7 @@ const cm = (v: number | null | undefined) => (v === null || v === undefined ? '�
 const comSinal = (v: number) => `${v > 0 ? '+' : ''}${cm(v)}`;
 const pct = (v: number | null | undefined) => (v === null || v === undefined ? '—' : `${fmtInteiro(v * 100)}%`);
 const AGUARDANDO = 'aguardando observações';
+const AMOSTRA_MINIMA = 30;
 
 export function Aprendizado({ novidades }: { novidades: EstadoNovidades }) {
   const carga = useCarregar(() => Promise.all([getAprendizado(), getTarefa()]), []);
@@ -32,9 +36,10 @@ export function Aprendizado({ novidades }: { novidades: EstadoNovidades }) {
           <>
             <Executar ligado={!!estado?.ligado} op={op} novidades={novidades} />
             <section aria-labelledby="t-operacao" className="flex flex-col gap-gutter-md">
-              <h2 id="t-operacao" className="font-headline text-title-lg">Em operação: previsões gravadas antes, medidas depois</h2>
+              <h2 id="t-operacao" className="font-headline text-title-lg">Em operação (previsões gravadas antes do fato)</h2>
               {op ? <EmOperacao op={op} /> : <Recado tom="atencao">Este servidor não tem os arquivos do aprendizado do MARÉ v2.</Recado>}
             </section>
+            {d.retroativa && <ValidacaoRetroativa r={d.retroativa} />}
             {op && <Versoes op={op} ligado={!!estado?.ligado} decisoes={d.decisoes} onMudou={carga.recarregar} />}
             <Historico blocos={d.historico} confianca={d.confianca} />
             {d.execucoes.length > 0 && (
@@ -111,11 +116,11 @@ function TabelaOperacao({ m, nivelAlto }: { m: Modelo; nivelAlto: number }) {
     <div className={`${CLASSE_CARTAO} overflow-x-auto`} tabIndex={0} role="region" aria-label="Desempenho em operação por prazo">
       <table className="w-full border-collapse min-w-[860px]">
         <caption className="text-left font-body text-label-md text-light-on-surface-variant pb-gutter-sm">
-          Modelo {m.id}. Persistência é repetir o nível atual. Nível alto: {fmtMetros(nivelAlto)} ou mais na régua da Eclusa; “não previstos” são as vezes em que o nível ficou alto e a previsão central não.
+          Modelo {m.id}. Nível alto: {fmtMetros(nivelAlto)} ou mais na régua da Eclusa; “não previstos” são as vezes em que o nível ficou alto e a previsão central não.
         </caption>
         <thead>
           <tr className="border-b border-light-outline-variant">
-            {['Prazo', 'Comparadas', 'Erro médio', 'Persistência', 'Viés', 'Dentro da faixa', 'Erro com nível alto', 'Não previstos'].map((c) => <th key={c} className={TH}>{c}</th>)}
+            {['Prazo', 'Comparadas', 'Erro médio', 'Repetir a leitura atual', 'Viés', 'Dentro da faixa', 'Erro com nível alto', 'Não previstos'].map((c) => <th key={c} className={TH}>{c}</th>)}
           </tr>
         </thead>
         <tbody className="divide-y divide-light-surface-variant">
@@ -130,7 +135,7 @@ function TabelaOperacao({ m, nivelAlto }: { m: Modelo; nivelAlto: number }) {
                     <td className={`${TD} ${NUM}`}>{cm(p.MAE_cm)}</td>
                     <td className={`${TD} ${NUM}`}>{cm(p.persistencia_cm)}</td>
                     <td className={`${TD} ${NUM}`}>{comSinal(p.vies_cm)}</td>
-                    <td className={`${TD} ${NUM}`}>{pct(p.cobertura90)}</td>
+                    <td className={`${TD} ${NUM}`}>{cobertura(p.cobertura90, p.pares, AMOSTRA_MINIMA)}</td>
                     <td className={`${TD} ${NUM}`}>{p.nivel_alto.pares ? cm(p.nivel_alto.MAE_cm) : 'sem cheia'}</td>
                     <td className={`${TD} ${NUM}`}>{p.nivel_alto.pares ? `${p.nivel_alto.nao_previstos} de ${p.nivel_alto.pares}` : '—'}</td>
                   </>
@@ -240,10 +245,12 @@ function Historico({ blocos, confianca }: { blocos: BlocoHistorico[]; confianca:
   if (!b) return null;
   const max = Math.max(...b.prazos.flatMap((p) => [p.erro_cm, p.persistencia_cm]));
   return (
-    <section aria-labelledby="t-historico" className={`${CLASSE_CARTAO} flex flex-col gap-gutter-md`}>
+    <details className={CLASSE_CARTAO}>
+      <summary className="font-headline text-title-md py-gutter-sm cursor-pointer">Testes feitos no desenvolvimento do modelo</summary>
+    <section aria-labelledby="t-historico" className="flex flex-col gap-gutter-md">
       <div className="flex flex-wrap items-end justify-between gap-gutter-md">
         <div className="max-w-2xl">
-          <h2 id="t-historico" className="font-headline text-title-lg">Validação histórica: cheias que o modelo não viu no treino</h2>
+          <h2 id="t-historico" className="font-headline text-title-lg">Cheias que o modelo não viu no treino</h2>
           <p className="font-body text-body-md text-light-on-surface-variant">Teste feito antes da operação, com a previsão do tempo arquivada da época. Não são previsões emitidas pela central.</p>
         </div>
         <div className="flex flex-wrap items-end gap-gutter-sm">
@@ -257,7 +264,7 @@ function Historico({ blocos, confianca }: { blocos: BlocoHistorico[]; confianca:
         </div>
       </div>
       <div className="flex flex-wrap gap-gutter-md font-headline text-label-sm">
-        {([['Modelo', COR.modelo], ['Persistência (repetir o nível atual)', COR.persistencia]] as const).map(([r, c]) => (
+        {([['Modelo', COR.modelo], ['Repetir a leitura atual', COR.persistencia]] as const).map(([r, c]) => (
           <span key={r} className="inline-flex items-center gap-gutter-xs"><span className="w-4 h-2.5 rounded-r" style={{ background: c }} aria-hidden="true" />{r}</span>
         ))}
       </div>
@@ -270,17 +277,18 @@ function Historico({ blocos, confianca }: { blocos: BlocoHistorico[]; confianca:
                 <td className={`${TD} whitespace-nowrap`}>{rotuloHoras(p.horas)}<span className="block text-label-sm text-light-on-surface-variant">{fmtInteiro(p.n)} casos</span></td>
                 <td className={TD}>
                   <span className="sr-only">Modelo: </span><Barra valor={p.erro_cm} max={max} cor={COR.modelo} />
-                  <span className="sr-only">Persistência: </span><Barra valor={p.persistencia_cm} max={max} cor={COR.persistencia} />
+                  <span className="sr-only">Repetir a leitura atual: </span><Barra valor={p.persistencia_cm} max={max} cor={COR.persistencia} />
                 </td>
                 <td className={`${TD} ${NUM} whitespace-nowrap`}>{comSinal(p.vies_cm)}</td>
                 <td className={`${TD} ${NUM} whitespace-nowrap`}>{p.erro_pico_cm === null ? '—' : comSinal(p.erro_pico_cm)}</td>
                 <td className={`${TD} ${NUM}`}>{pct(p.cobertura)}</td>
-                <td className={TD}>{confianca[p.horas] ?? '—'}</td>
+                <td className={TD}>{semJargao(confianca[p.horas] ?? '—')}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
     </section>
+    </details>
   );
 }
