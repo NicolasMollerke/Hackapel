@@ -203,9 +203,18 @@ def encerrar(db: Session, alerta: Alerta, agente: Agente) -> None:
     """Tira o alerta do app. Erro: JaEncerrado."""
     if alerta.encerrado:
         raise JaEncerrado
-    alerta.encerrado, alerta.encerrado_em, alerta.encerrado_por = True, datetime.now(timezone.utc), agente.nome
+    # Condicional: dois cliques (ou duas pessoas) ao mesmo tempo, só um encerra.
+    mudou = db.execute(
+        update(Alerta).where(Alerta.id == alerta.id, Alerta.encerrado.is_(False))
+        .values(encerrado=True, encerrado_em=datetime.now(timezone.utc), encerrado_por=agente.nome)
+        .execution_options(synchronize_session=False)
+    ).rowcount
+    if mudou != 1:
+        db.rollback()
+        raise JaEncerrado
     auditar(db, agente, "aviso_encerrado", "alerta", alerta.id, titulo=alerta.titulo)
     db.commit()
+    db.refresh(alerta)
 
 
 # Manchas do MARÉ (previsoes_manchas) ou áreas das demais previsões (previsoes_areas).

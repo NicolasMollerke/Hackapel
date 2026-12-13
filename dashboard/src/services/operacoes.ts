@@ -93,7 +93,9 @@ export type Abrigo = AbrigoEntrada & {
   exposicao: { cenario: CodigoCenario; horizonte_horas: number; acao: Acao }[] | null;
 };
 export const getAbrigos = () => pedir<Abrigo[]>('/abrigos');
-export const salvarAbrigo = (e: AbrigoEntrada, id?: number) => (id ? put<Abrigo>(`/abrigos/${id}`, e) : post<Abrigo>('/abrigos', e));
+/** `versao`: o atualizado_em que a tela mostrava. Se outra pessoa mudou o abrigo depois, a API recusa (412). */
+export const salvarAbrigo = (e: AbrigoEntrada, id?: number, versao?: string) =>
+  id ? pedir<Abrigo>(`/abrigos/${id}`, { method: 'PUT', body: JSON.stringify(e), headers: versao ? { 'If-Match': versao } : {} }) : post<Abrigo>('/abrigos', e);
 export const registrarOcupacao = (id: number, variacao: number, motivo: string) => post<Abrigo>(`/abrigos/${id}/ocupacao`, { variacao, motivo });
 
 export type ItemEstoque = { id: number; abrigo_id: number; nome: string; unidade: string; quantidade: number; minimo: number };

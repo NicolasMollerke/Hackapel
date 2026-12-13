@@ -1,5 +1,6 @@
 import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 
+import { criarControle } from '../lib/idempotencia';
 import { cabecalhoDaSessao } from '../lib/sessao';
 
 /*
@@ -254,7 +255,17 @@ function mensagemDoErro(corpo: unknown, status: number): string {
 /** Disparado quando a API recusa a sessão: o App volta para a tela de entrada. */
 export const EVENTO_SESSAO = 'pluvigia:sessao-encerrada';
 
-export async function pedir<T>(caminho: string, init?: RequestInit): Promise<T> {
+const controlar = criarControle();
+
+/** Pedido igual a outro em curso reaproveita a resposta; gravação leva Idempotency-Key (lib/idempotencia.ts). */
+export function pedir<T>(caminho: string, init?: RequestInit): Promise<T> {
+  const metodo = (init?.method ?? 'GET').toUpperCase();
+  const corpo = typeof init?.body === 'string' ? init.body : '';
+  return controlar(metodo, caminho, corpo, (chave) =>
+    enviar<T>(caminho, chave ? { ...init, headers: { ...init?.headers, 'Idempotency-Key': chave } } : init));
+}
+
+async function enviar<T>(caminho: string, init?: RequestInit): Promise<T> {
   let resposta: Response;
   try {
     resposta = await fetch(`${API_URL}${caminho}`, {

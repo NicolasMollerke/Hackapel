@@ -1,7 +1,7 @@
 from datetime import datetime
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
 
 Tipo = Literal["socorro", "ilhadas", "alagamento", "bloqueio", "abrigo", "ajuda", "doacao", "relato"]
 Prioridade = Literal["critica", "alta", "media", "baixa"]
@@ -116,6 +116,9 @@ class OcorrenciaMudanca(_Entrada):
 # ---- Abrigos
 
 
+Item = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+
+
 class AbrigoEntrada(_Posicao):
     nome: str = Field(min_length=3, max_length=160)
     endereco: str = Field(min_length=3, max_length=300)
@@ -123,8 +126,8 @@ class AbrigoEntrada(_Posicao):
     capacidade: int = Field(ge=1, le=20000)
     acessivel: bool = False
     aceita_animais: bool = False
-    recursos: list[str] = Field(default=[], max_length=20)
-    necessidades: list[str] = Field(default=[], max_length=20)
+    recursos: list[Item] = Field(default=[], max_length=20)
+    necessidades: list[Item] = Field(default=[], max_length=20)
     contato: str | None = Field(None, max_length=120)
     observacoes: str | None = Field(None, max_length=2000)
 
@@ -203,7 +206,7 @@ class MovimentoSaida(_Saida):
 class VoluntarioEntrada(_Entrada):
     nome: str = Field(min_length=2, max_length=120)
     contato: str | None = Field(None, max_length=120)
-    habilidades: list[str] = Field(default=[], max_length=20)
+    habilidades: list[Item] = Field(default=[], max_length=20)
     dirige: bool = False
     disponivel: bool = True
     abrigo_id: int | None = None

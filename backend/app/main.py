@@ -22,6 +22,7 @@ from app.routes.sessao import router as sessao_router
 from app.routes.sistema import router as sistema_router
 from app.routes.situacao import router as situacao_router
 from app.services import motor
+from app.services.idempotencia import Idempotencia
 
 app = FastAPI()
 
@@ -72,14 +73,16 @@ MAX_CORPO = 256 * 1024  # o maior pedido legítimo (aviso com 200 microrregiões
 ORIGENS_LOCAIS = ["http://localhost:5173", "http://localhost:8081"]
 ORIGENS_PRODUCAO = [o.strip().rstrip("/") for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]
 
+# O último a entrar fica por fora: CORS envolve tudo, até o 413 e a resposta repetida.
+app.add_middleware(Idempotencia)
+app.add_middleware(LimiteDoCorpo, maximo=MAX_CORPO)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ORIGENS_LOCAIS + [o for o in ORIGENS_PRODUCAO if o not in ORIGENS_LOCAIS],
     allow_methods=["*"],
     allow_headers=["*"],
-    expose_headers=["Retry-After"],
+    expose_headers=["Retry-After", "Idempotent-Replayed"],
 )
-app.add_middleware(LimiteDoCorpo, maximo=MAX_CORPO)
 
 @app.get("/health")
 def health():

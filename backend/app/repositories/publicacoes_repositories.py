@@ -72,7 +72,15 @@ def retirar(db: Session, publicacao: Publicacao, agente: Agente, motivo: str, en
     """Tira o mapa do app. Devolve quantos avisos ligados à previsão foram encerrados junto."""
     if publicacao.estado != "publicada":
         raise NaoPublicavel("Esta publicação já não está no ar")
-    _encerrar(publicacao, "retirada", agente.nome, motivo)
+    # Condicional: duas pessoas retirando ao mesmo tempo, só uma grava (e só um evento no histórico).
+    mudou = db.execute(
+        update(Publicacao).where(Publicacao.id == publicacao.id, Publicacao.estado == "publicada")
+        .values(estado="retirada", encerrada_em=datetime.now(timezone.utc), encerrada_por=agente.nome,
+                motivo_encerramento=motivo).execution_options(synchronize_session=False)
+    ).rowcount
+    if mudou != 1:
+        db.rollback()
+        raise NaoPublicavel("Esta publicação já não está no ar")
     avisos = 0
     if encerrar_avisos:
         avisos = db.execute(
@@ -82,4 +90,5 @@ def retirar(db: Session, publicacao: Publicacao, agente: Agente, motivo: str, en
         ).rowcount
     auditar(db, agente, "mapa_retirado", "publicacao", publicacao.id, motivo=motivo, avisos_encerrados=avisos)
     db.commit()
+    db.refresh(publicacao)
     return avisos

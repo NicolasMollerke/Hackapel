@@ -158,7 +158,7 @@ function FormAbrigo({ abrigo: a, onPronto }: { abrigo?: Abrigo; onPronto: () => 
       acessivel: 'acessivel' in d, aceita_animais: 'aceita_animais' in d, recursos: separar(d.recursos), necessidades: separar(d.necessidades),
       contato: d.contato || null, observacoes: d.observacoes || null,
     };
-    void executar(() => salvarAbrigo(entrada, a?.id), 'Abrigo salvo.').then((ok) => ok && !a && form.reset());
+    void executar(() => salvarAbrigo(entrada, a?.id, a?.atualizado_em), 'Abrigo salvo.').then((ok) => ok && !a && form.reset());
   };
   const caixa = (nome: string, rotulo: string, marcado?: boolean) => (
     <label className="inline-flex items-center gap-gutter-sm min-h-11 font-body text-body-md"><input type="checkbox" name={nome} defaultChecked={marcado} className="w-4 h-4" />{rotulo}</label>

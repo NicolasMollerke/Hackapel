@@ -61,6 +61,10 @@ class ForaDaRegiao(Recusado):
     pass
 
 
+class VersaoAntiga(Recusado):
+    """O registro mudou depois que a pessoa abriu (vira 412)."""
+
+
 def _marcar(o: Ocorrencia, *marcas: str) -> None:
     novas = [m for m in marcas if m and m not in (o.marcas or [])]
     if novas:
@@ -264,8 +268,22 @@ def exposicoes(db: Session, abrigos: list[Abrigo]) -> dict[int, list[dict]]:
 
 
 def salvar_abrigo(db: Session, abrigo: Abrigo | None, e: s.AbrigoEntrada, agente: Agente | None,
-                  ficticio: bool = False) -> Abrigo:
+                  ficticio: bool = False, versao: datetime | None = None) -> Abrigo:
+    """`versao`: o `atualizado_em` que a pessoa estava vendo. Se o abrigo mudou depois disso, recusa (VersaoAntiga)."""
     novo = abrigo is None
+    if not na_regiao(e.lat, e.lon):
+        raise ForaDaRegiao("A posição do abrigo está fora da região atendida")
+    if versao is not None and not novo:
+        # Marca a edição na mesma condição: duas pessoas com a mesma versão, só a primeira passa.
+        mudou = db.execute(
+            update(Abrigo).where(Abrigo.id == abrigo.id, Abrigo.atualizado_em == versao)
+            .values(atualizado_em=_agora()).execution_options(synchronize_session=False)
+        ).rowcount
+        if mudou != 1:
+            db.rollback()
+            raise VersaoAntiga("Outra pessoa mudou este abrigo (cadastro ou ocupação) depois que você abriu. "
+                               "Confira como está agora e grave de novo")
+        db.refresh(abrigo)
     if novo:
         abrigo = Abrigo(ficticio=ficticio, ocupacao=0)
         db.add(abrigo)

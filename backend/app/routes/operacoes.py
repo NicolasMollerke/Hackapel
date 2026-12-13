@@ -8,7 +8,7 @@ import os
 import uuid
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Response
+from fastapi import APIRouter, Depends, Header, HTTPException, Path, Query, Request, Response
 from pydantic import AwareDatetime, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -42,8 +42,22 @@ def _buscar(modelo, nome: str, feminino: bool = False):
 def _regra(funcao, *args, **kwargs):
     try:
         return funcao(*args, **kwargs)
+    except repo.VersaoAntiga as erro:
+        raise HTTPException(status_code=412, detail=str(erro)) from erro
+    except repo.ForaDaRegiao as erro:
+        raise HTTPException(status_code=422, detail=str(erro)) from erro
     except repo.Recusado as erro:
         raise HTTPException(status_code=409, detail=str(erro)) from erro
+
+
+def _versao(if_match: str | None) -> datetime | None:
+    """If-Match com o `atualizado_em` que a tela mostrava (ISO). Sem ele, grava como antes."""
+    if not if_match:
+        return None
+    try:
+        return datetime.fromisoformat(if_match.strip().strip('"').replace("Z", "+00:00"))
+    except ValueError as erro:
+        raise HTTPException(status_code=422, detail="If-Match deve ser o atualizado_em do abrigo") from erro
 
 
 def _sem_contato(agente: Agente, saida):
@@ -179,9 +193,10 @@ def criar_abrigo(entrada: s.AbrigoEntrada, db: Session = Depends(get_db), agente
 @router.put("/abrigos/{item_id}", response_model=s.AbrigoSaida)
 def editar_abrigo(
     entrada: s.AbrigoEntrada, abrigo: Abrigo = Depends(_buscar(Abrigo, "Abrigo")), db: Session = Depends(get_db),
-    agente: Agente = Depends(acesso.revisao),
+    agente: Agente = Depends(acesso.revisao), if_match: str | None = Header(None),
 ):
-    return _saida_abrigos(db, [_regra(repo.salvar_abrigo, db, abrigo, entrada, agente)], agente)[0]
+    """Com If-Match (o `atualizado_em` que a tela mostrava), recusa com 412 se outra pessoa mudou o abrigo."""
+    return _saida_abrigos(db, [_regra(repo.salvar_abrigo, db, abrigo, entrada, agente, versao=_versao(if_match))], agente)[0]
 
 
 @router.post("/abrigos/{item_id}/ocupacao", response_model=s.AbrigoSaida)
