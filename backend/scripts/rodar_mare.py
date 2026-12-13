@@ -7,6 +7,7 @@ Uso (na pasta backend, com o .venv ativo):
     python -m scripts.rodar_mare --regua 2.20 --referencia eclusa   # v2, régua da Eclusa
     python -m scripts.rodar_mare --regua 2.35 --dry-run             # roda, mas não grava
     python -m scripts.rodar_mare                                    # usa a leitura mais recente do banco
+    python -m scripts.rodar_mare --telemetria                       # v2, nível da telemetria da ANA (Eclusa)
     python -m scripts.rodar_mare --modelo v1 --regua 2.35 --sem-download
 
 Nos dois modelos:
@@ -15,6 +16,11 @@ Nos dois modelos:
 - Se a previsão ou a importação falharem: grava a execução com status erro e a mensagem
   (fora do --dry-run) e sai com código 1.
 - --dry-run: roda o modelo e mostra o resumo da importação, sem gravar nada.
+
+--telemetria (só v2, usado pelo workflow diário):
+- O v2 busca sozinho o nível na telemetria da ANA (Eclusa, estação 88690050), na régua da Eclusa.
+- Se a telemetria falhar, cai na leitura mais recente do banco (régua de --referencia); sem
+  nenhuma leitura, para com erro.
 - Cria antes as pastas de cache do v1 que ficam fora do git (ML/dados/real e
   ML/ml_chuva/cache_chuva): o v1 precisa delas, e o v2 usa o v1 para tempo severo e bairros.
 
@@ -114,15 +120,18 @@ def python_v2() -> str:
     return sys.executable
 
 
-def comandos_v2(regua: float, referencia: str, fonte: str, python: str) -> list[list[str]]:
-    """Os dois passos do v2, na ordem: prever e exportar no formato do importar_motor."""
-    return [
-        [python, "src/prever.py", "--nivel", f"{regua:.3f}", "--regua", referencia, "--fonte", fonte],
-        [python, "src/exportar_app.py"],
-    ]
+def comandos_v2(regua: float | None, referencia: str, fonte: str | None, python: str) -> list[list[str]]:
+    """Os dois passos do v2, na ordem: prever e exportar no formato do importar_motor.
+
+    Sem régua (None), o prever.py usa a telemetria da ANA na régua da Eclusa.
+    """
+    prever = [python, "src/prever.py"]
+    if regua is not None:
+        prever += ["--nivel", f"{regua:.3f}", "--regua", referencia, "--fonte", fonte]
+    return [prever, [python, "src/exportar_app.py"]]
 
 
-def rodar_modelo_v2(regua: float, referencia: str, fonte: str) -> None:
+def rodar_modelo_v2(regua: float | None, referencia: str, fonte: str | None) -> None:
     for pasta in PASTAS_CACHE:  # o exportar_app usa o v1 para tempo severo e bairros
         pasta.mkdir(parents=True, exist_ok=True)
     python = python_v2()
@@ -139,6 +148,8 @@ def parse_args(argv=None):
     ap.add_argument("--referencia", choices=REFERENCIAS_V2, default="porto",
                     help="v2: em qual régua está o nível (padrão: porto).")
     ap.add_argument("--fonte", help=f"Quem informou a régua (padrão: '{FONTE_PADRAO}').")
+    ap.add_argument("--telemetria", action="store_true",
+                    help="Só v2: nível da telemetria da ANA (Eclusa); se falhar, a leitura mais recente do banco.")
     ap.add_argument("--sem-download", action="store_true",
                     help="Só v1: não baixa a previsão do tempo; usa a última salva em ML/dados/real.")
     ap.add_argument("--dry-run", action="store_true", help="Roda o modelo, mas não grava nada no banco.")
@@ -152,6 +163,21 @@ def main(argv=None) -> int:
         print("ERRO: --sem-download só vale para o v1 (o v2 sempre baixa a previsão do tempo). "
               "Use --modelo v1 ou tire --sem-download.", file=sys.stderr)
         return 1
+
+    if args.telemetria and (args.modelo != "v2" or args.regua is not None):
+        print("ERRO: --telemetria só vale para o v2 e sem --regua.", file=sys.stderr)
+        return 1
+    if args.telemetria:
+        print("Rodando o MARÉ v2 com o nível da telemetria da ANA (Eclusa)...", flush=True)
+        t0 = time.time()
+        try:
+            rodar_modelo_v2(None, "eclusa", None)
+        except Exception as erro:
+            print(f"Telemetria/modelo falhou ({type(erro).__name__}: {erro}). "
+                  "Tentando com a leitura mais recente do banco.", file=sys.stderr, flush=True)
+        else:
+            print(f"Modelo pronto em {time.time() - t0:.0f} s.\n", flush=True)
+            return importar(args, iniciada_em, regua=None, fonte="ANA, telemetria 88690050")
 
     if args.regua is not None:
         regua, fonte = args.regua, args.fonte or FONTE_PADRAO
@@ -188,13 +214,18 @@ def main(argv=None) -> int:
             print("Execução registrada com status erro.", file=sys.stderr)
         return 1
     print(f"Modelo pronto em {time.time() - t0:.0f} s.\n", flush=True)
+    return importar(args, iniciada_em, regua, fonte)
 
+
+def importar(args, iniciada_em: datetime, regua: float | None, fonte: str) -> int:
+    """Importa a saída do modelo. Sem régua (telemetria), o erro não é gravado: a execução
+    precisa do nível, que só o modelo conhecia."""
     try:
         pasta = SAIDA_V2 if args.modelo == "v2" else importar_motor.SAIDA_PADRAO
         importar_motor.importar(pasta, dry_run=args.dry_run, iniciada_em=iniciada_em)
     except Exception as erro:
         traceback.print_exc()
-        if not args.dry_run:
+        if not args.dry_run and regua is not None:
             registrar_erro(regua, fonte, iniciada_em, f"importação falhou: {type(erro).__name__}: {erro}")
             print("Execução registrada com status erro.", file=sys.stderr)
         return 1

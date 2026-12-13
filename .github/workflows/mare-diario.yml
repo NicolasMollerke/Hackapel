@@ -2,15 +2,16 @@ name: MARÉ diário
 
 # Roda o modelo MARÉ, importa a saída para o banco e limpa as execuções antigas.
 # Todo dia às 08h23 de Brasília (11h23 UTC; fora do minuto :00, quando o GitHub atrasa
-# mais os agendamentos) e manualmente: Actions -> "MARÉ diário" -> Run workflow,
-# com a régua opcional (sem ela, usa a leitura mais recente cadastrada via POST /regua).
+# mais os agendamentos) e manualmente: Actions -> "MARÉ diário" -> Run workflow.
+# Sem régua informada, o nível vem da telemetria da ANA (Eclusa); se ela falhar, da leitura
+# mais recente cadastrada via POST /regua.
 on:
   schedule:
     - cron: "23 11 * * *"
   workflow_dispatch:
     inputs:
       regua:
-        description: "Nível da régua do Canal São Gonçalo em metros (ex.: 2.35). Vazio = última leitura cadastrada."
+        description: "Nível da régua do Porto em metros (ex.: 2.35). Vazio = telemetria da ANA (Eclusa)."
         required: false
         default: ""
       fonte:
@@ -56,7 +57,7 @@ jobs:
           FONTE: ${{ inputs.fonte }}
         run: |
           args=()
-          if [ -n "$REGUA" ]; then args+=(--regua "$REGUA"); fi
+          if [ -n "$REGUA" ]; then args+=(--regua "$REGUA"); else args+=(--telemetria); fi
           if [ -n "$FONTE" ]; then args+=(--fonte "$FONTE"); fi
           python -m scripts.rodar_mare "${args[@]}"
 

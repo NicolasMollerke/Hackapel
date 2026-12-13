@@ -167,3 +167,27 @@ def test_dias_de_tempo_ignora_dias_fora_da_janela():
     p = dados.painel(hoje=date(2026, 12, 12))
     assert [d["dia"] for d in servico.dias_de_tempo(p, date(2026, 12, 17), 7)] == [
         date(2026, 12, 17), date(2026, 12, 18)]
+
+
+def test_so_a_versao_exibida():
+    """Painel, app e situação usam só as execuções da versão exibida (v2 por padrão)."""
+    from sqlalchemy.dialects import postgresql
+
+    from app.models.previsao import StatusPrevisao as S
+    from app.repositories import previsoes_repositories
+
+    consultas = []
+
+    class Sessao:
+        def scalars(self, consulta):
+            consultas.append(str(consulta.compile(dialect=postgresql.dialect(),
+                                                  compile_kwargs={"literal_binds": True})))
+            return type("R", (), {"first": lambda s: None})()
+
+    assert mare_repositories.VERSAO_EXIBIDA == "MARÉ v2"
+    mare_repositories.ultima_execucao(Sessao(), so_sucesso=True)
+    mare_repositories.execucao_atual_mare(Sessao())
+    previsoes_repositories.ultima(Sessao(), S.aprovada)
+    assert len(consultas) == 4
+    for c in consultas:
+        assert "versao_modelo LIKE 'MARÉ v2' ||" in c, c

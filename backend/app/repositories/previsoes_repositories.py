@@ -3,8 +3,10 @@ import json
 from sqlalchemy import func, literal, select
 from sqlalchemy.orm import Session
 
+from app.models.execucao import ExecucaoModelo
 from app.models.mare import Mancha, previsoes_manchas
 from app.models.previsao import Acao, CenarioDique, OrigemPrevisao, Previsao, PrevisaoArea, StatusPrevisao
+from app.repositories.mare_repositories import da_versao_exibida
 from app.schemas.previsao import PrevisaoEntrada  # noqa: F401  (usado no POST, mais tarde)
 
 
@@ -90,8 +92,14 @@ def buscar_area_geojson(db: Session, area_id: int) -> dict | None:
 
 
 def ultima(db: Session, status: StatusPrevisao | None = None) -> Previsao | None:
-    """A previsão mais recente (opcionalmente só de um status)."""
-    consulta = select(Previsao).order_by(Previsao.criada_em.desc()).limit(1)
+    """A previsão do MARÉ mais recente na versão exibida (opcionalmente só de um status)."""
+    consulta = (
+        select(Previsao)
+        .join(ExecucaoModelo, ExecucaoModelo.id == Previsao.execucao_id)
+        .where(Previsao.origem == OrigemPrevisao.modelo_mare, da_versao_exibida())
+        .order_by(Previsao.criada_em.desc(), Previsao.horizonte_dias, Previsao.id)
+        .limit(1)
+    )
     if status is not None:
         consulta = consulta.where(Previsao.status == status)
     return db.scalars(consulta).first()
