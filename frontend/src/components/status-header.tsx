@@ -1,5 +1,9 @@
-import { useEffect, useState } from 'react';
+import { Image } from 'expo-image';
+import { useFocusEffect } from 'expo-router';
+import { setStatusBarStyle } from 'expo-status-bar';
+import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
@@ -23,6 +27,10 @@ function useHoraAtual() {
 /** Topo institucional com status Online/Offline e horário da última atualização. */
 export function StatusHeader({ online, atualizadoEm }: StatusHeaderProps) {
   const agora = useHoraAtual();
+  // Altura da barra de status/notch: o topo começa abaixo dela (12 = gutter-md).
+  const { top } = useSafeAreaInsets();
+  // Fundo azul: ícones claros na barra de status enquanto esta tela estiver aberta.
+  useFocusEffect(useCallback(() => setStatusBarStyle('light'), []));
 
   const status =
     online === null
@@ -34,13 +42,17 @@ export function StatusHeader({ online, atualizadoEm }: StatusHeaderProps) {
   return (
     <View
       accessibilityRole="header"
-      className="z-30 gap-gutter-xs border-b-2 border-light-outline bg-light-primary px-gutter-lg pb-gutter-md pt-safe-offset-gutter-md web:pt-gutter-md">
+      style={{ paddingTop: top + 12 }}
+      className="z-30 gap-gutter-xs border-b-2 border-light-outline bg-light-primary px-gutter-lg pb-gutter-md">
       <View className="flex-row items-center justify-between gap-gutter-sm">
-        <View className="flex-row items-center gap-gutter-sm">
-          <Icon name="shield" className="text-headline-md text-light-on-primary" />
-          <ThemedText variant="titleSmall" tone="onPrimary">
-            Defesa Civil Pelotas
-          </ThemedText>
+        {/* Fundo claro: o "Vigia" da logo é cinza-escuro e sumiria no azul. */}
+        <View className="rounded bg-light-surface-container-lowest px-gutter-sm py-gutter-xs">
+          <Image
+            source={require('@/assets/images/logo.png')}
+            accessibilityLabel="PluVigia Pelotas"
+            contentFit="contain"
+            style={{ width: 96, height: 33 }}
+          />
         </View>
         <ThemedText variant="mono" tone="none" className="text-light-on-primary-container">
           {horaMinuto(agora)}
