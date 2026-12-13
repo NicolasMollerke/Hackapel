@@ -251,8 +251,55 @@ Tudo usa planos gratuitos.
 **Observações**
 
 - **Render grátis:** o serviço "dorme" depois de 15 minutos sem uso e leva cerca de 1 minuto para acordar. Antes de uma apresentação, abra `/health`.
-- **Primeiro administrador:** em produção, os usuários de teste não existem, e só um administrador pode criar agentes pela Central. O primeiro é criado direto no banco, com o `gerar_hash` de `app/services/acesso.py`.
+- **Primeiro administrador:** veja [Acesso à Central publicada](#acesso-à-central-publicada).
 - **Google Maps no APK:** no Android, o mapa do app usa o Google Maps. A chave vai em `plugins.react-native-maps.androidGoogleMapsApiKey`, no `frontend/app.json`, restrita ao **Maps SDK for Android** e ao pacote `br.ufpel.pluvigia`.
+
+### Acesso à Central publicada
+
+Na Central publicada na Vercel, que usa o banco do Neon, **os usuários de teste não existem**. Os usuários `admin`,
+`consulta`, `revisao` e `publicacao`, com a senha `demo`, só funcionam na demonstração local (`./start-local.sh`).
+
+- **Login:** o usuário administrador de produção é `nicolas`. A senha foi definida por quem criou o usuário e **não
+  fica registrada em nenhum arquivo**: peça a ele.
+- **Novos agentes:** com o administrador, crie os logins da equipe em **Sistema → Agentes**, com o perfil de cada
+  um (consulta, revisão, publicação ou administração).
+
+**Criar o primeiro administrador.** Só um administrador pode criar agentes pela Central, então o primeiro é
+criado direto no banco. No Git Bash, na pasta `backend`, com o `.venv` ativo e o `DATABASE_URL` do Neon no
+`backend/.env`:
+
+```bash
+alembic upgrade head
+python -c "
+from getpass import getpass
+from app.config.database import SessionLocal
+from app.models.agente import Agente, Perfil
+from app.services.acesso import gerar_hash
+with SessionLocal() as db:
+    db.add(Agente(usuario='nicolas', nome='Nicolas Mollerke', perfil=Perfil.administracao, senha_hash=gerar_hash(getpass('Senha: '))))
+    db.commit()
+print('Administrador criado')"
+```
+
+**Trocar a senha de um agente:**
+
+```bash
+python -c "
+from getpass import getpass
+from sqlalchemy import select
+from app.config.database import SessionLocal
+from app.models.agente import Agente
+from app.services.acesso import gerar_hash
+with SessionLocal() as db:
+    a = db.scalars(select(Agente).where(Agente.usuario == 'nicolas')).one()
+    a.senha_hash = gerar_hash(getpass('Nova senha: '))
+    db.commit()
+print('Senha trocada')"
+```
+
+Nos dois comandos, a senha é digitada quando o terminal pede e **não aparece na tela**. Se o Git Bash travar
+nesse ponto, rode de novo com `winpty` antes do `python`. Nunca coloque senhas no README nem em outro arquivo
+do repositório.
 
 ## Fluxo de trabalho no Git
 
