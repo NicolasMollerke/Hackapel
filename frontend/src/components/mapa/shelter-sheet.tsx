@@ -51,7 +51,7 @@ export function ShelterSheet({ posicao }: { posicao: Coordenada | null }) {
       </Pressable>
 
       {aberto && abrigos.length > 0 ? (
-        <ScrollView className="max-h-72" contentContainerClassName="gap-gutter-md">
+        <ScrollView className="max-h-52" contentContainerClassName="gap-gutter-md">
           {abrigos.map((a) => {
             const distancia = textoDistancia(a.distanciaKm);
             return (

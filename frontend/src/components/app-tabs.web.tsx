@@ -46,10 +46,13 @@ export function TabButton({ icon, children, isFocused, ...props }: TabButtonProp
       className={`min-h-[60px] flex-1 items-center justify-center rounded-md px-gutter-xs py-gutter-xs ${
         isFocused ? 'bg-light-primary' : 'active:bg-light-surface-container-low'
       }`}>
-      <Icon name={icon} className={`text-headline-md ${isFocused ? 'text-light-on-primary' : 'text-light-on-surface-variant'}`} />
-      <ThemedText variant="label" tone={isFocused ? 'onPrimary' : 'muted'}>
-        {children}
-      </ThemedText>
+      {/* A aba vem com flex em linha: a coluna fica aqui dentro. */}
+      <View className="items-center gap-gutter-xs">
+        <Icon name={icon} className={`text-headline-md ${isFocused ? 'text-light-on-primary' : 'text-light-on-surface-variant'}`} />
+        <ThemedText variant="label" tone={isFocused ? 'onPrimary' : 'muted'}>
+          {children}
+        </ThemedText>
+      </View>
     </Pressable>
   );
 }
