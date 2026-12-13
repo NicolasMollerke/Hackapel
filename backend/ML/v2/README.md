@@ -27,7 +27,9 @@ Levar ao banco (o backend já roda o v2 por padrão): `cd backend && python -m s
 .venv/bin/python src/aprender.py diario      # guarda observação e previsão; agendar 1x por dia
 .venv/bin/python src/aprender.py status
 .venv/bin/python src/aprender.py candidato   # retreina e deixa em sombra
-.venv/bin/python src/aprender.py promover --por NOME --motivo TEXTO   # só depois de 60 dias de comparação
+.venv/bin/python src/retroativa.py validar     # o que o modelo teria previsto de 2024 a 2026 (resultados/retroativa.json)
+.venv/bin/python src/dados_treino.py           # diz o que falta para treinar, ou nada
+.venv/bin/python src/aprender.py promover --por NOME --motivo TEXTO   # só se a validação retroativa (ou 60 dias de operação) aprovar
 .venv/bin/python src/aprender.py reverter --por NOME --motivo TEXTO
 ```
 

@@ -14,7 +14,7 @@ class TarefaModelo(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     tipo: Mapped[str] = mapped_column(String(20))
-    situacao: Mapped[str] = mapped_column(String(20))  # em_andamento, concluida, falhou, interrompida
+    situacao: Mapped[str] = mapped_column(String(20))  # em_andamento, concluida, falhou, interrompida, cancelada
     # Valor fixo enquanto roda e nulo depois: o banco recusa uma segunda tarefa, venha de onde vier.
     trava: Mapped[str | None] = mapped_column(String(20), unique=True)
     passo: Mapped[int] = mapped_column(default=1, server_default="1")

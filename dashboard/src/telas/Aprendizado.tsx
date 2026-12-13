@@ -1,6 +1,9 @@
 import { useState } from 'react';
 
 import { CLASSE_CARTAO } from '../components/Cartao';
+import { CompararModelos } from '../components/CompararModelos';
+import { TreinoCandidato } from '../components/TreinoCandidato';
+import { TrocarVersao } from '../components/TrocarVersao';
 import { Cabecalho, Campo, Carga, Recado, Selo } from '../components/ui';
 import { ValidacaoRetroativa } from '../components/ValidacaoRetroativa';
 import { useAcao } from '../hooks/useAcao';
@@ -13,7 +16,8 @@ import { fmtDataHora, fmtInteiro, fmtMetros } from '../lib/formato';
 import { cobertura } from '../lib/retroativa';
 import { pode, useAgente } from '../lib/sessao';
 import { semJargao } from '../lib/situacao';
-import { getAprendizado, getTarefa, pedirTarefa, trocarModelo, type BlocoHistorico, type Comparacao, type Modelo, type Operacao, type TipoTarefa } from '../services/aprendizado';
+import { getAprendizado, getTarefa, pedirTarefa, type BlocoHistorico, type Comparacao, type Modelo, type Operacao, type Retroativa, type TipoTarefa } from '../services/aprendizado';
+import { getCapacidades } from '../services/central';
 
 const PRAZOS = [1, 3, 6, 12, 24, 48, 72, 168];
 const COR = { modelo: '#2A5CA8', persistencia: '#B8652A' }; // conferidas para daltonismo e contraste no branco
@@ -24,9 +28,10 @@ const AGUARDANDO = 'aguardando observações';
 const AMOSTRA_MINIMA = 30;
 
 export function Aprendizado({ novidades }: { novidades: EstadoNovidades }) {
-  const carga = useCarregar(() => Promise.all([getAprendizado(), getTarefa()]), []);
+  const carga = useCarregar(() => Promise.all([getAprendizado(), getTarefa(), getCapacidades()]), []);
   useAtualizar(carga.recarregar);
-  const [d, estado] = carga.dados ?? [null, null];
+  const agente = useAgente();
+  const [d, estado, capacidades] = carga.dados ?? [null, null, null];
   const op = d?.operacao ?? null;
   return (
     <>
@@ -34,13 +39,14 @@ export function Aprendizado({ novidades }: { novidades: EstadoNovidades }) {
       <Carga carga={carga} altura="h-96">
         {d && (
           <>
-            <Executar ligado={!!estado?.ligado} op={op} novidades={novidades} />
+            <Executar ligado={!!estado?.ligado} novidades={novidades} />
+            {capacidades && pode(agente, 'administracao') && <TreinoCandidato treino={capacidades.treino} estimativa_s={estado?.estimativas_s?.candidato} tarefa={estado?.tarefa ?? null} novidades={novidades} />}
             <section aria-labelledby="t-operacao" className="flex flex-col gap-gutter-md">
               <h2 id="t-operacao" className="font-headline text-title-lg">Em operação (previsões gravadas antes do fato)</h2>
               {op ? <EmOperacao op={op} /> : <Recado tom="atencao">Este servidor não tem os arquivos do aprendizado do MARÉ v2.</Recado>}
             </section>
             {d.retroativa && <ValidacaoRetroativa r={d.retroativa} />}
-            {op && <Versoes op={op} ligado={!!estado?.ligado} decisoes={d.decisoes} onMudou={carga.recarregar} />}
+            {op && <Versoes op={op} retroativa={d.retroativa} ligado={!!estado?.ligado} decisoes={d.decisoes} onMudou={carga.recarregar} />}
             <Historico blocos={d.historico} confianca={d.confianca} />
             {d.execucoes.length > 0 && (
               <details className={CLASSE_CARTAO}>
@@ -57,12 +63,11 @@ export function Aprendizado({ novidades }: { novidades: EstadoNovidades }) {
   );
 }
 
-function Executar({ ligado, op, novidades }: { ligado: boolean; op: Operacao | null; novidades: EstadoNovidades }) {
+function Executar({ ligado, novidades }: { ligado: boolean; novidades: EstadoNovidades }) {
   const agente = useAgente();
   const { ocupado, erro, executar } = useAcao(novidades.conferir);
   const rodando = novidades.dados?.tarefa?.situacao === 'em_andamento';
   const pedir = (tipo: TipoTarefa) => () => void executar(() => pedirTarefa(tipo), 'Começou');
-  const falta = op?.treino ? op.treino.minimo - op.treino.dias_novos : 0;
   if (!ligado) return <Recado>A rodada vem do agendamento diário. Este servidor não roda o modelo.</Recado>;
   if (!pode(agente, 'publicacao')) return null;
   return (
@@ -72,9 +77,7 @@ function Executar({ ligado, op, novidades }: { ligado: boolean; op: Operacao | n
       <div className="flex flex-wrap gap-gutter-sm">
         <button type="button" disabled={ocupado || rodando} className={BOTAO.primario} onClick={pedir('rodada')}>Rodar o modelo</button>
         <button type="button" disabled={ocupado || rodando} className={BOTAO.secundario} onClick={pedir('aprendizado')}>Só registrar medições</button>
-        {pode(agente, 'administracao') && <button type="button" disabled={ocupado || rodando || falta > 0} className={BOTAO.secundario} onClick={pedir('candidato')}>Treinar candidato</button>}
       </div>
-      {op?.treino && falta > 0 && <p className="font-body text-label-md">Treinar um candidato pede {op.treino.minimo} dias de medições novas desde o último treino. Há {op.treino.dias_novos}.</p>}
       {erro && <Recado tom="erro">{erro}</Recado>}
     </section>
   );
@@ -166,7 +169,7 @@ function CartaoModelo({ titulo, m }: { titulo: string; m: Modelo | null | undefi
 
 function Comparar({ c }: { c: Comparacao }) {
   if (c.situacao === 'coletando') {
-    return <Recado>Coletando: {c.dias} de {c.minimo} dias em que os dois previram o mesmo horário e a régua já mediu. Antes disso não dá para promover.</Recado>;
+    return <Recado>Em operação, lado a lado: {c.dias} de {c.minimo} dias em que os dois previram o mesmo horário e a régua já mediu. Até lá vale a validação retroativa.</Recado>;
   }
   return (
     <div className="flex flex-col gap-gutter-sm">
@@ -193,15 +196,10 @@ function Comparar({ c }: { c: Comparacao }) {
   );
 }
 
-function Versoes({ op, ligado, decisoes, onMudou }: { op: Operacao; ligado: boolean; decisoes: { quando: string; acao: string; de: string | null; para: string; por: string; motivo: string }[]; onMudou: () => void }) {
+function Versoes({ op, retroativa, ligado, decisoes, onMudou }: { op: Operacao; retroativa: Retroativa | null; ligado: boolean; decisoes: { quando: string; acao: string; de: string | null; para: string; por: string; motivo: string }[]; onMudou: () => void }) {
   const agente = useAgente();
-  const { ocupado, erro, feito, executar } = useAcao(onMudou);
-  const [motivo, setMotivo] = useState('');
-  const podePromover = !!op.comparacao?.situacao.startsWith('recomendar');
   const podeVoltar = decisoes.some((d) => d.acao === 'promover' && d.para === op.ativo);
-  const trocar = (acao: 'promover' | 'reverter') => async () => {
-    if (await executar(() => trocarModelo(acao, motivo.trim()), acao === 'promover' ? 'Candidato promovido. Vale a partir da próxima rodada.' : 'Versão anterior de volta. Vale a partir da próxima rodada.')) setMotivo('');
-  };
+  const impedePromover = !op.candidato ? 'Não há candidato. Treine um primeiro.' : op.promocao?.pode ? null : 'As regras não permitem promover este candidato. Veja os motivos acima.';
   return (
     <section aria-labelledby="t-versoes" className="flex flex-col gap-gutter-md">
       <h2 id="t-versoes" className="font-headline text-title-lg">Versões do modelo</h2>
@@ -209,18 +207,9 @@ function Versoes({ op, ligado, decisoes, onMudou }: { op: Operacao; ligado: bool
         <CartaoModelo titulo="Ativo: é o que aparece na central" m={op.modelos?.ativo} />
         <CartaoModelo titulo="Candidato: prevê em paralelo, sem aparecer" m={op.modelos?.candidato} />
       </div>
+      {op.candidato && op.promocao && retroativa && <CompararModelos r={retroativa} promocao={op.promocao} />}
       {op.comparacao && <Comparar c={op.comparacao} />}
-      {ligado && pode(agente, 'administracao') && (podePromover || podeVoltar) && (
-        <div className={`${CLASSE_CARTAO} flex flex-col gap-gutter-md`}>
-          <Campo rotulo="Motivo da troca" ajuda="Fica no histórico com o seu nome."><input value={motivo} maxLength={500} onChange={(e) => setMotivo(e.target.value)} className={CAMPO} /></Campo>
-          <div className="flex flex-wrap gap-gutter-sm">
-            {podePromover && <button type="button" disabled={ocupado || motivo.trim().length < 3} className={BOTAO.primario} onClick={trocar('promover')}>Promover o candidato</button>}
-            {podeVoltar && <button type="button" disabled={ocupado || motivo.trim().length < 3} className={BOTAO.secundario} onClick={trocar('reverter')}>Voltar à versão anterior</button>}
-          </div>
-        </div>
-      )}
-      {feito && <Recado tom="ok">{feito}</Recado>}
-      {erro && <Recado tom="erro">{erro}</Recado>}
+      {ligado && pode(agente, 'administracao') && <TrocarVersao impedePromover={impedePromover} impedeReverter={podeVoltar ? null : 'Nenhuma promoção para desfazer.'} onMudou={onMudou} />}
       {decisoes.length === 0 ? <p className="font-body text-body-md text-light-on-surface-variant">Nenhuma troca de versão até agora.</p> : (
         <ul className={`${CLASSE_CARTAO} divide-y divide-light-surface-variant font-body text-body-md`}>
           {decisoes.map((d) => <li key={d.quando + d.acao} className="py-gutter-sm">{fmtDataHora(d.quando)}: {d.por}, {d.acao} ({d.de ?? 'nenhum'} → {d.para}). {d.motivo}</li>)}

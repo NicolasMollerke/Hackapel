@@ -18,6 +18,7 @@ Branch `feature/central-defesa-civil`, a partir de `dev` (`d26e522`). Cada fase 
 | 12 (`demo-fase12`) | Etapa 2: Visão geral abre com "O que precisa de você agora" (SOS sem responsável, avisos que vencem em 6 h, diques sem estado, previsões aguardando decisão); números em fonte normal em todas as telas; "provável", "limite baixo" e "limite alto" no lugar de P50, P05 e P95, com "?"; erros com o mesmo alerta | Nada | `cd dashboard && npm test`; percorrer o menu em 1280 e 390 px |
 | 13 (`demo-fase13`) | Etapa 3: modo acessível no app (oferta no primeiro acesso, interruptor no topo, liga sozinho com fonte grande, negrito ou leitor de tela); cartão SEM RISCO / ATENÇÃO / SAIA AGORA, três botões grandes, "Ouvir" (expo-speech), tela cheia depois do SOS; "sem risco" só com resposta nova e lugar conhecido | Ouvir VoiceOver e TalkBack num aparelho de verdade (aqui só web, testes e montagem dos pacotes iOS e Android); rodar `npm install` em `frontend/` | `cd frontend && node --test "testes/*.test.ts"`; abrir o app e tocar em "Sim, ligar" |
 | 14 (`demo-fase14`) | Etapa 4: 2.741 previsões refeitas de 2024 a 2026 com o que se sabia em cada dia (`src/retroativa.py`), em tabelas próprias; receita candidata com viés e faixa calibrados só com o passado; a tela Aprendizado separa "Em operação" de "Validação retroativa", com o gráfico das duas cheias. Resultado: **não promover** (ver "Resultados da etapa 4") | Com nível alto, repetir a leitura ainda ganha do modelo até 12 h | `cd backend/ML/v2 && .venv/bin/python -m pytest -q testes && .venv/bin/python src/retroativa.py validar`; abrir Aprendizado |
+| 15 (`demo-fase15`) | Etapa 5: botão "Treinar modelo candidato" (só administração), em segundo plano, um por vez, com 5 etapas, tempo estimado, cancelamento e registro no Histórico; candidato ao lado do ativo com "Pode promover" ou "Não promova" e o motivo; promover e reverter separados, com confirmação e justificativa; sem dados, o botão diz o que falta; no servidor publicado fica desativado | O candidato treinado em 13/12 foi reprovado e fica só em paralelo, neste computador | `cd backend && .venv/bin/python -m pytest -q tests/test_aprendizado.py`; Aprendizado como `admin`, "Treinar modelo candidato" (cerca de 13 min) |
 
 ## Fase 9: robustez (uso repetido, abuso e bordas)
 
@@ -87,3 +88,59 @@ Branch `feature/central-defesa-civil`, a partir de `dev` (`d26e522`). Cada fase 
 - **Correção.** O `rodar_mare` confere os pacotes antes de começar (etapa "ambiente", com o nome do pacote e o que fazer) e guarda a última linha de erro de qualquer saída inesperada.
 - **A rodada das 22:46** entrou no formato antigo (4 prazos, só A e D, sem régua), porque o código daquela hora só importava isso. Agora uma saída assim é recusada. Uma rodada nova com `--telemetria`, feita aqui em um banco local, gravou 63 previsões (9 × 7), todas com a régua da Eclusa.
 - **Em produção:** depois de publicar esta versão, rode o modelo de novo. A rodada nova passa a ser a mais recente e o aviso de falha some.
+
+### Resultados da etapa 4
+
+2.741 momentos de previsão refeitos (Porto, de 11/05 a 07/10/2024; Eclusa, de abr/2025 a dez/2026), um a cada 6 horas, com 8 prazos. Em cada um entra só o que existia na hora: régua até ali, ERA5 com 6 dias de atraso e previsão do GFS emitida pelo menos 6 h antes. O modelo foi treinado em 4 cortes no tempo, sempre antes do que prevê. Tudo vai para tabelas próprias (`previsao_retro`, origem `retroativa`), fora das contas da operação.
+
+Erro médio em centímetros; entre parênteses, só com o nível em 1,80 m ou mais.
+
+**Cheia de 2024, régua do Porto** (2024-05-11 a 2024-10-07)
+
+| Prazo | Comparações (nível alto) | Ativo | Candidato | Repetir a leitura | Faixa: ativo, candidato |
+|---|---|---|---|---|---|
+| 1 h | 333 (183) | 0,8 (0,7) | 0,8 (0,7) | 0,7 (0,5) | 89%, 88% |
+| 3 h | 325 (175) | 2,1 (2,1) | 2,0 (2,1) | 1,6 (1,4) | 84%, 83% |
+| 6 h | 313 (164) | 2,8 (2,6) | 2,9 (2,6) | 2,9 (2,6) | 87%, 84% |
+| 12 h | 299 (152) | 4,6 (4,3) | 4,9 (4,6) | 4,6 (4,6) | 89%, 89% |
+| 24 h | 298 (155) | 6,3 (5,9) | 7,4 (7,6) | 7,1 (7,7) | 83%, 84% |
+| 48 h | 287 (152) | 8,8 (8,6) | 10,1 (10,7) | 9,8 (12,1) | 80%, 81% |
+| 72 h | 276 (148) | 9,8 (9,4) | 11,0 (11,2) | 11,4 (14,5) | 82%, 83% |
+| 168 h | 244 (131) | 16,4 (17,0) | 17,9 (18,5) | 17,2 (21,5) | 81%, 82% |
+
+**Cheia de 2026, régua da Eclusa** (2026-01-01 a 2026-12-11)
+
+| Prazo | Comparações (nível alto) | Ativo | Candidato | Repetir a leitura | Faixa: ativo, candidato |
+|---|---|---|---|---|---|
+| 1 h | 1332 (143) | 1,3 (0,7) | 1,4 (0,6) | 1,6 (0,4) | 86%, 86% |
+| 3 h | 1331 (143) | 3,5 (2,0) | 3,5 (1,5) | 3,8 (1,0) | 86%, 86% |
+| 6 h | 1328 (146) | 5,8 (3,9) | 5,6 (2,8) | 6,1 (1,9) | 85%, 86% |
+| 12 h | 1326 (146) | 7,2 (5,2) | 7,0 (5,1) | 8,0 (3,6) | 88%, 89% |
+| 24 h | 1325 (146) | 8,3 (8,4) | 8,1 (8,7) | 9,5 (6,7) | 87%, 93% |
+| 48 h | 1325 (146) | 9,6 (12,5) | 9,3 (12,8) | 11,9 (12,3) | 88%, 93% |
+| 72 h | 1325 (146) | 10,2 (16,4) | 10,1 (15,8) | 13,1 (16,8) | 86%, 94% |
+| 168 h | 1326 (146) | 13,5 (29,6) | 13,4 (27,2) | 16,4 (27,1) | 84%, 91% |
+
+**Conclusão: não promover.** Na cheia de 2024 o candidato errou 11% mais que o ativo com nível alto; na de 2026 errou 10% menos que o ativo, mas 24% mais que repetir a leitura (média dos prazos). A receita não foi ajustada depois de ver esse resultado: isso usaria as cheias da prova para escolher o modelo.
+
+O que mais importa para quem usa:
+
+- No período todo, o modelo ativo erra menos que repetir a leitura em todos os prazos. **Com o nível alto, até 12 h, repetir a leitura da régua erra menos.** Em 24 h empata. O ganho aparece em 48 h e 72 h na cheia de 2024; na de 2026, só em 72 h, e pequeno.
+- A faixa do ativo, que deveria conter 90% das medições, conteve de 86% a 88%. A do candidato fica entre 90% e 92% de 24 h a 72 h, e entre 85% e 88% até 12 h.
+- A faixa de 7 dias é pouco útil em cheia: erro de 24 cm com nível alto.
+
+Limites:
+
+- "Ativo" aqui é a receita do modelo ativo treinada em cada corte, não o arquivo em uso, que já viu esses dados.
+- Não há previsão do tempo arquivada antes de 2024. Por isso nenhuma previsão caiu no período de treino original (até mar/2022); a marca "dentro do treino" existe e é testada, mas está vazia.
+- O desenho da rede foi escolhido em testes com dados até jun/2026: o resultado pode estar um pouco otimista.
+- O Porto de 2024 tem buracos longos (defeito da régua) e o pico do início de maio ficou fora, porque a série horária dessa régua só começa em 10/05.
+- Os pares da operação ainda são 2. Servem para a comparação lado a lado, que passa a valer no lugar da retroativa com 60 dias; não entram na calibração do candidato.
+
+### Pendente das melhorias finais
+
+- Ler no Histórico da produção a mensagem exata das 22:50, para confirmar a causa.
+- Confirmar com a Defesa Civil as cotas usadas em Atenção, Alerta e Emergência.
+- Ouvir o modo acessível com VoiceOver e TalkBack em aparelho.
+- O teste de promover e reverter no navegador usou uma cópia do livro com um candidato aprovado fictício, porque o de verdade foi reprovado.
+- O cancelamento vale para o servidor que começou o treino (uma instância, como na central local).

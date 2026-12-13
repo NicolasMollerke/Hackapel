@@ -30,6 +30,7 @@ import pandas as pd
 
 import series as S
 from comum import BRUTO, EXP, PROC, RES
+from dados_treino import falta_de_dados  # noqa: F401
 from nivel_dados import FUT, H, era5, niveis, previsto, tabela
 
 PASTA = PROC / "retroativa"
@@ -132,7 +133,7 @@ def emissoes(log=print):
             Fr=np.stack([e[4] for e in lote]), n0=n0,
             obs=pd.DataFrame({h: s.reindex(t + pd.Timedelta(hours=h)).values for h in H}, index=t))
         log(nome, len(t), "emissões", t.min(), "a", t.max(), flush=True)
-    joblib.dump(saida, arq, compress=3)
+    guardar(saida, arq)
     marca.write_text(impressao_dos_dados())
     return saida
 
@@ -143,18 +144,11 @@ def impressao_dos_dados():
     return hashlib.sha256("\n".join(f"{f.name} {f.stat().st_size}" for f in fs).encode()).hexdigest()
 
 
-def falta_de_dados():
-    """O que impede o treino neste computador, em palavras, ou None."""
-    if not (PROC / "a_oof.parquet").exists() and not list((BRUTO / "meteo").glob("era5_pelotas_*.csv.gz")):
-        return "Faltam as séries históricas (ANA e ERA5) neste computador. Elas não ficam no repositório: rode src/baixar_ana.py e src/baixar_meteo.py."
-    for ano, regua, cod in (("2024", "Porto", "88810100"), ("2026", "Eclusa", "88690050")):
-        if not list((BRUTO / "ana/telemetria").glob(f"{cod}_{ano}-*.xml")):
-            return f"Falta a telemetria da régua {regua} em {ano}, usada para conferir a cheia. Rode src/baixar_ana.py."
-        if not list((BRUTO / "gfs").glob(f"prev_*_{ano}.csv.gz")):
-            return f"Faltam as previsões do tempo arquivadas de {ano}. Rode src/baixar_meteo.py."
-    if not (EXP / "a_melhor_rede.json").exists():
-        return "Falta a configuração da rede escolhida nos experimentos (a_melhor_rede.json)."
-    return None
+def guardar(objeto, arq):
+    """Grava ao lado e troca no fim: um treino cancelado no meio não deixa arquivo pela metade."""
+    parte = arq.with_name(arq.name + ".parte")
+    joblib.dump(objeto, parte, compress=3)
+    parte.replace(arq)
 
 
 # ---- Modelos por corte ----------------------------------------------------------------------------------------
@@ -253,7 +247,7 @@ def base(janela, variante, log=print):
         for h, p in componentes(m, e["X"][k], e["F"][k], e["P"][k], e["Fr"][k]).items():
             partes.append(p.assign(regua=regua, t0=e["t"][k], h=h, n0=e["n0"][k], obs=e["obs"][h].values[k]))
     saida = dict(val=val, emissoes=pd.concat(partes, ignore_index=True), treinado_ate=m["treinado_ate"])
-    joblib.dump(saida, arq, compress=3)
+    guardar(saida, arq)
     log("base pronta", variante, janela["corte"], round(time.time() - t0), "s", flush=True)
     return saida
 
@@ -490,7 +484,9 @@ def validar(log=print):
     n = len(pares(db, papel(db, "ativo"))) if papel(db, "ativo") else 0
     o = resultado(a, c, cal, n)
     o["lote"] = gravar(db, pd.concat([a, c], ignore_index=True))
-    (RES / "retroativa.json").write_text(json.dumps(o, ensure_ascii=False, separators=(",", ":")))
+    parte = RES / "retroativa.json.parte"
+    parte.write_text(json.dumps(o, ensure_ascii=False, separators=(",", ":")))
+    parte.replace(RES / "retroativa.json")
     return o
 
 

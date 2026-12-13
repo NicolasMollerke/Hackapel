@@ -42,9 +42,9 @@ export function Faixas({ novidades, rodadaNova, onAbrirRodada }: { novidades: Es
       )}
       {t?.situacao === 'em_andamento' && <Recado><Andamento t={t} /></Recado>}
       {terminou && (
-        <Recado tom={t.situacao === 'concluida' ? (t.mensagem ? 'atencao' : 'ok') : 'erro'}>
+        <Recado tom={t.situacao === 'concluida' ? (t.mensagem ? 'atencao' : 'ok') : t.situacao === 'cancelada' ? 'info' : 'erro'}>
           <span className="flex flex-wrap items-center gap-gutter-md">
-            <span><strong>{NOME[t.tipo]}:</strong> {t.situacao === 'concluida' ? 'concluída.' : 'não terminou.'} {t.mensagem}</span>
+            <span><strong>{NOME[t.tipo]}:</strong> {t.situacao === 'concluida' ? 'terminou.' : t.situacao === 'cancelada' ? '' : 'não terminou.'} {t.mensagem}</span>
             <button type="button" className={BOTAO.secundario} onClick={() => setAcompanhada(null)}>Fechar</button>
           </span>
         </Recado>

@@ -6,7 +6,7 @@ export type TipoTarefa = 'rodada' | 'aprendizado' | 'candidato';
 export type Tarefa = {
   id: number;
   tipo: TipoTarefa;
-  situacao: 'em_andamento' | 'concluida' | 'falhou' | 'interrompida';
+  situacao: 'em_andamento' | 'concluida' | 'falhou' | 'interrompida' | 'cancelada';
   passo: number;
   passos: number;
   descricao: string;
@@ -64,6 +64,8 @@ export type Operacao = {
   observacoes?: { total: number; de: string | null; ate: string | null; proximo_alvo: string | null };
   treino?: { dias_novos: number; minimo: number };
   nivel_alto_m?: number;
+  /** Se uma pessoa pode promover o candidato agora, e por quê. */
+  promocao?: { pode: boolean; base: 'operacao' | 'retroativa' | null; motivos: string[] };
 };
 export type PrazoHistorico = { horas: number; n: number; erro_cm: number; vies_cm: number; erro_pico_cm: number | null; cobertura: number | null; persistencia_cm: number };
 export type BlocoHistorico = { evento: string; recorte: string; nivel_alto: boolean; prazos: PrazoHistorico[] };
@@ -111,6 +113,7 @@ const post = <T>(caminho: string, corpo: unknown) => pedir<T>(caminho, { method:
 
 export const getNovidades = () => pedir<Novidades>('/central/novidades');
 export const getAprendizado = () => pedir<PainelAprendizado>('/aprendizado');
-export const getTarefa = () => pedir<{ ligado: boolean; tarefa: Tarefa | null }>('/tarefas/atual');
+export const getTarefa = () => pedir<{ ligado: boolean; tarefa: Tarefa | null; estimativas_s?: Partial<Record<TipoTarefa, number>> }>('/tarefas/atual');
+export const cancelarTreino = (id: number) => post<Tarefa>(`/tarefas/${id}/cancelar`, {});
 export const pedirTarefa = (tipo: TipoTarefa) => post<Tarefa>('/tarefas', { tipo });
 export const trocarModelo = (acao: 'promover' | 'reverter', motivo: string) => post<PainelAprendizado>(`/aprendizado/${acao}`, { motivo });

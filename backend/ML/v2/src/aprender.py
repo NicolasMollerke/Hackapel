@@ -2,7 +2,7 @@
 Regras: previsão é gravada ANTES do evento e nunca muda; previsão nunca vira observação; candidato só roda em sombra; promoção é sempre humana.
 Uso: python src/aprender.py diario | status | candidato | promover --por NOME --motivo TEXTO | reverter --por NOME --motivo TEXTO
      python src/aprender.py avaliacao --fonte "Defesa Civil" --arquivo mapa.geojson --nota "..." """
-import argparse, fcntl, hashlib, json, shutil, sqlite3, sys
+import argparse, fcntl, hashlib, json, shutil, signal, sqlite3, sys
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -156,6 +156,8 @@ def atualizar_dados():
     ano = agora_().year; marca = V2 / "dados_processados/retroativa/baixado_em.txt"
     if marca.exists() and agora_() - datetime.fromisoformat(marca.read_text()) < timedelta(days=1): return print("dados de hoje já baixados", flush=True)
     baixar_ana.TELE = ["88690050", "88810100"]; baixar_ana.telemetria(ano)
+    for pasta in (baixar_meteo.M, baixar_meteo.G):  # um treino interrompido no meio do download: o arquivo de antes vale
+        for g in pasta.glob("antigo_*"): g.replace(g.with_name(g.name[7:]))
     for pasta, pre, fn in ((baixar_meteo.M, "era5", lambda: baixar_meteo.era5(ano)), (baixar_meteo.G, "prev", baixar_meteo.previstas)):
         velhos = list(pasta.glob(f"{pre}_*_{ano}.csv.gz")); guard = [v.rename(v.with_name("antigo_" + v.name)) for v in velhos]
         try: fn()
@@ -212,7 +214,11 @@ def trocar(db, por, motivo, acao):
     gravar_ativo(db); print(acao, a, "->", n)
 
 
+def parar_limpo(*_): raise SystemExit(143)  # cancelado pela central: passa pelos "finally" antes de sair
+
+
 def main():
+    signal.signal(signal.SIGTERM, parar_limpo)
     a = argparse.ArgumentParser(); a.add_argument("acao", choices=["diario", "status", "candidato", "promover", "reverter", "avaliacao"]); [a.add_argument(x) for x in ("--por", "--motivo", "--fonte", "--arquivo", "--nota")]; a = a.parse_args()
     if a.acao == "diario": return diario()
     if a.acao == "status": db = abrir(); status(db); return 0

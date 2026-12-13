@@ -199,3 +199,21 @@ def test_candidato_reprovado_nao_pode_ser_promovido(tmp_path, monkeypatch):
     with pytest.raises(SystemExit) as e:
         ap.trocar(db, "Fulano", "quero assim mesmo", "promover")
     assert e.value.code == ap.RECUSADO and ap.papel(db, "ativo") == "velho"
+
+
+def test_o_que_falta_para_treinar_em_palavras(tmp_path):
+    from dados_treino import falta_de_dados, faltam_pacotes
+
+    def arquivo(nome):
+        (tmp_path / nome).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / nome).touch()
+
+    assert "ERA5" in falta_de_dados(tmp_path)
+    arquivo("dados_brutos/meteo/era5_pelotas_2024.csv.gz")
+    assert "Porto em 2024" in falta_de_dados(tmp_path)
+    for nome in ("ana/telemetria/88810100_2024-04.xml", "gfs/prev_pelotas_2024.csv.gz", "ana/telemetria/88690050_2026-07.xml"):
+        arquivo(f"dados_brutos/{nome}")
+    assert "arquivadas de 2026" in falta_de_dados(tmp_path)
+    arquivo("dados_brutos/gfs/prev_pelotas_2026.csv.gz")
+    arquivo("experimentos/a_melhor_rede.json")
+    assert falta_de_dados(tmp_path) is None and "nao_existe_x" in faltam_pacotes(("nao_existe_x",)) and faltam_pacotes(("json",)) is None

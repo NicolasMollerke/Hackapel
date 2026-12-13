@@ -28,10 +28,11 @@ def capacidades():
     """O que este servidor consegue fazer, sem tentar fazer. A tela explica o motivo antes de abrir o formulário."""
     sem_motor = motor.motivo_indisponivel()
     roda = tarefas.ligado() and sem_motor is None
+    falta = tarefas.falta_para_treinar() if roda else SEM_TREINO
     return {
         "ajuste": {"disponivel": sem_motor is None, "motivo": sem_motor and SEM_AJUSTE},
         "rodar_modelo": {"disponivel": roda, "motivo": None if roda else SEM_RODADA},
-        "treino": {"disponivel": roda, "motivo": None if roda else SEM_TREINO},
+        "treino": {"disponivel": falta is None, "motivo": falta},
         "detalhe": sem_motor,
     }
 

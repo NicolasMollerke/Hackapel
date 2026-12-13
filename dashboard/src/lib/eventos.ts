@@ -9,7 +9,7 @@ const ACAO: Record<string, string> = {
   abrigo_criado: 'cadastrou o abrigo', abrigo_editado: 'editou o abrigo', abrigo_ocupacao: 'registrou entrada ou saída de pessoas',
   estoque_item_criado: 'criou o item de estoque', estoque_doacao: 'registrou doação', estoque_saida: 'registrou saída', estoque_transferencia: 'transferiu estoque',
   voluntario_criado: 'cadastrou pessoa voluntária', voluntario_editado: 'editou cadastro de pessoa voluntária', transporte_pedido: 'pediu transporte',
-  tarefa_pedida: 'pediu uma execução do modelo', tarefa_concluida: 'execução concluída', tarefa_falhou: 'execução falhou', modelo_promover: 'promoveu o candidato', modelo_reverter: 'voltou à versão anterior', rodada_falhou: 'rodada falhou',
+  tarefa_pedida: 'pediu uma execução do modelo', tarefa_concluida: 'execução concluída', tarefa_falhou: 'execução falhou', tarefa_cancelar: 'pediu para cancelar o treino', tarefa_cancelada: 'treino cancelado', tarefa_interrompida: 'execução interrompida', modelo_promover: 'promoveu o candidato', modelo_reverter: 'voltou à versão anterior', rodada_falhou: 'rodada falhou',
   agente_criado: 'criou o agente', agente_mudou: 'mudou o agente', configuracao_mudou: 'mudou a configuração',
 };
 const CAMPO: Record<string, string> = { responsavel_nome: 'responsável', situacao: 'situação', duplicada_de_id: 'repetida de', triagem_revisada: 'triagem conferida' };
