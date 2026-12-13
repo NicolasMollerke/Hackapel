@@ -1,0 +1,24 @@
+# ambiente de treino da v2 (Python 3.12). A previsão (prever.py) usa numpy, pandas, scikit-learn, torch, geopandas, rasterio e requests.
+numpy
+pandas
+scipy
+scikit-learn==1.10.0
+joblib
+torch==2.15.0
+optuna
+numba
+geopandas
+pyogrio
+shapely
+rasterio
+requests
+openpyxl
+matplotlib
+folium
+pypdfium2
+nbformat
+nbconvert
+ipykernel
+pyarrow
+pysheds
+pytest

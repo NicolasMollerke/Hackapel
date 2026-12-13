@@ -1,0 +1,15 @@
+teste,h,cruzamentos_reais,avisados_central,avisados_limite_alto,falsos_central,falsos_limite_alto
+Eclusa jul-dez/2026 (treino até jun/2026),3,7,0.14285714285714285,1.0,1,46
+Eclusa jul-dez/2026 (treino até jun/2026),6,13,0.38461538461538464,1.0,7,90
+Eclusa jul-dez/2026 (treino até jun/2026),12,24,0.5,1.0,6,127
+Eclusa jul-dez/2026 (treino até jun/2026),24,48,0.25,1.0,0,148
+Eclusa jul-dez/2026 (treino até jun/2026),48,96,0.20833333333333334,0.7916666666666666,9,113
+Eclusa jul-dez/2026 (treino até jun/2026),72,141,0.24113475177304963,0.6737588652482269,14,92
+Eclusa jul-dez/2026 (treino até jun/2026),168,208,0.004807692307692308,0.3557692307692308,0,119
+Porto 2024 (treino só até mar/2022),3,6,0.0,1.0,1,51
+Porto 2024 (treino só até mar/2022),6,12,0.0,1.0,8,88
+Porto 2024 (treino só até mar/2022),12,24,0.0,1.0,12,114
+Porto 2024 (treino só até mar/2022),24,48,0.14583333333333334,1.0,0,87
+Porto 2024 (treino só até mar/2022),48,89,0.6292134831460674,0.8202247191011236,12,49
+Porto 2024 (treino só até mar/2022),72,91,0.6263736263736264,0.8681318681318682,5,38
+Porto 2024 (treino só até mar/2022),168,24,0.0,0.0,7,51

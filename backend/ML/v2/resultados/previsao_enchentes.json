@@ -1,0 +1,787 @@
+{
+ "versao": "MARÉ v2.0 (experimental)",
+ "rotulo": "EXPERIMENTAL: apoio à decisão, não é alerta oficial",
+ "gerado_em": "2026-12-12T21:22:45-03:00",
+ "modelo_nivel": "1 h: hgb+ridge; 3 h: hgb+ridge; 6 h: hgb+rede; 12 h: hgb+rede; 24 h: hgb+rede; 48 h: hgb+rede; 72 h: hgb+rede; 168 h: hgb+ridge+rede",
+ "leitura": {
+  "nivel_m": 1.04,
+  "regua": "eclusa",
+  "hora": "2026-12-12 21:00:00",
+  "fonte": "ANA, telemetria 88690050",
+  "idade_h": 0.4
+ },
+ "cota_atencao_m": 2.1,
+ "primeiro_horizonte_com_50pct_de_atencao_h": null,
+ "primeiro_horizonte_em_que_o_limite_alto_atinge_atencao_h": null,
+ "estado_protecao": {
+  "diques": "desconhecido",
+  "cenario": "G",
+  "bombas_fracao_disponivel": null,
+  "fonte": null,
+  "registrado_em": null,
+  "avisos": []
+ },
+ "cenario_informado": "G",
+ "horizontes": [
+  {
+   "h": 0,
+   "nivel": {
+    "p05": 1.04,
+    "p50": 1.04,
+    "p95": 1.04
+   },
+   "prob_acima_atencao": 0.0,
+   "chuva_prevista_24h_mm": 0.0,
+   "cenarios": {
+    "A": {
+     "nome": "Proteção operando",
+     "domicilios": {
+      "p05": 0,
+      "p50": 0,
+      "p95": 1
+     },
+     "esperado": 1,
+     "infraestrutura_prob_50": {}
+    },
+    "B": {
+     "nome": "Capacidade parcialmente reduzida",
+     "domicilios": {
+      "p05": 59,
+      "p50": 92,
+      "p95": 159
+     },
+     "esperado": 97,
+     "infraestrutura_prob_50": {}
+    },
+    "C": {
+     "nome": "Capacidade de contenção excedida",
+     "domicilios": {
+      "p05": 0,
+      "p50": 0,
+      "p95": 1
+     },
+     "esperado": 1,
+     "infraestrutura_prob_50": {}
+    },
+    "D": {
+     "nome": "Falha informada pela Defesa Civil",
+     "domicilios": {
+      "p05": 98,
+      "p50": 160,
+      "p95": 224
+     },
+     "esperado": 160,
+     "infraestrutura_prob_50": {}
+    },
+    "E": {
+     "nome": "Casas de bombas indisponíveis",
+     "domicilios": {
+      "p05": 0,
+      "p50": 0,
+      "p95": 1
+     },
+     "esperado": 1,
+     "infraestrutura_prob_50": {}
+    },
+    "F": {
+     "nome": "Comprometimento + chuva intensa + nível alto",
+     "domicilios": {
+      "p05": 97,
+      "p50": 158,
+      "p95": 225
+     },
+     "esperado": 159,
+     "infraestrutura_prob_50": {}
+    },
+    "G": {
+     "nome": "Estado desconhecido (faixa de A a D)",
+     "domicilios": {
+      "p05": 0,
+      "p50": null,
+      "p95": 224
+     },
+     "nota": "faixa entre A e D; sem valor central porque o estado é desconhecido"
+    }
+   },
+   "situacao": "leitura atual"
+  },
+  {
+   "h": 1,
+   "nivel": {
+    "p05": 1.023,
+    "p50": 1.045,
+    "p95": 1.079
+   },
+   "prob_acima_atencao": 0.0,
+   "chuva_prevista_24h_mm": 0.0,
+   "cenarios": {
+    "A": {
+     "nome": "Proteção operando",
+     "domicilios": {
+      "p05": 0,
+      "p50": 0,
+      "p95": 2
+     },
+     "esperado": 1,
+     "infraestrutura_prob_50": {}
+    },
+    "B": {
+     "nome": "Capacidade parcialmente reduzida",
+     "domicilios": {
+      "p05": 59,
+      "p50": 94,
+      "p95": 159
+     },
+     "esperado": 99,
+     "infraestrutura_prob_50": {}
+    },
+    "C": {
+     "nome": "Capacidade de contenção excedida",
+     "domicilios": {
+      "p05": 0,
+      "p50": 0,
+      "p95": 2
+     },
+     "esperado": 1,
+     "infraestrutura_prob_50": {}
+    },
+    "D": {
+     "nome": "Falha informada pela Defesa Civil",
+     "domicilios": {
+      "p05": 100,
+      "p50": 162,
+      "p95": 230
+     },
+     "esperado": 164,
+     "infraestrutura_prob_50": {}
+    },
+    "E": {
+     "nome": "Casas de bombas indisponíveis",
+     "domicilios": {
+      "p05": 0,
+      "p50": 0,
+      "p95": 2
+     },
+     "esperado": 1,
+     "infraestrutura_prob_50": {}
+    },
+    "F": {
+     "nome": "Comprometimento + chuva intensa + nível alto",
+     "domicilios": {
+      "p05": 100,
+      "p50": 163,
+      "p95": 232
+     },
+     "esperado": 163,
+     "infraestrutura_prob_50": {}
+    },
+    "G": {
+     "nome": "Estado desconhecido (faixa de A a D)",
+     "domicilios": {
+      "p05": 0,
+      "p50": null,
+      "p95": 230
+     },
+     "nota": "faixa entre A e D; sem valor central porque o estado é desconhecido"
+    }
+   },
+   "situacao": "erro baixo, mas não melhor que repetir a leitura atual"
+  },
+  {
+   "h": 3,
+   "nivel": {
+    "p05": 0.984,
+    "p50": 1.045,
+    "p95": 1.111
+   },
+   "prob_acima_atencao": 0.0,
+   "chuva_prevista_24h_mm": 0.0,
+   "cenarios": {
+    "A": {
+     "nome": "Proteção operando",
+     "domicilios": {
+      "p05": 0,
+      "p50": 0,
+      "p95": 2
+     },
+     "esperado": 1,
+     "infraestrutura_prob_50": {}
+    },
+    "B": {
+     "nome": "Capacidade parcialmente reduzida",
+     "domicilios": {
+      "p05": 58,
+      "p50": 95,
+      "p95": 159
+     },
+     "esperado": 99,
+     "infraestrutura_prob_50": {}
+    },
+    "C": {
+     "nome": "Capacidade de contenção excedida",
+     "domicilios": {
+      "p05": 0,
+      "p50": 0,
+      "p95": 2
+     },
+     "esperado": 1,
+     "infraestrutura_prob_50": {}
+    },
+    "D": {
+     "nome": "Falha informada pela Defesa Civil",
+     "domicilios": {
+      "p05": 94,
+      "p50": 164,
+      "p95": 235
+     },
+     "esperado": 163,
+     "infraestrutura_prob_50": {}
+    },
+    "E": {
+     "nome": "Casas de bombas indisponíveis",
+     "domicilios": {
+      "p05": 0,
+      "p50": 0,
+      "p95": 2
+     },
+     "esperado": 1,
+     "infraestrutura_prob_50": {}
+    },
+    "F": {
+     "nome": "Comprometimento + chuva intensa + nível alto",
+     "domicilios": {
+      "p05": 95,
+      "p50": 163,
+      "p95": 236
+     },
+     "esperado": 164,
+     "infraestrutura_prob_50": {}
+    },
+    "G": {
+     "nome": "Estado desconhecido (faixa de A a D)",
+     "domicilios": {
+      "p05": 0,
+      "p50": null,
+      "p95": 235
+     },
+     "nota": "faixa entre A e D; sem valor central porque o estado é desconhecido"
+    }
+   },
+   "situacao": "erro baixo, mas não melhor que repetir a leitura atual"
+  },
+  {
+   "h": 6,
+   "nivel": {
+    "p05": 0.911,
+    "p50": 1.033,
+    "p95": 1.147
+   },
+   "prob_acima_atencao": 0.0,
+   "chuva_prevista_24h_mm": 0.0,
+   "cenarios": {
+    "A": {
+     "nome": "Proteção operando",
+     "domicilios": {
+      "p05": 0,
+      "p50": 0,
+      "p95": 2
+     },
+     "esperado": 1,
+     "infraestrutura_prob_50": {}
+    },
+    "B": {
+     "nome": "Capacidade parcialmente reduzida",
+     "domicilios": {
+      "p05": 54,
+      "p50": 90,
+      "p95": 160
+     },
+     "esperado": 96,
+     "infraestrutura_prob_50": {}
+    },
+    "C": {
+     "nome": "Capacidade de contenção excedida",
+     "domicilios": {
+      "p05": 0,
+      "p50": 0,
+      "p95": 2
+     },
+     "esperado": 1,
+     "infraestrutura_prob_50": {}
+    },
+    "D": {
+     "nome": "Falha informada pela Defesa Civil",
+     "domicilios": {
+      "p05": 75,
+      "p50": 155,
+      "p95": 242
+     },
+     "esperado": 157,
+     "infraestrutura_prob_50": {}
+    },
+    "E": {
+     "nome": "Casas de bombas indisponíveis",
+     "domicilios": {
+      "p05": 0,
+      "p50": 0,
+      "p95": 2
+     },
+     "esperado": 1,
+     "infraestrutura_prob_50": {}
+    },
+    "F": {
+     "nome": "Comprometimento + chuva intensa + nível alto",
+     "domicilios": {
+      "p05": 76,
+      "p50": 155,
+      "p95": 249
+     },
+     "esperado": 158,
+     "infraestrutura_prob_50": {}
+    },
+    "G": {
+     "nome": "Estado desconhecido (faixa de A a D)",
+     "domicilios": {
+      "p05": 0,
+      "p50": null,
+      "p95": 242
+     },
+     "nota": "faixa entre A e D; sem valor central porque o estado é desconhecido"
+    }
+   },
+   "situacao": "melhor no geral; na cheia de 2026 não superou a persistência"
+  },
+  {
+   "h": 12,
+   "nivel": {
+    "p05": 0.84,
+    "p50": 1.028,
+    "p95": 1.124
+   },
+   "prob_acima_atencao": 0.0,
+   "chuva_prevista_24h_mm": 1.0,
+   "cenarios": {
+    "A": {
+     "nome": "Proteção operando",
+     "domicilios": {
+      "p05": 0,
+      "p50": 0,
+      "p95": 2
+     },
+     "esperado": 1,
+     "infraestrutura_prob_50": {}
+    },
+    "B": {
+     "nome": "Capacidade parcialmente reduzida",
+     "domicilios": {
+      "p05": 47,
+      "p50": 84,
+      "p95": 156
+     },
+     "esperado": 91,
+     "infraestrutura_prob_50": {}
+    },
+    "C": {
+     "nome": "Capacidade de contenção excedida",
+     "domicilios": {
+      "p05": 0,
+      "p50": 0,
+      "p95": 2
+     },
+     "esperado": 1,
+     "infraestrutura_prob_50": {}
+    },
+    "D": {
+     "nome": "Falha informada pela Defesa Civil",
+     "domicilios": {
+      "p05": 55,
+      "p50": 147,
+      "p95": 236
+     },
+     "esperado": 147,
+     "infraestrutura_prob_50": {}
+    },
+    "E": {
+     "nome": "Casas de bombas indisponíveis",
+     "domicilios": {
+      "p05": 204,
+      "p50": 204,
+      "p95": 205
+     },
+     "esperado": 204,
+     "infraestrutura_prob_50": {}
+    },
+    "F": {
+     "nome": "Comprometimento + chuva intensa + nível alto",
+     "domicilios": {
+      "p05": 221,
+      "p50": 256,
+      "p95": 318
+     },
+     "esperado": 261,
+     "infraestrutura_prob_50": {}
+    },
+    "G": {
+     "nome": "Estado desconhecido (faixa de A a D)",
+     "domicilios": {
+      "p05": 0,
+      "p50": null,
+      "p95": 236
+     },
+     "nota": "faixa entre A e D; sem valor central porque o estado é desconhecido"
+    }
+   },
+   "situacao": "melhor no geral; na cheia de 2026 não superou a persistência"
+  },
+  {
+   "h": 24,
+   "nivel": {
+    "p05": 0.862,
+    "p50": 1.021,
+    "p95": 1.174
+   },
+   "prob_acima_atencao": 0.0,
+   "chuva_prevista_24h_mm": 4.6,
+   "cenarios": {
+    "A": {
+     "nome": "Proteção operando",
+     "domicilios": {
+      "p05": 0,
+      "p50": 0,
+      "p95": 2
+     },
+     "esperado": 1,
+     "infraestrutura_prob_50": {}
+    },
+    "B": {
+     "nome": "Capacidade parcialmente reduzida",
+     "domicilios": {
+      "p05": 49,
+      "p50": 86,
+      "p95": 161
+     },
+     "esperado": 93,
+     "infraestrutura_prob_50": {}
+    },
+    "C": {
+     "nome": "Capacidade de contenção excedida",
+     "domicilios": {
+      "p05": 0,
+      "p50": 0,
+      "p95": 2
+     },
+     "esperado": 1,
+     "infraestrutura_prob_50": {}
+    },
+    "D": {
+     "nome": "Falha informada pela Defesa Civil",
+     "domicilios": {
+      "p05": 58,
+      "p50": 149,
+      "p95": 255
+     },
+     "esperado": 152,
+     "infraestrutura_prob_50": {}
+    },
+    "E": {
+     "nome": "Casas de bombas indisponíveis",
+     "domicilios": {
+      "p05": 391,
+      "p50": 391,
+      "p95": 393
+     },
+     "esperado": 391,
+     "infraestrutura_prob_50": {}
+    },
+    "F": {
+     "nome": "Comprometimento + chuva intensa + nível alto",
+     "domicilios": {
+      "p05": 395,
+      "p50": 411,
+      "p95": 469
+     },
+     "esperado": 419,
+     "infraestrutura_prob_50": {}
+    },
+    "G": {
+     "nome": "Estado desconhecido (faixa de A a D)",
+     "domicilios": {
+      "p05": 0,
+      "p50": null,
+      "p95": 255
+     },
+     "nota": "faixa entre A e D; sem valor central porque o estado é desconhecido"
+    }
+   },
+   "situacao": "melhor no geral; na cheia de 2026 não superou a persistência"
+  },
+  {
+   "h": 48,
+   "nivel": {
+    "p05": 0.831,
+    "p50": 1.032,
+    "p95": 1.269
+   },
+   "prob_acima_atencao": 0.0,
+   "chuva_prevista_24h_mm": 55.5,
+   "cenarios": {
+    "A": {
+     "nome": "Proteção operando",
+     "domicilios": {
+      "p05": 0,
+      "p50": 0,
+      "p95": 5
+     },
+     "esperado": 1,
+     "infraestrutura_prob_50": {}
+    },
+    "B": {
+     "nome": "Capacidade parcialmente reduzida",
+     "domicilios": {
+      "p05": 45,
+      "p50": 92,
+      "p95": 180
+     },
+     "esperado": 99,
+     "infraestrutura_prob_50": {}
+    },
+    "C": {
+     "nome": "Capacidade de contenção excedida",
+     "domicilios": {
+      "p05": 0,
+      "p50": 0,
+      "p95": 5
+     },
+     "esperado": 1,
+     "infraestrutura_prob_50": {}
+    },
+    "D": {
+     "nome": "Falha informada pela Defesa Civil",
+     "domicilios": {
+      "p05": 50,
+      "p50": 158,
+      "p95": 333
+     },
+     "esperado": 170,
+     "infraestrutura_prob_50": {}
+    },
+    "E": {
+     "nome": "Casas de bombas indisponíveis",
+     "domicilios": {
+      "p05": 2820,
+      "p50": 2820,
+      "p95": 2825
+     },
+     "esperado": 2821,
+     "infraestrutura_prob_50": {
+      "estação de esgoto": 1
+     }
+    },
+    "F": {
+     "nome": "Comprometimento + chuva intensa + nível alto",
+     "domicilios": {
+      "p05": 2820,
+      "p50": 2823,
+      "p95": 2843
+     },
+     "esperado": 2826,
+     "infraestrutura_prob_50": {
+      "estação de esgoto": 1
+     }
+    },
+    "G": {
+     "nome": "Estado desconhecido (faixa de A a D)",
+     "domicilios": {
+      "p05": 0,
+      "p50": null,
+      "p95": 333
+     },
+     "nota": "faixa entre A e D; sem valor central porque o estado é desconhecido"
+    }
+   },
+   "situacao": "validado em 2 eventos não vistos; ganho sobre a persistência"
+  },
+  {
+   "h": 72,
+   "nivel": {
+    "p05": 0.839,
+    "p50": 1.055,
+    "p95": 1.282
+   },
+   "prob_acima_atencao": 0.0,
+   "chuva_prevista_24h_mm": 55.5,
+   "cenarios": {
+    "A": {
+     "nome": "Proteção operando",
+     "domicilios": {
+      "p05": 0,
+      "p50": 0,
+      "p95": 5
+     },
+     "esperado": 1,
+     "infraestrutura_prob_50": {}
+    },
+    "B": {
+     "nome": "Capacidade parcialmente reduzida",
+     "domicilios": {
+      "p05": 47,
+      "p50": 96,
+      "p95": 187
+     },
+     "esperado": 103,
+     "infraestrutura_prob_50": {}
+    },
+    "C": {
+     "nome": "Capacidade de contenção excedida",
+     "domicilios": {
+      "p05": 0,
+      "p50": 0,
+      "p95": 5
+     },
+     "esperado": 1,
+     "infraestrutura_prob_50": {}
+    },
+    "D": {
+     "nome": "Falha informada pela Defesa Civil",
+     "domicilios": {
+      "p05": 55,
+      "p50": 168,
+      "p95": 345
+     },
+     "esperado": 179,
+     "infraestrutura_prob_50": {}
+    },
+    "E": {
+     "nome": "Casas de bombas indisponíveis",
+     "domicilios": {
+      "p05": 2820,
+      "p50": 2820,
+      "p95": 2825
+     },
+     "esperado": 2821,
+     "infraestrutura_prob_50": {
+      "estação de esgoto": 1
+     }
+    },
+    "F": {
+     "nome": "Comprometimento + chuva intensa + nível alto",
+     "domicilios": {
+      "p05": 2820,
+      "p50": 2823,
+      "p95": 2843
+     },
+     "esperado": 2826,
+     "infraestrutura_prob_50": {
+      "estação de esgoto": 1
+     }
+    },
+    "G": {
+     "nome": "Estado desconhecido (faixa de A a D)",
+     "domicilios": {
+      "p05": 0,
+      "p50": null,
+      "p95": 345
+     },
+     "nota": "faixa entre A e D; sem valor central porque o estado é desconhecido"
+    }
+   },
+   "situacao": "usar com cautela em cheia: intervalo cobriu menos que o prometido"
+  },
+  {
+   "h": 168,
+   "nivel": {
+    "p05": 0.834,
+    "p50": 0.962,
+    "p95": 1.319
+   },
+   "prob_acima_atencao": 0.0,
+   "chuva_prevista_24h_mm": 55.5,
+   "cenarios": {
+    "A": {
+     "nome": "Proteção operando",
+     "domicilios": {
+      "p05": 0,
+      "p50": 0,
+      "p95": 6
+     },
+     "esperado": 2,
+     "infraestrutura_prob_50": {}
+    },
+    "B": {
+     "nome": "Capacidade parcialmente reduzida",
+     "domicilios": {
+      "p05": 43,
+      "p50": 80,
+      "p95": 185
+     },
+     "esperado": 92,
+     "infraestrutura_prob_50": {}
+    },
+    "C": {
+     "nome": "Capacidade de contenção excedida",
+     "domicilios": {
+      "p05": 0,
+      "p50": 0,
+      "p95": 6
+     },
+     "esperado": 2,
+     "infraestrutura_prob_50": {}
+    },
+    "D": {
+     "nome": "Falha informada pela Defesa Civil",
+     "domicilios": {
+      "p05": 46,
+      "p50": 138,
+      "p95": 369
+     },
+     "esperado": 162,
+     "infraestrutura_prob_50": {}
+    },
+    "E": {
+     "nome": "Casas de bombas indisponíveis",
+     "domicilios": {
+      "p05": 2820,
+      "p50": 2820,
+      "p95": 2826
+     },
+     "esperado": 2822,
+     "infraestrutura_prob_50": {
+      "estação de esgoto": 1
+     }
+    },
+    "F": {
+     "nome": "Comprometimento + chuva intensa + nível alto",
+     "domicilios": {
+      "p05": 2820,
+      "p50": 2822,
+      "p95": 2847
+     },
+     "esperado": 2827,
+     "infraestrutura_prob_50": {
+      "estação de esgoto": 1
+     }
+    },
+    "G": {
+     "nome": "Estado desconhecido (faixa de A a D)",
+     "domicilios": {
+      "p05": 0,
+      "p50": null,
+      "p95": 369
+     },
+     "nota": "faixa entre A e D; sem valor central porque o estado é desconhecido"
+    }
+   },
+   "situacao": "não confiável em cheia: intervalo falhou no teste"
+  }
+ ],
+ "avisos": [],
+ "limites": [
+  "Para decidir, olhe o limite alto (p95), não o valor central: nos testes o central avisou só 15% a 25% das passagens de 2,10 m com 24 h de antecedência; o limite alto avisou todas, com alarmes falsos.",
+  "Em subidas rápidas o modelo atrasa: o nível medido ficou acima do intervalo na maior parte das horas com subida de 20 cm ou mais.",
+  "Números são CONDICIONAIS a cada cenário. Não existe probabilidade de falha de dique neste modelo.",
+  "A curva de alagamento foi calibrada em um único evento com rótulo por domicílio (maio/2024).",
+  "Não inclui alagamento por chuva fora dos compartimentos: em 2024, cerca de 5,7% das casas sem ligação com o nível também foram cadastradas.",
+  "Cenários E e F (chuva acumulada) não foram validados e tendem a superestimar: toda a água vai para a parte baixa do compartimento.",
+  "Capacidade das bombas: soma publicada pela imprensa, sem confirmação do SANEP."
+ ]
+}

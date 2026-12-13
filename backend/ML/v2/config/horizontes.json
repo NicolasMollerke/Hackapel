@@ -1,0 +1,113 @@
+{
+ "regra": "src/horizontes.py",
+ "horizontes": {
+  "1": "erro baixo, mas não melhor que repetir a leitura atual",
+  "3": "erro baixo, mas não melhor que repetir a leitura atual",
+  "6": "melhor no geral; na cheia de 2026 não superou a persistência",
+  "12": "melhor no geral; na cheia de 2026 não superou a persistência",
+  "24": "melhor no geral; na cheia de 2026 não superou a persistência",
+  "48": "validado em 2 eventos não vistos; ganho sobre a persistência",
+  "72": "usar com cautela em cheia: intervalo cobriu menos que o prometido",
+  "168": "não confiável em cheia: intervalo falhou no teste"
+ },
+ "detalhe": {
+  "1": {
+   "razao_geral": [
+    1.2,
+    1.0
+   ],
+   "razao_cheia": [
+    1.28,
+    1.52
+   ],
+   "cobertura_minima_em_cheia": 0.93
+  },
+  "3": {
+   "razao_geral": [
+    1.28,
+    1.03
+   ],
+   "razao_cheia": [
+    1.48,
+    1.85
+   ],
+   "cobertura_minima_em_cheia": 0.95
+  },
+  "6": {
+   "razao_geral": [
+    0.95,
+    0.95
+   ],
+   "razao_cheia": [
+    0.95,
+    1.54
+   ],
+   "cobertura_minima_em_cheia": 0.96
+  },
+  "12": {
+   "razao_geral": [
+    0.92,
+    0.9
+   ],
+   "razao_cheia": [
+    0.9,
+    1.32
+   ],
+   "cobertura_minima_em_cheia": 0.94
+  },
+  "24": {
+   "razao_geral": [
+    0.79,
+    0.89
+   ],
+   "razao_cheia": [
+    0.74,
+    1.12
+   ],
+   "cobertura_minima_em_cheia": 0.86
+  },
+  "48": {
+   "razao_geral": [
+    0.83,
+    0.8
+   ],
+   "razao_cheia": [
+    0.73,
+    0.89
+   ],
+   "cobertura_minima_em_cheia": 0.82
+  },
+  "72": {
+   "razao_geral": [
+    0.79,
+    0.8
+   ],
+   "razao_cheia": [
+    0.68,
+    0.89
+   ],
+   "cobertura_minima_em_cheia": 0.75
+  },
+  "168": {
+   "razao_geral": [
+    0.9,
+    0.83
+   ],
+   "razao_cheia": [
+    0.81,
+    1.01
+   ],
+   "cobertura_minima_em_cheia": 0.52
+  }
+ },
+ "mae_validacao_cm": {
+  "1": 1.2380043806583196,
+  "3": 3.2480524963247106,
+  "6": 5.344620014246146,
+  "12": 6.671391171342432,
+  "24": 7.299904816347687,
+  "48": 8.16474283980267,
+  "72": 8.581360690048934,
+  "168": 10.024654862624036
+ }
+}
