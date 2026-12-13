@@ -1,0 +1,6 @@
+mecanismo,casas,cadastro_2024,mapa_ufpel,simulador_v1,acertos_v1,falsos_v1
+"1 ligado ao canal/lagoa (entrada <= 2,60 m)",4799,4667,4556,4796,4664,132
+"2a compartimento com passagem entre 2,60 e 2,95 m",19021,1368,556,18513,1275,17238
+"2b depressão cercada por terreno > 2,95 m",3510,1360,923,2331,887,1444
+"3 acima da água (2,95-6 m): chuva, drenagem ou borda do polígono",20393,2039,132,396,120,276
+4 terreno alto (> 6 m): só chuva/drenagem explica,107819,1214,0,0,0,0

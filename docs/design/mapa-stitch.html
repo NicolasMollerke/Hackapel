@@ -1,0 +1,609 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mapa — Defesa Civil Pelotas</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="e8c118ed72efb764===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'risk-normal': '#006D30',
+        'on-risk-normal': '#FFFFFF',
+        'risk-normal-container': '#95F8A7',
+        'on-risk-normal-container': '#00210A',
+        'risk-attention': '#805600',
+        'on-risk-attention': '#FFFFFF',
+        'risk-attention-container': '#FFDDB0',
+        'on-risk-attention-container': '#281800',
+        'risk-prepare': '#AC3400',
+        'on-risk-prepare': '#FFFFFF',
+        'risk-prepare-container': '#FFDBD0',
+        'on-risk-prepare-container': '#390C00',
+        'risk-evacuate': '#B91C1C',
+        'on-risk-evacuate': '#FFFFFF',
+        'risk-evacuate-container': '#FFDAD6',
+        'on-risk-evacuate-container': '#410002',
+        'light-primary': '#001835',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F2D52',
+        'light-on-primary-container': '#A1BBE8',
+        'light-secondary': '#2D3746',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#646D7F',
+        'light-on-secondary-container': '#FFFFFF',
+        'light-error': '#740006',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#CF2D29',
+        'light-on-error-container': '#FFFFFF',
+        'light-background': '#F8F9FF',
+        'light-on-background': '#0D1C2E',
+        'light-surface': '#F8F9FF',
+        'light-surface-dim': '#B9C7DF',
+        'light-surface-bright': '#F8F9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFF4FF',
+        'light-surface-container': '#DCE9FF',
+        'light-surface-container-high': '#CFDEF6',
+        'light-surface-container-highest': '#C4D3EB',
+        'light-on-surface': '#031223',
+        'light-surface-variant': '#E0E2EB',
+        'light-on-surface-variant': '#33363D',
+        'light-outline': '#4F525A',
+        'light-outline-variant': '#6A6D75',
+        'light-inverse-surface': '#233144',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#ADC8F5',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Red Hat Text"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;family=Red+Hat+Mono:wght@600&amp;family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-light-surface flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Topo institucional com status Online/Offline e horário da última atualização -->
+    <header class="sticky top-0 z-30 bg-light-primary text-light-on-primary px-gutter-lg py-gutter-md border-b-2 border-light-outline">
+      <div class="flex items-center justify-between gap-gutter-sm mb-gutter-xs">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">shield</span>
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-primary">Defesa Civil Pelotas</span>
+        </div>
+        <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-primary-container tabular-nums">14:32</span>
+      </div>
+
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-primary-container text-light-on-primary border border-light-on-primary-container">
+          <span class="material-symbols-outlined text-label-md" aria-hidden="true">cloud_done</span>
+          <span data-design-text-token="label-md" class="font-headline text-label-md">Online</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-headline text-label-sm text-light-on-primary-container tabular-nums">Atualizado às 14h30</span>
+      </div>
+    </header>
+
+    <!-- Conteúdo principal: Mapa em tela cheia com cartões sobrepostos -->
+    <main class="flex-1 flex flex-col relative bg-light-surface">
+
+      <!-- Área do Mapa em Tela Cheia -->
+      <section aria-label="Mapa de áreas de risco e abrigos em Pelotas" class="relative w-full flex-1 min-h-[440px] bg-light-surface overflow-hidden">
+        <!-- SVG cartográfico de Pelotas (RS) com malha viária, hidrografia e zonas de risco orgânicas -->
+        <svg viewBox="0 0 390 460" class="w-full h-full object-cover block" role="img" aria-label="Mapa cartográfico de Pelotas com zonas de risco de enchente contornando o Canal São Gonçalo e a Lagoa dos Patos">
+          <!-- Base territorial neutra -->
+          <rect x="0" y="0" width="390" height="460" fill="#F4F6FA"></rect>
+
+          <!-- Parques e áreas verdes neutras (Parque da Baronesa, Praça Coronel Pedro Osório) -->
+          <path d="M 155 248 Q 172 244 178 258 Q 170 268 154 264 Z" fill="#E3ECE6"></path>
+          <rect x="78" y="218" width="16" height="14" rx="2" fill="#E3ECE6"></rect>
+
+          <!-- Malha viária secundária (ruas de bairro) -->
+          <g stroke="#E2E8F2" stroke-width="1.2">
+            <!-- Centro / Fragata -->
+            <line x1="10" y1="125" x2="250" y2="125"></line>
+            <line x1="10" y1="145" x2="255" y2="145"></line>
+            <line x1="10" y1="165" x2="260" y2="165"></line>
+            <line x1="10" y1="185" x2="265" y2="185"></line>
+            <line x1="10" y1="205" x2="275" y2="205"></line>
+            <line x1="10" y1="245" x2="285" y2="245"></line>
+            <line x1="10" y1="265" x2="285" y2="265"></line>
+            <line x1="35" y1="95" x2="35" y2="335"></line>
+            <line x1="58" y1="95" x2="58" y2="345"></line>
+            <line x1="82" y1="95" x2="82" y2="355"></line>
+            <line x1="105" y1="95" x2="105" y2="365"></line>
+            <line x1="145" y1="95" x2="145" y2="355"></line>
+            <line x1="175" y1="95" x2="175" y2="345"></line>
+            <line x1="205" y1="105" x2="205" y2="335"></line>
+            <line x1="235" y1="125" x2="235" y2="325"></line>
+            <!-- Laranjal -->
+            <line x1="260" y1="165" x2="315" y2="165"></line>
+            <line x1="265" y1="190" x2="320" y2="190"></line>
+            <line x1="265" y1="215" x2="325" y2="215"></line>
+            <line x1="265" y1="240" x2="325" y2="240"></line>
+            <line x1="265" y1="265" x2="315" y2="265"></line>
+            <line x1="285" y1="150" x2="285" y2="315"></line>
+            <line x1="305" y1="155" x2="305" y2="295"></line>
+          </g>
+
+          <!-- Hidrografia: Lagoa dos Patos (Leste), Arroio Pelotas e Canal São Gonçalo (Sul) -->
+          <path d="M 328 0 Q 320 65 325 130 Q 332 195 338 250 Q 334 305 312 342 Q 285 375 235 385 Q 175 398 115 384 Q 55 370 0 388 L 0 460 L 390 460 L 390 0 Z" fill="#C7DCF7"></path>
+          <!-- Contorno de margem da água -->
+          <path d="M 328 0 Q 320 65 325 130 Q 332 195 338 250 Q 334 305 312 342 Q 285 375 235 385 Q 175 398 115 384 Q 55 370 0 388" fill="none" stroke="#93B4E0" stroke-width="2"></path>
+          <!-- Arroio Pelotas serpenteando até o Canal São Gonçalo -->
+          <path d="M 248 92 Q 238 135 252 178 Q 266 225 246 275 Q 232 325 245 382" fill="none" stroke="#93B4E0" stroke-width="4" stroke-linecap="round"></path>
+          <path d="M 248 92 Q 238 135 252 178 Q 266 225 246 275 Q 232 325 245 382" fill="none" stroke="#C7DCF7" stroke-width="2" stroke-linecap="round"></path>
+
+          <!-- Camada opcional: Áreas alagadas em 2024 (oculta por padrão) -->
+          <g id="layer-2024" hidden>
+            <path d="M 0 262 Q 65 252 130 264 Q 195 275 245 220 Q 282 175 328 165 L 336 255 Q 325 328 282 365 Q 225 392 140 384 Q 60 374 0 386 Z" fill="#ADC8F5" fill-opacity="0.4" stroke="#0F2D52" stroke-width="1.5" stroke-dasharray="4 4"></path>
+          </g>
+
+          <!-- Camada: Previsão atual (Zonas de risco orgânicas contornando rios, lagoa e relevo) -->
+          <g id="layer-forecast">
+            <!-- Zona Amarela (Atenção): Areal / transição costeira -->
+            <path id="zone-areal" data-zone="areal" d="M 162 238 Q 198 220 236 232 Q 258 240 258 272 Q 252 315 244 358 Q 208 372 174 364 Q 158 320 162 238 Z" fill="#FFDDB0" fill-opacity="0.72" stroke="#805600" stroke-width="2.2" class="cursor-pointer"></path>
+
+            <!-- Zona Laranja (Preparar saída): Porto / Passo dos Negros contornando o Canal São Gonçalo -->
+            <path id="zone-porto" data-zone="porto" d="M 8 282 Q 48 268 95 274 Q 145 280 172 308 Q 182 344 166 382 Q 112 372 58 378 Q 22 380 8 386 Z" fill="#FFDBD0" fill-opacity="0.75" stroke="#AC3400" stroke-width="2.2" class="cursor-pointer"></path>
+
+            <!-- Zona Vermelha (Evacuar): Laranjal / Valverde contornando a Lagoa dos Patos -->
+            <path id="zone-laranjal" data-zone="laranjal" d="M 262 152 Q 296 142 325 148 Q 334 205 336 254 Q 330 308 308 338 Q 278 352 252 342 Q 246 285 258 232 Q 266 190 262 152 Z" fill="#FFDAD6" fill-opacity="0.76" stroke="#B91C1C" stroke-width="2.2" class="cursor-pointer"></path>
+          </g>
+
+          <!-- Vias arteriais principais (estilo mapa: borda cinza + miolo branco) -->
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Contorno / BR-116 -->
+            <path d="M 8 158 Q 52 108 135 98 Q 205 92 268 112" stroke="#94A3B8" stroke-width="5.5"></path>
+            <path d="M 8 158 Q 52 108 135 98 Q 205 92 268 112" stroke="#FFFFFF" stroke-width="3"></path>
+            <!-- Av. Bento Gonçalves -->
+            <path d="M 14 226 Q 110 222 195 226 Q 252 228 292 214" stroke="#64748B" stroke-width="5"></path>
+            <path d="M 14 226 Q 110 222 195 226 Q 252 228 292 214" stroke="#FFFFFF" stroke-width="2.8"></path>
+            <!-- Av. Dom Joaquim -->
+            <path d="M 122 96 Q 124 185 118 275 Q 116 325 112 372" stroke="#64748B" stroke-width="4.5"></path>
+            <path d="M 122 96 Q 124 185 118 275 Q 116 325 112 372" stroke="#FFFFFF" stroke-width="2.4"></path>
+            <!-- Av. Ferreira Viana / Adolfo Fetter -->
+            <path d="M 168 225 Q 220 202 275 198 Q 305 196 326 202" stroke="#64748B" stroke-width="4"></path>
+            <path d="M 168 225 Q 220 202 275 198 Q 305 196 326 202" stroke="#FFFFFF" stroke-width="2.2"></path>
+            <!-- Av. Duque de Caxias -->
+            <path d="M 12 204 Q 62 206 118 212" stroke="#64748B" stroke-width="4"></path>
+            <path d="M 12 204 Q 62 206 118 212" stroke="#FFFFFF" stroke-width="2.2"></path>
+          </g>
+
+          <!-- Rótulos cartográficos de bairros, vias e águas -->
+          <text x="68" y="138" text-anchor="middle" fill="#33363D" font-family="Red Hat Text, sans-serif" font-size="10.5" font-weight="700">Centro</text>
+          <text x="182" y="134" text-anchor="middle" fill="#33363D" font-family="Red Hat Text, sans-serif" font-size="10.5" font-weight="700">Três Vendas</text>
+          <text x="58" y="194" text-anchor="middle" fill="#33363D" font-family="Red Hat Text, sans-serif" font-size="10.5" font-weight="700">Fragata</text>
+
+          <text x="64" y="238" fill="#1E293B" font-family="Lato, sans-serif" font-size="9.5" font-weight="700">Av. Bento Gonçalves</text>
+          <text x="128" y="172" fill="#1E293B" font-family="Lato, sans-serif" font-size="9.5" font-weight="700">Av. Dom Joaquim</text>
+          <text x="358" y="176" text-anchor="middle" fill="#0F2D52" font-family="Red Hat Text, sans-serif" font-size="10.5" font-weight="700">Lagoa</text>
+          <text x="358" y="189" text-anchor="middle" fill="#0F2D52" font-family="Red Hat Text, sans-serif" font-size="10.5" font-weight="700">dos Patos</text>
+          <text x="158" y="418" text-anchor="middle" fill="#0F2D52" font-family="Red Hat Text, sans-serif" font-size="11" font-weight="700">Canal São Gonçalo</text>
+
+          <!-- Rótulos das zonas de risco -->
+          <text x="207" y="282" text-anchor="middle" fill="#281800" font-family="Red Hat Text, sans-serif" font-size="10.5" font-weight="700">Areal</text>
+          <rect x="182" y="288" width="50" height="15" rx="4" fill="#805600"></rect>
+          <text x="207" y="298.5" text-anchor="middle" fill="#FFFFFF" font-family="Red Hat Text, sans-serif" font-size="8.5" font-weight="700">ATENÇÃO</text>
+
+          <text x="86" y="330" text-anchor="middle" fill="#390C00" font-family="Red Hat Text, sans-serif" font-size="10" font-weight="700">Porto / Passo dos Negros</text>
+          <rect x="42" y="336" width="88" height="15" rx="4" fill="#AC3400"></rect>
+          <text x="86" y="346.5" text-anchor="middle" fill="#FFFFFF" font-family="Red Hat Text, sans-serif" font-size="8.5" font-weight="700">PREPARAR SAÍDA</text>
+
+          <text x="294" y="246" text-anchor="middle" fill="#410002" font-family="Red Hat Text, sans-serif" font-size="10.5" font-weight="700">Laranjal</text>
+          <rect x="269" y="252" width="50" height="15" rx="4" fill="#B91C1C"></rect>
+          <text x="294" y="262.5" text-anchor="middle" fill="#FFFFFF" font-family="Red Hat Text, sans-serif" font-size="8.5" font-weight="700">EVACUAR</text>
+
+          <!-- Rota até o abrigo mais próximo seguindo as vias -->
+          <path id="route-path" d="M 88 298 L 116 298 L 118 225 L 76 225 L 76 158" fill="none" stroke="#001835" stroke-width="3.5" stroke-dasharray="6 5" stroke-linecap="round" stroke-linejoin="round"></path>
+
+          <!-- Camada: Abrigos (ícone de casa fora das zonas de risco) -->
+          <g id="layer-shelters">
+            <!-- Abrigo 1: Ginásio Municipal Karosso (Centro - fora de risco) -->
+            <g transform="translate(76, 158)">
+              <circle cx="0" cy="0" r="15" fill="#001835" stroke="#FFFFFF" stroke-width="2.5"></circle>
+              <path d="M -6 1 L 0 -5 L 6 1 L 6 6 L 2 6 L 2 2 L -2 2 L -2 6 L -6 6 Z" fill="#FFFFFF"></path>
+            </g>
+            <!-- Abrigo 2: Escola Bibiano de Almeida (Fragata - fora de risco) -->
+            <g transform="translate(42, 206)">
+              <circle cx="0" cy="0" r="13" fill="#001835" stroke="#FFFFFF" stroke-width="2"></circle>
+              <path d="M -5 1 L 0 -4 L 5 1 L 5 5 L 1.5 5 L 1.5 2 L -1.5 2 L -1.5 5 L -5 5 Z" fill="#FFFFFF"></path>
+            </g>
+            <!-- Abrigo 3: Ginásio do SESC (Três Vendas - fora de risco) -->
+            <g transform="translate(196, 150)">
+              <circle cx="0" cy="0" r="13" fill="#001835" stroke="#FFFFFF" stroke-width="2"></circle>
+              <path d="M -5 1 L 0 -4 L 5 1 L 5 5 L 1.5 5 L 1.5 2 L -1.5 2 L -1.5 5 L -5 5 Z" fill="#FFFFFF"></path>
+            </g>
+          </g>
+
+          <!-- Ponto azul com a localização do usuário (dentro da zona laranja) -->
+          <g transform="translate(88, 298)">
+            <circle cx="0" cy="0" r="14" fill="#0F2D52" fill-opacity="0.22"></circle>
+            <circle cx="0" cy="0" r="8" fill="#0F2D52" stroke="#FFFFFF" stroke-width="3"></circle>
+          </g>
+        </svg>
+
+        <!-- Cartão fixo no topo sobre o mapa: status de risco do usuário + nível Canal São Gonçalo -->
+        <div class="absolute top-3 left-3 right-3 z-10">
+          <div id="user-risk-banner" role="status" class="w-full rounded-md bg-risk-prepare text-on-risk-prepare border-2 border-light-surface-container-lowest px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div class="flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">directions_run</span>
+                <span data-design-text-token="title-md" class="font-headline text-title-md text-on-risk-prepare">Você está numa área de risco – Prepare a saída</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-md" class="font-headline text-label-md text-on-risk-prepare">Canal São Gonçalo: 2,6 m em 5 dias</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Legenda compacta no canto inferior esquerdo do mapa -->
+        <div class="absolute bottom-3 left-3 z-10 bg-light-surface-container-lowest border-2 border-light-outline rounded-md px-gutter-sm py-gutter-xs flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-xs">
+            <span class="w-3 h-3 rounded-full bg-risk-evacuate shrink-0" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm" class="font-headline text-label-sm text-light-on-surface">Vermelho: Evacuar</span>
+          </div>
+          <div class="flex items-center gap-gutter-xs">
+            <span class="w-3 h-3 rounded-full bg-risk-prepare shrink-0" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm" class="font-headline text-label-sm text-light-on-surface">Laranja: Preparar saída</span>
+          </div>
+          <div class="flex items-center gap-gutter-xs">
+            <span class="w-3 h-3 rounded-full bg-risk-attention shrink-0" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm" class="font-headline text-label-sm text-light-on-surface">Amarelo: Atenção</span>
+          </div>
+        </div>
+
+        <!-- Botão de Camadas + Centralizar GPS no canto inferior direito do mapa -->
+        <div class="absolute bottom-3 right-3 z-10 flex flex-col items-end gap-gutter-sm">
+          <button id="btn-layers" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" aria-expanded="false" aria-controls="layers-menu" class="min-h-[48px] px-gutter-md py-gutter-sm bg-light-surface-container-lowest text-light-primary border-2 border-light-outline rounded inline-flex items-center gap-gutter-xs hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">layers</span>
+            <span data-design-text-token="label-md" class="font-headline text-label-md">Camadas</span>
+          </button>
+
+          <button id="btn-center-gps" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Centralizar minha localização" class="w-12 h-12 bg-light-surface-container-lowest text-light-primary border-2 border-light-outline rounded inline-flex items-center justify-center hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">my_location</span>
+          </button>
+        </div>
+
+        <!-- Menu de Camadas (abre ao tocar em Camadas) -->
+        <div id="layers-menu" hidden role="dialog" aria-label="Camadas do mapa" class="absolute bottom-16 right-3 z-20 w-64 bg-light-surface-container-lowest border-2 border-light-outline rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-xs">
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Camadas do mapa</span>
+            <button id="btn-close-layers" type="button" aria-label="Fechar camadas" class="w-8 h-8 inline-flex items-center justify-center rounded text-light-on-surface hover:bg-light-surface-container-low">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+            </button>
+          </div>
+          <label class="flex items-center justify-between gap-gutter-sm py-gutter-xs cursor-pointer">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Previsão atual</span>
+            <input type="checkbox" id="toggle-forecast" checked class="w-5 h-5 rounded border-light-outline text-light-primary focus:ring-light-primary">
+          </label>
+          <label class="flex items-center justify-between gap-gutter-sm py-gutter-xs cursor-pointer">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Áreas alagadas em 2024</span>
+            <input type="checkbox" id="toggle-2024" class="w-5 h-5 rounded border-light-outline text-light-primary focus:ring-light-primary">
+          </label>
+          <label class="flex items-center justify-between gap-gutter-sm py-gutter-xs cursor-pointer">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Terreno baixo (até 4 m)</span>
+            <input type="checkbox" class="w-5 h-5 rounded border-light-outline text-light-primary focus:ring-light-primary">
+          </label>
+          <label class="flex items-center justify-between gap-gutter-sm py-gutter-xs cursor-pointer">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Abrigos</span>
+            <input type="checkbox" id="toggle-shelters" checked class="w-5 h-5 rounded border-light-outline text-light-primary focus:ring-light-primary">
+          </label>
+          <label class="flex items-center justify-between gap-gutter-sm py-gutter-xs cursor-pointer">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">UBS e hospitais</span>
+            <input type="checkbox" class="w-5 h-5 rounded border-light-outline text-light-primary focus:ring-light-primary">
+          </label>
+          <label class="flex items-center justify-between gap-gutter-sm py-gutter-xs cursor-pointer">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Relatos de moradores</span>
+            <input type="checkbox" class="w-5 h-5 rounded border-light-outline text-light-primary focus:ring-light-primary">
+          </label>
+        </div>
+
+        <!-- Cartão de detalhe ao tocar numa zona colorida do mapa -->
+        <article id="zone-detail-card" hidden role="dialog" aria-label="Detalhes da zona de risco" class="absolute inset-x-3 bottom-3 z-20 bg-light-surface-container-lowest border-2 border-light-outline rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <span id="zone-badge" data-design-text-token="label-sm" class="inline-flex self-start px-gutter-sm py-gutter-xs rounded-full bg-risk-prepare text-on-risk-prepare font-headline text-label-sm">Preparar saída</span>
+              <h2 id="zone-name" data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Porto / Passo dos Negros</h2>
+            </div>
+            <button id="btn-close-zone" type="button" aria-label="Fechar detalhes da zona" class="w-10 h-10 inline-flex items-center justify-center rounded text-light-on-surface hover:bg-light-surface-container-low">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">close</span>
+            </button>
+          </div>
+          <p id="zone-action" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Organize documentos, medicamentos e prepare saída imediata para área alta.</p>
+          <p id="zone-households" data-design-text-token="label-md" class="font-headline text-label-md text-light-on-surface-variant tabular-nums">3.420 domicílios na área</p>
+          <p id="zone-shelter" data-design-text-token="label-md" class="font-headline text-label-md text-light-primary">Abrigo indicado: Ginásio Municipal Karosso</p>
+        </article>
+      </section>
+
+      <!-- Painel inferior deslizante de abrigos -->
+      <section id="shelter-sheet" aria-label="Abrigo mais próximo e lista de abrigos" class="w-full bg-light-surface-container-lowest border-t-2 border-light-outline px-gutter-lg pt-gutter-sm pb-gutter-lg flex flex-col gap-gutter-md">
+        <!-- Alça / Botão para expandir a lista completa -->
+        <button id="btn-toggle-sheet" type="button" aria-expanded="false" aria-controls="shelter-list-expanded" class="w-full py-gutter-xs flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant hover:text-light-primary">
+          <span class="w-10 h-1 rounded-full bg-light-outline-variant" aria-hidden="true"></span>
+          <span id="sheet-toggle-label" data-design-text-token="label-md" class="font-headline text-label-md">Ver todos os abrigos e filtros</span>
+        </button>
+
+        <!-- Destaque do abrigo mais próximo -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="w-full flex flex-col gap-gutter-sm">
+          <header class="flex items-start justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-component-id="badge-risk-normal" data-component-type="badge" data-component-variant="status" class="inline-flex self-start items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-risk-normal-container text-on-risk-normal-container">
+                <span class="material-symbols-outlined text-label-sm" aria-hidden="true">verified_user</span>
+                <span data-design-text-token="label-sm" class="font-headline text-label-sm">Fora da área de risco</span>
+              </span>
+              <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Ginásio Municipal Karosso</h2>
+            </div>
+            <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-primary shrink-0">
+              <span data-design-text-token="label-md" class="font-headline text-label-md tabular-nums">1,1 km</span>
+            </span>
+          </header>
+
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant tabular-nums">42 de 120 vagas disponíveis</p>
+
+          <footer>
+            <button id="btn-route" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full min-h-[52px] px-gutter-xl py-gutter-md bg-light-primary text-light-on-primary rounded font-headline font-bold inline-flex items-center justify-center gap-gutter-sm hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">directions</span>
+              <span id="btn-route-label" data-design-text-token="label-lg" class="font-headline text-label-lg">Como chegar</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Lista completa de abrigos e filtros (exibida ao puxar/expandir o painel) -->
+        <div id="shelter-list-expanded" hidden class="flex flex-col gap-gutter-md pt-gutter-sm border-t border-light-outline-variant">
+          <div class="flex flex-wrap gap-gutter-sm" role="group" aria-label="Filtrar abrigos">
+            <button type="button" class="filter-chip min-h-[40px] px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-headline text-label-md" aria-pressed="true">Com vagas</button>
+            <button type="button" class="filter-chip min-h-[40px] px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline font-headline text-label-md" aria-pressed="false">Aceita animais</button>
+            <button type="button" class="filter-chip min-h-[40px] px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline font-headline text-label-md" aria-pressed="false">Acessível</button>
+          </div>
+
+          <ul class="flex flex-col gap-gutter-sm">
+            <li class="p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low flex items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Escola Bibiano de Almeida</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant tabular-nums">1,8 km • 18 de 80 vagas • Aceita animais</span>
+              </div>
+              <button type="button" class="min-h-[44px] px-gutter-md rounded bg-light-primary text-light-on-primary font-headline text-label-md shrink-0">Ir</button>
+            </li>
+            <li class="p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low flex items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Ginásio do SESC Pelotas</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant tabular-nums">2,4 km • 65 de 150 vagas • Acessível</span>
+              </div>
+              <button type="button" class="min-h-[44px] px-gutter-md rounded bg-light-primary text-light-on-primary font-headline text-label-md shrink-0">Ir</button>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Barra inferior flutuante e arredondada com as 4 abas solicitadas -->
+    <div class="sticky bottom-0 z-30 w-full px-gutter-md pb-gutter-md pt-gutter-sm bg-light-surface-container-lowest">
+      <nav data-component-id="tabs-bottom-nav" data-component-type="tabs" data-component-variant="with-icon" aria-label="Navegação principal" class="w-full bg-light-surface-container-lowest border-2 border-light-outline rounded-lg p-gutter-xs grid grid-cols-4 gap-gutter-xs">
+        <a href="#alertas" aria-current="false" class="min-h-[60px] py-gutter-xs px-gutter-xs rounded-md flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">notifications_active</span>
+          <span data-design-text-token="label-md" class="font-headline text-label-md">Alertas</span>
+        </a>
+        <a href="#mapa" aria-current="page" class="min-h-[60px] py-gutter-xs px-gutter-xs rounded-md flex flex-col items-center justify-center gap-gutter-xs bg-light-primary text-light-on-primary">
+          <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">map</span>
+          <span data-design-text-token="label-md" class="font-headline text-label-md">Mapa</span>
+        </a>
+        <a href="#socorro" aria-current="false" class="min-h-[60px] py-gutter-xs px-gutter-xs rounded-md flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">sos</span>
+          <span data-design-text-token="label-md" class="font-headline text-label-md">Socorro</span>
+        </a>
+        <a href="#relatos" aria-current="false" class="min-h-[60px] py-gutter-xs px-gutter-xs rounded-md flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">campaign</span>
+          <span data-design-text-token="label-md" class="font-headline text-label-md">Relatos</span>
+        </a>
+      </nav>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      var btnLayers = document.getElementById('btn-layers');
+      var layersMenu = document.getElementById('layers-menu');
+      var btnCloseLayers = document.getElementById('btn-close-layers');
+      if (btnLayers && layersMenu) {
+        btnLayers.addEventListener('click', function () {
+          var isHidden = layersMenu.hasAttribute('hidden');
+          if (isHidden) {
+            layersMenu.removeAttribute('hidden');
+            btnLayers.setAttribute('aria-expanded', 'true');
+          } else {
+            layersMenu.setAttribute('hidden', '');
+            btnLayers.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+      if (btnCloseLayers && layersMenu) {
+        btnCloseLayers.addEventListener('click', function () {
+          layersMenu.setAttribute('hidden', '');
+          btnLayers.setAttribute('aria-expanded', 'false');
+        });
+      }
+
+      var toggleForecast = document.getElementById('toggle-forecast');
+      var layerForecast = document.getElementById('layer-forecast');
+      if (toggleForecast && layerForecast) {
+        toggleForecast.addEventListener('change', function () {
+          if (toggleForecast.checked) layerForecast.removeAttribute('hidden');
+          else layerForecast.setAttribute('hidden', '');
+        });
+      }
+
+      var toggle2024 = document.getElementById('toggle-2024');
+      var layer2024 = document.getElementById('layer-2024');
+      if (toggle2024 && layer2024) {
+        toggle2024.addEventListener('change', function () {
+          if (toggle2024.checked) layer2024.removeAttribute('hidden');
+          else layer2024.setAttribute('hidden', '');
+        });
+      }
+
+      var toggleShelters = document.getElementById('toggle-shelters');
+      var layerShelters = document.getElementById('layer-shelters');
+      if (toggleShelters && layerShelters) {
+        toggleShelters.addEventListener('change', function () {
+          if (toggleShelters.checked) layerShelters.removeAttribute('hidden');
+          else layerShelters.setAttribute('hidden', '');
+        });
+      }
+
+      var btnToggleSheet = document.getElementById('btn-toggle-sheet');
+      var sheetExpanded = document.getElementById('shelter-list-expanded');
+      var sheetLabel = document.getElementById('sheet-toggle-label');
+      if (btnToggleSheet && sheetExpanded) {
+        btnToggleSheet.addEventListener('click', function () {
+          var isHidden = sheetExpanded.hasAttribute('hidden');
+          if (isHidden) {
+            sheetExpanded.removeAttribute('hidden');
+            btnToggleSheet.setAttribute('aria-expanded', 'true');
+            sheetLabel.textContent = 'Recolher lista de abrigos';
+          } else {
+            sheetExpanded.setAttribute('hidden', '');
+            btnToggleSheet.setAttribute('aria-expanded', 'false');
+            sheetLabel.textContent = 'Ver todos os abrigos e filtros';
+          }
+        });
+      }
+
+      var zoneData = {
+        laranjal: {
+          badge: 'Evacuar',
+          badgeClass: 'bg-risk-evacuate text-on-risk-evacuate',
+          name: 'Laranjal / Valverde',
+          action: 'Saia imediatamente da região para local alto ou abrigo.',
+          households: '5.180 domicílios na área',
+          shelter: 'Abrigo indicado: Ginásio do SESC Pelotas'
+        },
+        porto: {
+          badge: 'Preparar saída',
+          badgeClass: 'bg-risk-prepare text-on-risk-prepare',
+          name: 'Porto / Passo dos Negros',
+          action: 'Organize documentos, medicamentos e prepare saída para área alta.',
+          households: '3.420 domicílios na área',
+          shelter: 'Abrigo indicado: Ginásio Municipal Karosso'
+        },
+        areal: {
+          badge: 'Atenção',
+          badgeClass: 'bg-risk-attention text-on-risk-attention',
+          name: 'Areal',
+          action: 'Acompanhe o nível do Canal São Gonçalo e eleve móveis.',
+          households: '2.150 domicílios na área',
+          shelter: 'Abrigo indicado: Ginásio do SESC Pelotas'
+        }
+      };
+
+      var zoneCard = document.getElementById('zone-detail-card');
+      var btnCloseZone = document.getElementById('btn-close-zone');
+      ['laranjal', 'porto', 'areal'].forEach(function (id) {
+        var el = document.getElementById('zone-' + id);
+        if (el && zoneCard) {
+          el.addEventListener('click', function () {
+            var info = zoneData[id];
+            var badgeEl = document.getElementById('zone-badge');
+            badgeEl.textContent = info.badge;
+            badgeEl.className = 'inline-flex self-start px-gutter-sm py-gutter-xs rounded-full font-headline text-label-sm ' + info.badgeClass;
+            document.getElementById('zone-name').textContent = info.name;
+            document.getElementById('zone-action').textContent = info.action;
+            document.getElementById('zone-households').textContent = info.households;
+            document.getElementById('zone-shelter').textContent = info.shelter;
+            zoneCard.removeAttribute('hidden');
+          });
+        }
+      });
+      if (btnCloseZone && zoneCard) {
+        btnCloseZone.addEventListener('click', function () {
+          zoneCard.setAttribute('hidden', '');
+        });
+      }
+
+      var btnRoute = document.getElementById('btn-route');
+      var btnRouteLabel = document.getElementById('btn-route-label');
+      if (btnRoute && btnRouteLabel) {
+        btnRoute.addEventListener('click', function () {
+          btnRouteLabel.textContent = btnRouteLabel.textContent === 'Como chegar'
+            ? 'Rota ativa (1,1 km a pé)'
+            : 'Como chegar';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

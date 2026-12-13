@@ -1,0 +1,50 @@
+dia,ameaca,nivel,valor,detalhe
+2026-12-13,Chuva forte,verde,15.1,"15 mm no dia, pico de 4 mm/h"
+2026-12-13,Ventania,verde,41.0,rajada prevista 41 km/h; escore experimental para relato de rajada ≥ 50 km/h: 7%
+2026-12-13,Tempestade / raios,amarelo,0.5699999928474426,escore experimental para relato de trovoada 57%; 1 h com codigo de trovoada; CAPE max 1380 J/kg
+2026-12-13,Granizo,verde,0.0,0 h com codigo de granizo (96/99) e CAPE max 1380 J/kg
+2026-12-13,Calor,verde,26.4,maxima 26 C
+2026-12-13,Frio,verde,21.5,minima 22 C
+2026-12-13,Acumulado de chuva (cheias),verde,28.0,28 mm em 7 dias (95% dos periodos historicos ficam abaixo de 83 mm)
+2026-12-14,Chuva forte,amarelo,46.8,"47 mm no dia, pico de 8 mm/h"
+2026-12-14,Ventania,verde,39.0,rajada prevista 39 km/h; escore experimental para relato de rajada ≥ 50 km/h: 5%
+2026-12-14,Tempestade / raios,laranja,0.800000011920929,escore experimental para relato de trovoada 80%; 7 h com codigo de trovoada; CAPE max 2210 J/kg
+2026-12-14,Granizo,laranja,3.0,3 h com codigo de granizo (96/99) e CAPE max 2210 J/kg
+2026-12-14,Calor,verde,26.2,maxima 26 C
+2026-12-14,Frio,verde,21.9,minima 22 C
+2026-12-14,Acumulado de chuva (cheias),verde,72.0,72 mm em 7 dias (95% dos periodos historicos ficam abaixo de 83 mm)
+2026-12-15,Chuva forte,verde,0.8,"1 mm no dia, pico de 0 mm/h"
+2026-12-15,Ventania,verde,39.0,rajada prevista 39 km/h; escore experimental para relato de rajada ≥ 50 km/h: 6%
+2026-12-15,Tempestade / raios,verde,0.10999999940395355,escore experimental para relato de trovoada 11%; 0 h com codigo de trovoada; CAPE max 1090 J/kg
+2026-12-15,Granizo,verde,0.0,0 h com codigo de granizo (96/99) e CAPE max 1090 J/kg
+2026-12-15,Calor,verde,29.4,maxima 29 C
+2026-12-15,Frio,verde,20.8,minima 21 C
+2026-12-15,Acumulado de chuva (cheias),verde,72.0,72 mm em 7 dias (95% dos periodos historicos ficam abaixo de 83 mm)
+2026-12-16,Chuva forte,verde,0.3,"0 mm no dia, pico de 0 mm/h"
+2026-12-16,Ventania,verde,40.0,rajada prevista 40 km/h; escore experimental para relato de rajada ≥ 50 km/h: 2%
+2026-12-16,Tempestade / raios,verde,0.009999999776482582,escore experimental para relato de trovoada 1%; 0 h com codigo de trovoada; CAPE max 210 J/kg
+2026-12-16,Granizo,verde,0.0,0 h com codigo de granizo (96/99) e CAPE max 210 J/kg
+2026-12-16,Calor,verde,26.6,maxima 27 C
+2026-12-16,Frio,verde,17.7,minima 18 C
+2026-12-16,Acumulado de chuva (cheias),verde,70.0,70 mm em 7 dias (95% dos periodos historicos ficam abaixo de 83 mm)
+2026-12-17,Chuva forte,verde,0.0,"0 mm no dia, pico de 0 mm/h"
+2026-12-17,Ventania,verde,31.0,rajada prevista 31 km/h; escore experimental para relato de rajada ≥ 50 km/h: 0%
+2026-12-17,Tempestade / raios,verde,0.0,escore experimental para relato de trovoada 0%; 0 h com codigo de trovoada; CAPE max 780 J/kg
+2026-12-17,Granizo,verde,0.0,0 h com codigo de granizo (96/99) e CAPE max 780 J/kg
+2026-12-17,Calor,verde,27.8,maxima 28 C
+2026-12-17,Frio,verde,16.0,minima 16 C
+2026-12-17,Acumulado de chuva (cheias),verde,64.0,64 mm em 7 dias (95% dos periodos historicos ficam abaixo de 83 mm)
+2026-12-18,Chuva forte,verde,0.0,"0 mm no dia, pico de 0 mm/h"
+2026-12-18,Ventania,verde,30.0,rajada prevista 30 km/h; escore experimental para relato de rajada ≥ 50 km/h: 0%
+2026-12-18,Tempestade / raios,verde,0.009999999776482582,escore experimental para relato de trovoada 1%; 0 h com codigo de trovoada; CAPE max 1010 J/kg
+2026-12-18,Granizo,verde,0.0,0 h com codigo de granizo (96/99) e CAPE max 1010 J/kg
+2026-12-18,Calor,verde,29.5,maxima 30 C
+2026-12-18,Frio,verde,18.7,minima 19 C
+2026-12-18,Acumulado de chuva (cheias),verde,64.0,64 mm em 7 dias (95% dos periodos historicos ficam abaixo de 83 mm)
+2026-12-19,Chuva forte,verde,2.6,"3 mm no dia, pico de 0 mm/h"
+2026-12-19,Ventania,verde,36.0,rajada prevista 36 km/h; escore experimental para relato de rajada ≥ 50 km/h: 1%
+2026-12-19,Tempestade / raios,verde,0.10999999940395355,escore experimental para relato de trovoada 11%; 0 h com codigo de trovoada; CAPE max 2430 J/kg
+2026-12-19,Granizo,verde,0.0,0 h com codigo de granizo (96/99) e CAPE max 2430 J/kg
+2026-12-19,Calor,verde,27.2,maxima 27 C
+2026-12-19,Frio,verde,21.4,minima 21 C
+2026-12-19,Acumulado de chuva (cheias),verde,66.0,66 mm em 7 dias (95% dos periodos historicos ficam abaixo de 83 mm)

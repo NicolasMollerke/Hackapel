@@ -1,0 +1,9 @@
+{
+  "_como_usar": "Preenchido À MÃO com o que a Defesa Civil ou o SANEP informar. Sem fonte e horário válidos, o sistema assume 'desconhecido' e mostra a faixa entre cenários. Nunca preencher por suposição.",
+  "diques": "desconhecido",
+  "_diques_opcoes": ["operando", "parcial", "excedida", "falha_informada", "desconhecido"],
+  "bombas_fracao_disponivel": null,
+  "fonte": null,
+  "registrado_em": null,
+  "validade_h": 12
+}

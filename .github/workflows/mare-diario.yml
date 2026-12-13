@@ -1,0 +1,102 @@
+name: MARÉ diário
+
+# Roda o modelo MARÉ, importa a saída para o banco e limpa as execuções antigas.
+# Todo dia às 08h23 de Brasília (11h23 UTC; fora do minuto :00, quando o GitHub atrasa
+# mais os agendamentos) e manualmente: Actions -> "MARÉ diário" -> Run workflow.
+# De onde vem o nível:
+# - agendado, ou manual sem régua: telemetria da ANA (Eclusa, 88690050). Só se a AQUISIÇÃO falhar usa a
+#   leitura mais recente do banco, na régua dela e com no máximo 12 h;
+# - manual com régua: a régua do PORTO;
+# - na linha de comando, sem argumentos: a leitura mais recente do banco (não passa pela ANA).
+on:
+  schedule:
+    - cron: "23 11 * * *"
+  workflow_dispatch:
+    inputs:
+      regua:
+        description: "Nível da régua do Porto em metros (ex.: 2.35). Vazio = telemetria da ANA (Eclusa)."
+        required: false
+        default: ""
+      fonte:
+        description: "Quem informou a régua (opcional)."
+        required: false
+        default: ""
+
+concurrency:
+  group: mare-diario
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  mare:
+    name: modelo MARÉ
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-ml.txt
+
+      - name: Instala dependências (API + modelo, torch de CPU)
+        run: pip install -r requirements.txt -r requirements-ml.txt
+
+      # Previsões e observações do aprendizado (SQLite do v2). O runner é descartado no fim: o banco
+      # volta do cache da execução anterior e é salvo de novo, com uma cópia em artifact por 90 dias.
+      - name: Recupera os dados do aprendizado
+        uses: actions/cache/restore@v4
+        with:
+          path: backend/ML/v2/dados_processados/mare_v2.sqlite3
+          key: mare-aprendizado-${{ github.run_id }}
+          restore-keys: mare-aprendizado-
+
+      - name: Roda o modelo e importa a saída
+        env:
+          # Entradas do formulário passam por variáveis de ambiente (não direto no script).
+          REGUA: ${{ inputs.regua }}
+          FONTE: ${{ inputs.fonte }}
+        run: |
+          args=()
+          if [ -n "$REGUA" ]; then args+=(--regua "$REGUA"); else args+=(--telemetria); fi
+          if [ -n "$FONTE" ]; then args+=(--fonte "$FONTE"); fi
+          python -m scripts.rodar_mare "${args[@]}"
+
+      # Grava a previsão de hoje ANTES do evento e as observações novas. Se falhar, a rodada já está salva.
+      - name: Registra previsões e observações para o aprendizado
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: mkdir -p ML/v2/dados_processados && python ML/v2/src/aprender.py diario
+
+      - name: Guarda os dados do aprendizado
+        if: ${{ !cancelled() && hashFiles('backend/ML/v2/dados_processados/mare_v2.sqlite3') != '' }}
+        uses: actions/cache/save@v4
+        with:
+          path: backend/ML/v2/dados_processados/mare_v2.sqlite3
+          key: mare-aprendizado-${{ github.run_id }}
+
+      - name: Cópia de segurança do aprendizado
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: mare-aprendizado-${{ github.run_id }}
+          path: |
+            backend/ML/v2/dados_processados/mare_v2.sqlite3
+            backend/ML/v2/resultados/aprendizado.json
+          if-no-files-found: ignore
+          retention-days: 90
+
+      - name: Limpa execuções com mais de 30 dias
+        if: ${{ !cancelled() }}
+        run: python -m scripts.limpar_banco --dias 30

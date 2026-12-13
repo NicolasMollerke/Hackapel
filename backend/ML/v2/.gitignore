@@ -1,0 +1,9 @@
+# dados brutos e intermediários: reproduzíveis com src/baixar_*.py (ver README)
+.venv/
+dados_brutos/
+dados_processados/
+checkpoints/
+*.sqlite3
+*.lock
+__pycache__/
+.ipynb_checkpoints/

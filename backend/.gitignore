@@ -1,0 +1,16 @@
+# ambiente virtual e cache do Python
+.venv/
+__pycache__/
+*.pyc
+
+# variáveis de ambiente (senha do Neon)
+.env
+
+# saída do seed (gerada a partir do banco)
+seed/previsao_demo_do_banco.geojson
+
+# venv só para checagens no WSL (o .venv do projeto é do Windows)
+.venv-wsl/
+
+# banco, registros e pids do start-local.sh
+dados_locais/
